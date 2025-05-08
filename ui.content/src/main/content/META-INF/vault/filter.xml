@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workspaceFilter version="1.0">
+    <filter root="/conf/ingredion" mode="merge"/>
+    <filter root="/content/ingredion" mode="merge"/>
+    <filter root="/content/dam/ingredion" mode="merge">
+        <exclude pattern="/content/dam/ingredion(/.*)?"/>
+        <include pattern="/content/dam/ingredion/jcr:content(/.*)?"/>
+    </filter>
+    <filter root="/content/dam/ingredion/asset.jpg" mode="merge"/>
+    <filter root="/content/experience-fragments/ingredion" mode="merge"/>
+</workspaceFilter>
