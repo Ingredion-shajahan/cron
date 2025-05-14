@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <workspaceFilter version="1.0">
     <filter root="/conf/ingredion" mode="merge"/>
+    <filter root="/conf/global" mode="merge"/>
     <filter root="/content/ingredion" mode="merge"/>
     <filter root="/content/dam/ingredion" mode="merge">
         <exclude pattern="/content/dam/ingredion(/.*)?"/>

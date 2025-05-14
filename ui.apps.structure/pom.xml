@@ -29,15 +29,17 @@
                 <groupId>org.apache.jackrabbit</groupId>
                 <artifactId>filevault-package-maven-plugin</artifactId>
                 <configuration>
+                    <allowIndexDefinitions>true</allowIndexDefinitions>
                     <properties>
                         <cloudManagerTarget>none</cloudManagerTarget>
+                        <noIntermediateSaves>true</noIntermediateSaves>
                     </properties>
                     <filters>
                         <!-- /apps root -->
                         <filter><root>/apps</root></filter>
                         <filter><root>/apps/ingredion</root></filter>
                         <!-- Common overlay roots -->
-                                                <filter><root>/apps/sling</root></filter>
+                        <filter><root>/apps/sling</root></filter>
                         <filter><root>/apps/cq</root></filter>
                         <filter><root>/apps/dam</root></filter>
                         <filter><root>/apps/wcm</root></filter>
@@ -47,7 +49,7 @@
                         <filter><root>/apps/settings</root></filter>
 
                         <!-- DAM folder root, will be created via repoinit -->
-                        <filter><root>/content/dam/ingredion</root></filter>
+                        <filter><root>/oak:index</root></filter>
 
                     </filters>
                 </configuration>
