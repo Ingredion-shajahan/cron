@@ -9,9 +9,6 @@
           evaluatePathRestrictions="{Boolean}true"
           includedPaths="[/content/dam]"
           maxFieldLength="{Long}100000"
-          reindex="{Boolean}false"
-          reindexCount="{Long}2"
-          seed="{Long}8597270177405749576"
           tags="[visualSimilaritySearch,assetsOmnisearch]"
           type="lucene">
     <aggregates jcr:primaryType="nt:unstructured">
@@ -430,6 +427,6 @@
         </dam:Asset>
     </indexRules>
     <tika jcr:primaryType="nt:unstructured">
-        <config.xml/>
+        <config.xml jcr:primaryType="nt:file"/>
     </tika>
 </jcr:root>
