@@ -114,12 +114,14 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!--
         <dependency>
             <groupId>com.ingredion</groupId>
             <artifactId>aem-ingredion-project.ui.frontend</artifactId>
             <version>${project.version}</version>
             <type>zip</type>
         </dependency>
+        -->
 
 
         <dependency>
