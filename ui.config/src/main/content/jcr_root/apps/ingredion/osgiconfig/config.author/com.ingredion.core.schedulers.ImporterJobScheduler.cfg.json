@@ -1,0 +1,7 @@
+{
+  "import.sds":false,
+  "scheduler.expression":"0 09 00 * * ?",
+  "import.technical.documents":false,
+  "import.force":false,
+  "import.enabled":false
+}
