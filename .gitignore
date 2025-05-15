@@ -48,6 +48,15 @@ local.properties
 ### Java ###
 *.class
 
+### aio ###
+*.aio
+
+### IntelliJ ###
+*.idea
+
+### CloudManager ###
+*.cloudmanager
+
 # Mobile Tools for Java (J2ME)
 .mtj.tmp/
 
