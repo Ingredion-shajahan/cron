@@ -1,0 +1,7 @@
+{
+  "queue.name": "Ingredion Importer - ORDERED",
+  "queue.topics": [ "com/ingredion/importer/job" ],
+  "queue.type": "ORDERED",
+  "queue.retries": 1,
+  "queue.maxparallel": 1.0
+}

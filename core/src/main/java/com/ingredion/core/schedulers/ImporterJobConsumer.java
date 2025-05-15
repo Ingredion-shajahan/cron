@@ -1,0 +1,40 @@
+package com.ingredion.core.schedulers;
+
+import com.ingredion.core.services.options.ImporterOptions;
+
+import org.apache.sling.event.jobs.Job;
+import org.apache.sling.event.jobs.consumer.JobConsumer;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+@Component(
+        service = JobConsumer.class,
+        immediate = true,
+        property = {
+                JobConsumer.PROPERTY_TOPICS + "=" + ImporterJobScheduler.IMPORTER_JOB_TOPIC
+        }
+)
+public class ImporterJobConsumer implements JobConsumer {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ImporterJobConsumer.class);
+
+    @Override
+    public JobResult process(Job job) {
+        try {
+            LOG.info("ImporterJobConsumer process started");
+            ImporterOptions options = new ImporterOptions();
+            options.setTechnicalDocuments((Boolean) job.getProperty("import_technical_documents"));
+            options.setSds((Boolean) job.getProperty("import_sds"));
+            options.setForce((Boolean) job.getProperty("import_force"));
+
+            LOG.info("Running Importer job with options: {}", options);
+
+            return JobResult.OK;
+        } catch (Exception e) {
+            LOG.error("Error running Importer job", e);
+            return JobResult.FAILED;
+        }
+    }
+}
