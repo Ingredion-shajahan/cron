@@ -1,0 +1,12 @@
+{
+  "smtp.host": "$[env:AEM_PROXY_HOST;default=proxy.tunnel]",
+  "smtp.port": "30587",
+  "smtp.user": "$[env:EMAIL_USERNAME;default=donot-reply@ingredion.com]",
+  "smtp.password": "$[secret:EMAIL_PASSWORD]",
+  "from.address": "donot-reply@ingredion.com",
+  "smtp.ssl": false,
+  "smtp.starttls": true,
+  "smtp.requiretls": false,
+  "debug.email": false,
+  "oauth.flow": false
+}
