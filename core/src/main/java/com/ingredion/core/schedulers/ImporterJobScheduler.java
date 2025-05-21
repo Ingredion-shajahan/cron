@@ -30,7 +30,7 @@ public class ImporterJobScheduler {
     @Activate
     @Modified
     protected void activate(ImportSchedulerConfiguration config) {
-        LOG.info("ImporterJobScheduler activated");
+        LOG.info("***** ImporterJobScheduler activated *****");
 
         String cronExpr = config.scheduler_expression();
         LOG.info(" Is import enabled? {} Is import_technical_documents enabled? {} Is import_sds enabled {} Is import_force enabled? {} " ,config.import_enabled(),config.import_technical_documents(),config.import_sds(),config.import_force());

@@ -1,0 +1,180 @@
+package com.ingredion.core.services.asset.impl;
+
+import com.day.cq.dam.api.Asset;
+import com.day.cq.dam.api.AssetManager;
+import com.ingredion.core.services.asset.AssetUploadService;
+import org.apache.commons.io.IOUtils;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.fluent.Form;
+import org.apache.http.client.fluent.Request;
+import org.apache.sling.api.resource.LoginException;
+import org.apache.sling.api.resource.Resource;
+import org.apache.sling.api.resource.ResourceResolver;
+import org.apache.sling.api.resource.ResourceResolverFactory;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.jcr.Node;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.Map;
+
+@Component(service = AssetUploadService.class, immediate = true)
+public class AssetUploadServiceImpl implements AssetUploadService {
+
+    private static final Logger log = LoggerFactory.getLogger(AssetUploadServiceImpl.class);
+
+    @Reference
+    private ResourceResolverFactory resourceResolverFactory;
+    private ResourceResolver resourceResolver;
+    @Activate
+    public void activate() {
+        Map<String, Object> param = new HashMap<>();
+        param.put(ResourceResolverFactory.SUBSERVICE, "ingredionAssetManager");
+        try {
+            resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
+        } catch (LoginException e) {
+            log.error("Failed to obtain a service resource resolver for ingredionAssetManager", e);
+        }
+    }
+
+    @Deactivate
+    public void deactivate() {
+        resourceResolver.close();
+    }
+
+    @Override
+    public String uploadAssetToCloud(String assetPath, String mimeType, InputStream inputStream, String bearerToken, String aemCsHost, Map<String, Object> properties) throws Exception {
+        try {
+            // 1. DAM folder = parent of assetPath, fileName = leaf
+            String damFolderPath ="/content/dam/test";
+            // = assetPath.substring(0, assetPath.lastIndexOf('/'));
+            String fileName = assetPath.substring(assetPath.lastIndexOf('/') + 1);
+            log.info("fileName is {}",fileName);
+            String initiateUploadUrl = aemCsHost + damFolderPath + ".initiateUpload.json";
+
+            // 2. Get asset bytes from InputStream
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            IOUtils.copy(inputStream, baos);
+            byte[] fileBytes = baos.toByteArray();
+            inputStream.close();
+
+            // 3. Initiate upload
+            String initiateUploadResponse = initiateUpload(initiateUploadUrl, fileName, fileBytes.length, bearerToken);
+            JSONObject uploadResponse = new JSONObject(initiateUploadResponse);
+            JSONArray filesJSON = uploadResponse.getJSONArray("files");
+            JSONObject fileJSON = filesJSON.getJSONObject(0);
+            log.info("fileJSON {}",fileJSON.toString());
+            log.info("uploadResponse {}",uploadResponse.toString());
+
+            // 4. Upload binary
+            uploadBinary(fileJSON, fileBytes);
+
+            // 5. Complete upload
+            String completeResponse = completeUpload(aemCsHost, uploadResponse, fileName, mimeType, bearerToken);
+
+            log.info("--- Asset uploaded: {} response is : {}", damFolderPath, completeResponse);
+            setMetaDataProperties(properties,damFolderPath + completeResponse);
+            return damFolderPath + completeResponse;
+        } catch (Exception e) {
+            log.error("Error uploading asset to cloud", e);
+            throw e;
+        }
+    }
+
+    private void setMetaDataProperties(Map<String, Object> properties, String assetPath) {
+
+        AssetManager assetManager = resourceResolver.adaptTo(AssetManager.class);
+
+        try {
+            Resource assetResource = resourceResolver.getResource(assetPath);
+
+            if (assetResource == null) {
+                throw new IllegalArgumentException("Asset not found at path: " + assetPath);
+            }
+
+            Asset asset = assetResource.adaptTo(Asset.class);
+            if (asset == null) {
+                throw new IllegalArgumentException("Resource at path is not a valid asset: " + assetPath);
+            }
+
+            Node metadataNode = null;
+            Node assetNode = asset.adaptTo(Node.class);
+            if (assetNode != null && assetNode.hasNode("jcr:content/metadata")) {
+                metadataNode = assetNode.getNode("jcr:content/metadata");
+
+
+                for (Map.Entry<String, Object> entry : properties.entrySet()) {
+                    Object value = entry.getValue();
+                    String key = entry.getKey();
+                    if (value == null) continue;
+                    if (value instanceof String[]) {
+                        metadataNode.setProperty(key, (String[]) value);
+                    } else if (value instanceof Boolean) {
+                        metadataNode.setProperty(key, (Boolean) value);
+                    } else if (value instanceof Calendar) {
+                        metadataNode.setProperty(key, (Calendar) value);
+                    } else {
+                        metadataNode.setProperty(key, value.toString());
+                    }
+                }
+                resourceResolver.commit();
+            }
+
+        } catch (Exception e) {
+            log.error("Failed to create or update asset", e);
+        }
+    }
+
+            private String initiateUpload(String initiateUploadUrl, String fileName, int fileLength, String bearerToken) throws Exception {
+        Form form = Form.form()
+                .add("fileName", fileName)
+                .add("fileSize", String.valueOf(fileLength));
+        String response = Request.Post(initiateUploadUrl)
+                .addHeader("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+                .addHeader("Authorization", "Bearer " + bearerToken)
+                .bodyForm(form.build())
+                .execute().returnContent().asString();
+        log.info("- Initiate upload response: {}", response);
+        return response;
+    }
+
+    private void uploadBinary(JSONObject fileJSON, byte[] fileBytes) throws Exception {
+        String binaryPUTUrl = fileJSON.getJSONArray("uploadURIs").getString(0);
+        HttpResponse putResponse = Request.Put(binaryPUTUrl)
+                .bodyByteArray(fileBytes)
+                .execute().returnResponse();
+        int statusCode = putResponse.getStatusLine().getStatusCode();
+        log.debug("Blob store upload response code: {}", statusCode);
+        if (statusCode < 200 || statusCode > 210) {
+            throw new Exception("Error uploading the binary: Received HTTP " + statusCode);
+        }
+        log.info("Binary uploaded successfully to blob storage.");
+    }
+
+    private String completeUpload(String aemCsHost, JSONObject uploadResponse, String fileName, String mimeType, String bearerToken) throws Exception {
+        JSONArray filesJSON = uploadResponse.getJSONArray("files");
+        JSONObject fileJSON = filesJSON.getJSONObject(0);
+        String uploadToken = fileJSON.getString("uploadToken");
+        String completeURI = aemCsHost + uploadResponse.getString("completeURI");
+        Form form = Form.form()
+                .add("uploadToken", uploadToken)
+                .add("fileName", fileName)
+                .add("mimeType", mimeType);
+        String response = Request.Post(completeURI)
+                .addHeader("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+                .addHeader("Authorization", "Bearer " + bearerToken)
+                .bodyForm(form.build())
+                .execute().returnContent().asString();
+        log.info("Complete upload response: {}", response);
+        return response;
+    }
+}

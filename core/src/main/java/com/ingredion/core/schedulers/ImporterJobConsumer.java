@@ -1,14 +1,15 @@
 package com.ingredion.core.schedulers;
 
+import com.ingredion.core.services.executor.ImporterExecutorService;
 import com.ingredion.core.services.options.ImporterOptions;
 
 import org.apache.sling.event.jobs.Job;
+import org.apache.sling.event.jobs.JobManager;
 import org.apache.sling.event.jobs.consumer.JobConsumer;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 @Component(
         service = JobConsumer.class,
         immediate = true,
@@ -18,19 +19,24 @@ import org.slf4j.LoggerFactory;
 )
 public class ImporterJobConsumer implements JobConsumer {
 
+@Reference
+    ImporterExecutorService importerExecutorService;
+
+    @Reference
+    private JobManager jobManager;
     private static final Logger LOG = LoggerFactory.getLogger(ImporterJobConsumer.class);
 
     @Override
     public JobResult process(Job job) {
         try {
-            LOG.info("ImporterJobConsumer process started");
+            LOG.info("----------- ImporterJobConsumer process started ----");
             ImporterOptions options = new ImporterOptions();
             options.setTechnicalDocuments((Boolean) job.getProperty("import_technical_documents"));
             options.setSds((Boolean) job.getProperty("import_sds"));
             options.setForce((Boolean) job.getProperty("import_force"));
 
-            LOG.info("Running Importer job with options: {}", options);
-
+            LOG.info("####### Running Importer job with options: {} #####", options);
+            importerExecutorService.runImport(options);
             return JobResult.OK;
         } catch (Exception e) {
             LOG.error("Error running Importer job", e);

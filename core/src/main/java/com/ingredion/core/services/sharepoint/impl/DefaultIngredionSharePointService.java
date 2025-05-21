@@ -1,0 +1,482 @@
+package com.ingredion.core.services.sharepoint.impl;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Charsets;
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
+import com.ingredion.core.services.sharepoint.IngredionSharePointService;
+import com.ingredion.core.services.taxonomy.models.*;
+import com.ingredion.core.services.taxonomy.services.interceptors.LoggingRequestInterceptor;
+import com.ingredion.core.services.taxonomy.services.interceptors.SharepointHeaderInterceptor;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.sling.api.resource.ResourceResolverFactory;
+import org.osgi.service.component.annotations.*;
+import org.osgi.service.metatype.annotations.Designate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import static java.util.concurrent.TimeUnit.HOURS;
+
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.util.*;
+import java.util.concurrent.ExecutionException;
+
+import java.util.stream.Collectors;
+
+@Component(
+        service = IngredionSharePointService.class,
+        immediate = true
+)
+@Designate(ocd = SharePointConfig.class)
+public class DefaultIngredionSharePointService implements IngredionSharePointService {
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultIngredionSharePointService.class);
+    private volatile SharePointConfig config;
+    public static final String DEFAULT_SHAREPOINT_DOMAIN = "NA";
+    public static final int DEFAULT_TIMEOUT = 180000;
+
+
+    private static final int DEFAULT_SOCKET_TIMEOUT = 180000;
+
+        private static final String spdomain = "ingredion";
+
+    public static final int DEFAULT_SHAREPOINT_MAX_RESULTS = 10000;
+    private String publicyes = "TaxCatchAll/Term ne null and Public eq 'Yes'";
+
+
+    public static final String DEFAULT_SHAREPOINT_URL = "https://ingredion.sharepoint.com/sites/Product_quality/Thesource";
+
+    public static final String DEFAULT_SHAREPOINT_USERNAME = "Sa_o365_mig_03@ingredion.onmicrosoft.com";
+
+    public static final String DEFAULT_SHAREPOINT_PASSWORD = "Ingredion2018";
+
+    public static final String DEFAULT_APPLICATIONS_TITLE = "Applications Master";
+
+    public static final String DEFAULT_SUBAPPLICATIONS_TITLE = "SubApplicationsMaster";
+
+    public static final String DEFAULT_ATTRIBUTES_TITLE = "Attributes";
+
+    public static final String DEFAULT_PRODUCTS_TITLE = "Product Master";
+
+    public static final String DEFAULT_DOCUMENT_TYPES_TITLE = "Product Master Document Types";
+
+    public static final String DEFAULT_TECHNICAL_DOCUMENTS_TITLE = "Product";
+    public static final String SELECT_FIELDS_DOCUMENT_TYPES = "ID,Title,Document_x0020_Type,Public,Extranet,DocTypeDisplayName,Modified";
+
+    public static final String SELECT_FIELDS_PRODUCTS = "ID,Product_x0020_Name,ApplicationId,Attributes0Id,Extranet,Product,Public,Region,SubApplicationId,Modified,BrandName,ExternalURL,Description,ProductFamily,ProductType,Country,GrowthPlatform";
+
+    public static final String SELECT_FIELDS_TECHNICAL_DOCUMENTS = "ID,LinkFilename,Product,DocumentType,Public,Extranet,EncodedAbsUrl,Modified,LanguageCode";
+    public static final String CONNECT_TIMEOUT = "connect.timeout";
+    public static final String SOCKET_TIMEOUT = "socket.timeout";
+    final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+    @Override
+    public Region getRegion() {
+        return null;
+    }
+    @Reference
+    private ResourceResolverFactory resourceResolverFactory;
+
+    private Region region;
+    private transient HttpClient  restTemplate;
+    private LoadingCache<String, Object> cache;
+    private final Map<String, String> selectFields = new HashMap<>();
+    private String sharePointUrl;
+    private int sharePointMaxResults;
+    private String applicationsTitle, subApplicationsTitle, attributesTitle, productsTitle, technicalDocumentsTitle, documentTypesTitle;
+
+    @Override
+    public List<Application> getApplications() {
+        List<Map<String, Object>> items = null;
+        try {
+            items = (List<Map<String, Object>>) cache.get(applicationsTitle);
+        } catch (ClassCastException | ExecutionException e) {
+            LOG.error("Failed to get items from cache for key '{}': {}", subApplicationsTitle, e.getMessage(), e);
+            return Collections.emptyList();
+        }
+        return items.stream()
+                .map(it -> new Application(
+                        (Integer) it.get("ID"),
+                        (String) it.get("Title"),
+                        getModified(it)))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<SubApplication> getSubApplications() {
+        try {
+            List<Application> applications = getApplications();
+            List<Map<String, Object>> items = (List<Map<String, Object>>) cache.get(subApplicationsTitle);
+
+            return items.stream()
+                    .map(it -> {
+                        List<Integer> applicationIds = (List<Integer>) it.get("ApplicationId");
+                        List<Application> applicationsForSubApplication = applications.stream()
+                                .filter(app -> applicationIds.contains(app.getId()))
+                                .collect(Collectors.toList());
+                        return new SubApplication(
+                                (Integer) it.get("ID"),
+                                (String) it.get("Title"),
+                                getModified(it),
+                                applicationsForSubApplication);
+                    })
+                    .collect(Collectors.toList());
+        }catch (ClassCastException | ExecutionException e) {
+            LOG.error("Failed to get items from cache for key '{}': {}", subApplicationsTitle, e.getMessage(), e);
+            return Collections.emptyList();
+        }
+    }
+
+    @Override
+    public List<Attribute> getAttributes() {
+        try{
+        List<SubApplication> subApplications = getSubApplications();
+        List<Map<String, Object>> items = (List<Map<String, Object>>) cache.get(attributesTitle);
+
+        return items.stream()
+                .map(it -> {
+                    List<Integer> subApplicationIds = (List<Integer>) it.get("SubApplicationsId");
+                    List<SubApplication> subsForAttr = subApplications.stream()
+                            .filter(sub -> subApplicationIds.contains(sub.getId()))
+                            .collect(Collectors.toList());
+                    return new Attribute(
+                            (Integer) it.get("ID"),
+                            (String) it.get("Title"),
+                            getModified(it),
+                            subsForAttr);
+                })
+                .collect(Collectors.toList());
+        }catch (ClassCastException | ExecutionException e) {
+            LOG.error("Failed to get items from cache for key '{}': {}", subApplicationsTitle, e.getMessage(), e);
+            return Collections.emptyList();
+        }
+    }
+
+    @Override
+    public List<Product> getProducts() {
+        List<Application> applications = getApplications();
+        List<SubApplication> subApplications = getSubApplications();
+        List<Attribute> attributes = getAttributes();
+        Map<Integer, Application> applicationsMap = buildListItemMap(applications);
+        Map<Integer, SubApplication> subApplicationsMap = buildListItemMap(subApplications);
+        Map<Integer, Attribute> attributesMap = buildListItemMap(attributes);
+
+        List<Map<String, Object>> items = getListFromCache(productsTitle);
+
+        return items.stream()
+                .map(it -> {
+                    Integer id = getInteger(it, "ID");
+                    List<Integer> appIds = getIntegerList(it, "ApplicationId");
+                    List<Application> apps = appIds.stream().map(applicationsMap::get).collect(Collectors.toList());
+
+                    List<Integer> subAppIds = getIntegerList(it, "SubApplicationId");
+                    List<SubApplication> subs = subAppIds.stream().map(subApplicationsMap::get).collect(Collectors.toList());
+
+                    List<Integer> attrIds = getIntegerList(it, "Attributes0Id");
+                    List<Attribute> attrs = attrIds.stream().map(attributesMap::get).collect(Collectors.toList());
+
+                    String name = ((String) it.get("Product_x0020_Name")).replaceFirst("[0-9]+;#", "");
+                    if (name.contains("|")) name = StringUtils.substringBefore(name, "|");
+
+                    String brand = Optional.ofNullable((String) it.get("BrandName")).orElse("Ingredion");
+                    String externalUrl = Optional.ofNullable((String) it.get("ExternalURL")).orElse("Internal URL");
+                    String description = Optional.ofNullable((String) it.get("Description")).orElse("");
+
+                    String[] country = getStringArray(it, "Country");
+                    String[] productFamily = getStringArray(it, "ProductFamily");
+                    String[] productType = getStringArray(it, "ProductType");
+                    String[] growthPlatform = getStringArray(it, "GrowthPlatform");
+
+                    return new Product(id, name, getModified(it), getInteger(it, "Product.WssId"),
+                            "Yes".equals(it.get("Public")), "Yes".equals(it.get("Extranet")),
+                            apps, subs, attrs, brand, externalUrl, description, productFamily, productType, country, growthPlatform);
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<DocumentType> getDocumentTypes() {
+        List<Map<String, Object>> items = getListFromCache(documentTypesTitle);
+        return items.stream()
+                .map(it -> new DocumentType(
+                        getInteger(it, "ID"),
+                        (String) it.get("Title"),
+                        getModified(it),
+                        it.get("Document_x0020_Type") != null ? getInteger((Map<String, Object>) it.get("Document_x0020_Type"), "WssId") : null,
+                        (String) it.get("DocTypeDisplayName"),
+                        "Yes".equals(it.get("Public")),
+                        "Yes".equals(it.get("Extranet"))))
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<TechnicalDocument> getTechnicalDocuments() {
+        List<DocumentType> dts = getDocumentTypes();
+        Map<Integer, DocumentType> documentTypesMap = buildListItemMap(dts);
+        List<Product> prods = getProducts();
+        Map<Integer, Product> productsMap = buildListItemMap(prods);
+
+        List<Map<String, Object>> items = getListFromCache(technicalDocumentsTitle);
+        return items.stream()
+                .map(it -> {
+                    Integer id = getInteger(it, "ID");
+
+                    Map<String, Object> dtMap = (Map<String, Object>) it.get("DocumentType");
+                    Integer documentTypeId = dtMap != null ? getInteger(dtMap, "WssId") : null;
+                    List<Map<String, Object>> prodList = (List<Map<String, Object>>) it.get("Product");
+                    List<Integer> productIds = prodList != null ? prodList.stream().map(prod -> getInteger(prod, "WssId")).collect(Collectors.toList()) : Collections.emptyList();
+
+                    DocumentType documentType = documentTypesMap.get(documentTypeId);
+                    List<Product> productsForDoc = productIds.stream().map(productsMap::get).filter(Objects::nonNull).collect(Collectors.toList());
+
+                    String url = "";
+                    try {
+                        url = it.get("EncodedAbsUrl") != null ? URLDecoder.decode((String) it.get("EncodedAbsUrl"), Charsets.UTF_8.name()) : "";
+                    } catch (Exception e) {
+                        LOG.warn("Error decoding EncodedAbsUrl for technical document: {}", e.getMessage());
+                    }
+
+                    String languageCode = (String) it.get("LanguageCode");
+                    String productNumber = "";
+                    if (prodList != null && !prodList.isEmpty()) {
+                        Object label = prodList.get(0).get("Label");
+                        if (label != null) {
+                            productNumber = StringUtils.substringAfter(label.toString(), " - ");
+                            if (productNumber.contains("]"))
+                                productNumber = productNumber.replace("]", " ").trim();
+                        }
+                    }
+                    return new TechnicalDocument(id, (String) it.get("LinkFilename"), getModified(it),
+                            documentType, "Yes".equals(it.get("Public")), "Yes".equals(it.get("Extranet")),
+                            productsForDoc, url, languageCode, productNumber);
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public InputStream getTechnicalDocument(String url) {
+        try {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(java.net.URI.create(url))
+                    .GET()
+                    .header("Accept", "application/pdf") // or other content type if needed
+                    .build();
+
+            HttpResponse<byte[]> response = restTemplate.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            byte[] bytes = response.body();
+            if (bytes == null || bytes.length == 0) {
+                LOG.info("Bytes is null or empty from HttpClient while downloading doc: {}", url);
+                return null;
+            }
+            return new ByteArrayInputStream(bytes);
+        } catch (Exception e) {
+            LOG.info("Exception for sharepoint download doc-{}", url, e);
+            return null;
+        }
+    }
+
+    @Override
+    public void invalidateCache() {
+        cache.invalidateAll();
+    }
+
+    @Activate
+    public synchronized void activate(SharePointConfig config) {
+        this.config= config;
+        cache = CacheBuilder.newBuilder()
+                .expireAfterWrite(4, HOURS)
+                .build(new CacheLoader<String, Object>() {
+                    @Override
+                    public Object load(String title) throws Exception {
+                        return getListItemsAsJson(title);
+                    }
+                });
+
+        modified(this.config);
+    }
+    private Object getListItemsAsJson(String title) {
+        try {
+            // Build the query string safely
+            StringBuilder urlBuilder = new StringBuilder();
+            urlBuilder.append(sharePointUrl)
+                    .append("/_api/Web/Lists/getbytitle('")
+                    .append(URLEncoder.encode(title, StandardCharsets.UTF_8))
+                    .append("')/Items");
+
+            // Add top param
+            urlBuilder.append("?$top=").append(sharePointMaxResults);
+
+            // Select and filter fields if needed
+            String select = selectFields.get(title);
+            if (select != null && !select.isEmpty()) {
+                urlBuilder.append("&$select=").append(URLEncoder.encode(select, StandardCharsets.UTF_8));
+                if ("Product".equals(title)) {
+                    urlBuilder.append("&$filter=").append(URLEncoder.encode(publicyes, StandardCharsets.UTF_8));
+                }
+            }
+
+            String url = urlBuilder.toString();
+
+            HttpRequest.Builder builder = HttpRequest.newBuilder()
+                    .uri(java.net.URI.create(url))
+                    .GET();
+
+            // Add SharePoint Auth/Header helpers here if needed:
+            // builder = SharepointHeaderHelper.addSharepointHeaders(builder, ...);
+
+            HttpRequest request = builder.build();
+
+            HttpResponse<String> response = restTemplate.send(request, HttpResponse.BodyHandlers.ofString());
+
+            String responseAsString = response.body();
+            LOG.trace("JSON response = {}", prettyPrintJson(responseAsString));
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            JsonNode root = objectMapper.readTree(responseAsString);
+
+            // Return the "value" node, as in your Groovy code
+            return root.get("value");
+
+        } catch (Exception e) {
+            LOG.error("Exception in getListItemsAsJson for SharePoint: {}", title, e);
+            return null;
+        }
+    }
+
+    // Simple pretty printer for JSON response for the trace log
+    private String prettyPrintJson(String json) {
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            Object obj = mapper.readValue(json, Object.class);
+            return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(obj);
+        } catch (IOException e) {
+            return json;
+        }
+    }
+
+
+    @Modified
+    public synchronized void modified(SharePointConfig configuration) {
+        try {
+
+            // Initialize titles, templates, URLs, timeout, etc.
+            sharePointUrl = configuration.sharepoint_url();
+            sharePointMaxResults = configuration.sharepoint_max_results();
+            applicationsTitle = configuration.sharepoint_title_applications();
+            subApplicationsTitle = configuration.sharepoint_title_applications();
+            attributesTitle = configuration.sharepoint_title_attributes();
+            productsTitle = configuration.sharepoint_title_products();
+            technicalDocumentsTitle = configuration.sharepoint_title_technical_documents();
+            documentTypesTitle = configuration.sharepoint_title_document_types();
+
+            selectFields.put(documentTypesTitle, SELECT_FIELDS_DOCUMENT_TYPES);
+            selectFields.put(productsTitle, SELECT_FIELDS_PRODUCTS);
+            selectFields.put(technicalDocumentsTitle, SELECT_FIELDS_TECHNICAL_DOCUMENTS);
+
+            restTemplate = buildRestTemplate(configuration);
+
+            LOG.info("SharePoint service configuration updated. URL: {}, max results: {}", sharePointUrl, sharePointMaxResults);
+        } catch (Exception e) {
+            LOG.error("Error updating SharePoint service configuration: {}", e.getMessage(), e);
+        }
+    }
+
+
+    @Deactivate
+    public void deactivate() {
+        restTemplate = null;
+        cache = null;
+        LOG.info("SharePoint service deactivated.");
+    }
+
+    private List<Map<String, Object>> getListFromCache(String title) {
+        try {
+            Object item = cache.get(title);
+            if (item instanceof List) {
+                return (List<Map<String, Object>>) item;
+            }
+        } catch (Exception e) {
+            LOG.error("Error loading cache for {}: {}", title, e.getMessage(), e);
+        }
+        return Collections.emptyList();
+    }
+
+    private static Integer getInteger(Map<String, Object> map, String key) {
+        Object value = map.get(key);
+        if (value instanceof Integer) return (Integer) value;
+        if (value instanceof Number) return ((Number) value).intValue();
+        if (value != null) return Integer.valueOf(value.toString());
+        return null;
+    }
+
+    private static List<Integer> getIntegerList(Map<String, Object> map, String key) {
+        Object value = map.get(key);
+        if (value instanceof List) {
+            List<?> vlist = (List<?>) value;
+            List<Integer> ints = new ArrayList<>();
+            for (Object o : vlist) ints.add(getInteger(Collections.singletonMap("tmp", o), "tmp"));
+            return ints;
+        }
+        if (value instanceof Integer) return Collections.singletonList((Integer) value);
+        return Collections.emptyList();
+    }
+
+    private static String[] getStringArray(Map<String, Object> map, String key) {
+        Object value = map.get(key);
+        if (value instanceof List) {
+            List<?> vlist = (List<?>) value;
+            String[] arr = new String[vlist.size()];
+            for (int i = 0; i < vlist.size(); i++) arr[i] = vlist.get(i) == null ? "" : vlist.get(i).toString();
+            return arr;
+        }
+        if (value instanceof String[]) {
+            return (String[]) value;
+        }
+        if (value instanceof String) {
+            return new String[]{(String) value};
+        }
+        return new String[0];
+    }
+
+    private static <T extends ListItem> Map<Integer, T> buildListItemMap(List<T> items) {
+        return items.stream().collect(Collectors.toMap(ListItem::getId, item -> item));
+    }
+
+    private static Calendar getModified(Map<String, Object> item) {
+        try {
+            String dateStr = (String) item.get("Modified");
+            java.util.Date date = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(dateStr);
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(date);
+            return cal;
+        } catch (Exception e) {
+            throw new RuntimeException("Parse error in getModified", e);
+        }
+    }
+    private HttpClient buildRestTemplate(SharePointConfig configuration) {
+
+        // Extract config values
+        String domain = configuration.domain();
+        String username = configuration.username();
+        String password = configuration.password();
+        int connectTimeout = configuration.connectTimeout();
+        int socketTimeout = configuration.socketTimeout();
+
+
+        // Build the HttpClient with the connect timeout
+        return HttpClient.newBuilder()
+                .connectTimeout(Duration.ofMillis(connectTimeout))
+                .build();
+    }
+}
