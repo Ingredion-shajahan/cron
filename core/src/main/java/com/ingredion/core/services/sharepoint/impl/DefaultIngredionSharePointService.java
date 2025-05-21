@@ -9,8 +9,22 @@ import com.google.common.cache.LoadingCache;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.*;
 import com.ingredion.core.services.taxonomy.services.interceptors.LoggingRequestInterceptor;
+import com.ingredion.core.services.taxonomy.services.interceptors.LoggingResponseInterceptor;
 import com.ingredion.core.services.taxonomy.services.interceptors.SharepointHeaderInterceptor;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpRequestInterceptor;
+import org.apache.http.HttpResponse;
+import org.apache.http.HttpResponseInterceptor;
+import org.apache.http.auth.AuthScope;
+import org.apache.http.auth.NTCredentials;
+import org.apache.http.client.CredentialsProvider;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.impl.client.BasicCredentialsProvider;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.osgi.service.component.annotations.*;
 import org.osgi.service.metatype.annotations.Designate;
@@ -24,12 +38,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
-import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
 
@@ -89,7 +99,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     private ResourceResolverFactory resourceResolverFactory;
 
     private Region region;
-    private transient HttpClient  restTemplate;
+    private transient CloseableHttpClient httpClient;
     private LoadingCache<String, Object> cache;
     private final Map<String, String> selectFields = new HashMap<>();
     private String sharePointUrl;
@@ -267,14 +277,18 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     @Override
     public InputStream getTechnicalDocument(String url) {
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(java.net.URI.create(url))
-                    .GET()
-                    .header("Accept", "application/pdf") // or other content type if needed
-                    .build();
-
-            HttpResponse<byte[]> response = restTemplate.send(request, HttpResponse.BodyHandlers.ofByteArray());
-            byte[] bytes = response.body();
+            HttpGet request = new HttpGet(url);
+            request.setHeader("Accept", "application/pdf"); // or other content type if needed
+            
+            HttpResponse response = httpClient.execute(request);
+            HttpEntity entity = response.getEntity();
+            
+            if (entity == null) {
+                LOG.info("Entity is null from HttpClient while downloading doc: {}", url);
+                return null;
+            }
+            
+            byte[] bytes = EntityUtils.toByteArray(entity);
             if (bytes == null || bytes.length == 0) {
                 LOG.info("Bytes is null or empty from HttpClient while downloading doc: {}", url);
                 return null;
@@ -294,6 +308,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     @Activate
     public synchronized void activate(SharePointConfig config) {
         this.config= config;
+        modified(this.config);
         cache = CacheBuilder.newBuilder()
                 .expireAfterWrite(4, HOURS)
                 .build(new CacheLoader<String, Object>() {
@@ -303,7 +318,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                     }
                 });
 
-        modified(this.config);
+
     }
     private Object getListItemsAsJson(String title) {
         try {
@@ -327,19 +342,18 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             }
 
             String url = urlBuilder.toString();
-
-            HttpRequest.Builder builder = HttpRequest.newBuilder()
-                    .uri(java.net.URI.create(url))
-                    .GET();
-
-            // Add SharePoint Auth/Header helpers here if needed:
-            // builder = SharepointHeaderHelper.addSharepointHeaders(builder, ...);
-
-            HttpRequest request = builder.build();
-
-            HttpResponse<String> response = restTemplate.send(request, HttpResponse.BodyHandlers.ofString());
-
-            String responseAsString = response.body();
+            HttpGet request = new HttpGet(url);
+            request.setHeader("Accept", "application/json");
+            
+            HttpResponse response = httpClient.execute(request);
+            HttpEntity entity = response.getEntity();
+            
+            if (entity == null) {
+                LOG.error("Entity is null from HttpClient for SharePoint list: {}", title);
+                return null;
+            }
+            
+            String responseAsString = EntityUtils.toString(entity);
             LOG.trace("JSON response = {}", prettyPrintJson(responseAsString));
 
             ObjectMapper objectMapper = new ObjectMapper();
@@ -374,7 +388,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             sharePointUrl = configuration.sharepoint_url();
             sharePointMaxResults = configuration.sharepoint_max_results();
             applicationsTitle = configuration.sharepoint_title_applications();
-            subApplicationsTitle = configuration.sharepoint_title_applications();
+            subApplicationsTitle = configuration.sharepoint_title_subapplications();
             attributesTitle = configuration.sharepoint_title_attributes();
             productsTitle = configuration.sharepoint_title_products();
             technicalDocumentsTitle = configuration.sharepoint_title_technical_documents();
@@ -384,7 +398,8 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             selectFields.put(productsTitle, SELECT_FIELDS_PRODUCTS);
             selectFields.put(technicalDocumentsTitle, SELECT_FIELDS_TECHNICAL_DOCUMENTS);
 
-            restTemplate = buildRestTemplate(configuration);
+            httpClient = buildHttpClient(configuration);
+
 
             LOG.info("SharePoint service configuration updated. URL: {}, max results: {}", sharePointUrl, sharePointMaxResults);
         } catch (Exception e) {
@@ -395,7 +410,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Deactivate
     public void deactivate() {
-        restTemplate = null;
+        httpClient = null;
         cache = null;
         LOG.info("SharePoint service deactivated.");
     }
@@ -464,7 +479,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             throw new RuntimeException("Parse error in getModified", e);
         }
     }
-    private HttpClient buildRestTemplate(SharePointConfig configuration) {
+    private CloseableHttpClient buildHttpClient(SharePointConfig configuration) {
 
         // Extract config values
         String domain = configuration.domain();
@@ -472,11 +487,27 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         String password = configuration.password();
         int connectTimeout = configuration.connectTimeout();
         int socketTimeout = configuration.socketTimeout();
-
-
-        // Build the HttpClient with the connect timeout
-        return HttpClient.newBuilder()
-                .connectTimeout(Duration.ofMillis(connectTimeout))
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectTimeout(connectTimeout)
+                .setSocketTimeout(socketTimeout)
                 .build();
+
+        CredentialsProvider credsProvider = new BasicCredentialsProvider();
+        credsProvider.setCredentials(AuthScope.ANY, new NTCredentials(username, password, null, domain));
+
+        // Interceptors
+        HttpRequestInterceptor sharepointHeaderInterceptor = new SharepointHeaderInterceptor(username, password, domain);
+        HttpRequestInterceptor loggingRequestInterceptor = new LoggingRequestInterceptor();
+        HttpResponseInterceptor loggingResponseInterceptor = new LoggingResponseInterceptor();
+
+        CloseableHttpClient httpClient = HttpClients.custom()
+                .setDefaultRequestConfig(requestConfig)
+                .setDefaultCredentialsProvider(credsProvider)
+                .addInterceptorFirst(loggingRequestInterceptor)
+                .addInterceptorFirst(sharepointHeaderInterceptor)
+                .addInterceptorLast(loggingResponseInterceptor)
+                .build();
+
+        return httpClient;
     }
 }

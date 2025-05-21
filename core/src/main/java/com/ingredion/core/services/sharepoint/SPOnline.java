@@ -38,6 +38,7 @@ public class SPOnline {
         String token;
         try {
             token = requestToken(domain, username, password);
+
         } catch (Exception e) {
             LOG.error("Error requesting SharePoint token: {}", e.getMessage(), e);
             return null;
