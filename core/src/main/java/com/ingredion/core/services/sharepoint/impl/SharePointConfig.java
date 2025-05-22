@@ -4,13 +4,19 @@ package com.ingredion.core.services.sharepoint.impl;
 import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
+import static com.ingredion.core.services.constants.IngredionImporterConstants.DEFAULT_REGION_PATH;
 import static com.ingredion.core.services.sharepoint.impl.DefaultIngredionSharePointService.*;
-
 @ObjectClassDefinition(
         name = "SharePoint Integration Configuration",
         description = "Configuration for SharePoint properties."
 )
 public @interface SharePointConfig {
+
+    @AttributeDefinition(
+            name = "Region Path",
+            description = "The region path."
+    )
+    String region_path() default DEFAULT_REGION_PATH;
 
     @AttributeDefinition(
             name = "SharePoint URL",
@@ -25,34 +31,41 @@ public @interface SharePointConfig {
     int sharepoint_max_results() default DEFAULT_SHAREPOINT_MAX_RESULTS;
 
     @AttributeDefinition(
-            name = "Applications Title"
+            name = "Applications Title",
+            description = "The title to display for Applications within SharePoint results."
     )
     String sharepoint_title_applications() default DEFAULT_APPLICATIONS_TITLE;
 
     @AttributeDefinition(
-            name = "Sub Applications Title"
+            name = "Sub Applications Title",
+            description = "The title to display for Sub Applications within SharePoint results."
     )
     String sharepoint_title_subapplications() default DEFAULT_SUBAPPLICATIONS_TITLE;
 
     @AttributeDefinition(
-            name = "Attributes Title"
+            name = "Attributes Title",
+            description = "The title to display for Attributes within SharePoint results."
     )
     String sharepoint_title_attributes() default DEFAULT_ATTRIBUTES_TITLE;
 
     @AttributeDefinition(
-            name = "Products Title"
+            name = "Products Title",
+            description = "The title to display for Products within SharePoint results."
     )
     String sharepoint_title_products() default DEFAULT_PRODUCTS_TITLE;
 
     @AttributeDefinition(
-            name = "Technical Documents Title"
+            name = "Technical Documents Title",
+            description = "The title to display for Technical Documents within SharePoint results."
     )
     String sharepoint_title_technical_documents() default DEFAULT_TECHNICAL_DOCUMENTS_TITLE;
 
     @AttributeDefinition(
-            name = "Document Types Title"
+            name = "Document Types Title",
+            description = "The title to display for Document Types within SharePoint results."
     )
-    String sharepoint_title_document_types() default SELECT_FIELDS_DOCUMENT_TYPES;
+    String sharepoint_title_document_types() default DEFAULT_DOCUMENT_TYPES_TITLE;
+
     @AttributeDefinition(
             name = "Connect Timeout",
             description = "The timeout value (in milliseconds) for establishing a connection."
@@ -64,6 +77,7 @@ public @interface SharePointConfig {
             description = "The timeout value (in milliseconds) for waiting for data."
     )
     int socketTimeout() default DEFAULT_TIMEOUT;
+
     @AttributeDefinition(
             name = "SharePoint Domain",
             description = "The SharePoint domain."

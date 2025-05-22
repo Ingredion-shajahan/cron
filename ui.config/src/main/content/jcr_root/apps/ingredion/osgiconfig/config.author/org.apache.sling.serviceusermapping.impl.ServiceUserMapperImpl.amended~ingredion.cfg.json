@@ -3,6 +3,7 @@
   "user.mapping": [
     "aem-ingredion-project.core:ingredionAssetManager=ingredionAssetManager",
     "aem-ingredion-project.core:importerAuditService=importerAuditService",
-    "aem-ingredion-project.core:sdsImporter=sdsImporter"
+    "aem-ingredion-project.core:sdsImporter=sdsImporter",
+	"aem-ingredion-project.core:sharepointservice=sharepointservice"
   ]
 }

@@ -7,10 +7,14 @@ import org.apache.http.HttpRequest;
 
 import org.apache.http.HttpRequestInterceptor;
 import org.apache.http.protocol.HttpContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 
 public class SharepointHeaderInterceptor implements HttpRequestInterceptor {
     private static final String DEFAULT_SHAREPOINT_USERNAME = "Sa_o365_mig_03@ingredion.onmicrosoft.com";
+    private static final Logger LOG = LoggerFactory.getLogger(SharepointHeaderInterceptor.class);
 
     private static final String DEFAULT_SHAREPOINT_PASSWORD = "Ingredion2018";
 
@@ -19,27 +23,18 @@ public class SharepointHeaderInterceptor implements HttpRequestInterceptor {
     private final String password;
     private final String domain;
 
-/*public static HttpRequest.Builder addSharepointHeaders(HttpRequest.Builder builder) throws IOException {
-        Pair<String, String> token = SPOnline.login(
-                DEFAULT_SHAREPOINT_USERNAME, DEFAULT_SHAREPOINT_PASSWORD, SP_DOMAIN
-        );
-
-        // Add the SharePoint auth cookies to the request
-        builder.header("Cookie", token.getLeft() + ";" + token.getRight());
-
-        // builder.header("Accept", "application/json;odata=verbose");
-
-        return builder;
-    }*/
 public SharepointHeaderInterceptor(String username, String password, String domain) {
-    this.username = username;
-    this.password = password;
+    this.username = DEFAULT_SHAREPOINT_USERNAME;
+    this.password = DEFAULT_SHAREPOINT_PASSWORD;
     this.domain = domain;
 }
 
     @Override
     public void process(HttpRequest request, HttpContext context) throws HttpException, IOException {
-        Pair<String, String> token = SPOnline.login(username, password, domain);
+        Pair<String, String> token = SPOnline.login(
+                DEFAULT_SHAREPOINT_USERNAME, DEFAULT_SHAREPOINT_PASSWORD, SP_DOMAIN
+        );
         request.addHeader("Cookie", token.getLeft() + ";" + token.getRight());
+        LOG.info("TOKEN left {} RIGHT {} ",token.getLeft(),token.getRight());
     }
 }
