@@ -3,7 +3,7 @@
   "sharepoint.title.technical.documents":"Product",
   "sharepoint.max.results:Integer":5000,
   "socketTimeout:Integer":360000,
-  "domain":"NA",
+  "domain":"ingredion",
   "username":"Sa_o365_mig_03@ingredion.onmicrosoft.com",
   "region.path":"/content/ingredion-com/na",
   "sharepoint.title.products":"Product Master",

@@ -14,10 +14,7 @@ import com.ingredion.core.services.taxonomy.services.interceptors.LoggingRequest
 import com.ingredion.core.services.taxonomy.services.interceptors.LoggingResponseInterceptor;
 import com.ingredion.core.services.taxonomy.services.interceptors.SharepointHeaderInterceptor;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpRequestInterceptor;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpResponseInterceptor;
+import org.apache.http.*;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.NTCredentials;
 import org.apache.http.client.CredentialsProvider;
@@ -135,7 +132,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     }
 
     private Region region;
-    private transient CloseableHttpClient httpClient;
     private LoadingCache<String, Object> cache;
     private final Map<String, String> selectFields = new HashMap<>();
     private String sharePointUrl;
@@ -297,6 +293,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     public List<TechnicalDocument> getTechnicalDocuments() {
 
         LOG.info("Entering getTechnicalDocuments() ");
+        List<Application> applications = getApplications();
         List<DocumentType> dts = getDocumentTypes();
         Map<Integer, DocumentType> documentTypesMap = buildListItemMap(dts);
         List<Product> prods = getProducts();
@@ -346,6 +343,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         try {
             HttpGet request = new HttpGet(url);
             request.setHeader("Accept", "application/pdf"); // or other content type if needed
+            CloseableHttpClient httpClient = buildHttpClient(this.config);
 
             HttpResponse response = httpClient.execute(request);
             HttpEntity entity = response.getEntity();
@@ -421,6 +419,8 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             HttpGet request = new HttpGet(url);
             request.setHeader("Accept", "application/json");
 
+            CloseableHttpClient httpClient = buildHttpClient(this.config);
+
             HttpResponse response = httpClient.execute(request);
             HttpEntity entity = response.getEntity();
 
@@ -470,7 +470,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         }
     }
 
-
     @Modified
     public synchronized void modified(SharePointConfig configuration) {
         LOG.info("Entering modified({}) ",configuration);
@@ -494,8 +493,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             selectFields.put(productsTitle, SELECT_FIELDS_PRODUCTS);
             selectFields.put(technicalDocumentsTitle, SELECT_FIELDS_TECHNICAL_DOCUMENTS);
 
-            httpClient = buildHttpClient(configuration);
-
 
             LOG.info("SharePoint service configuration updated. URL: {}, max results: {}", sharePointUrl, sharePointMaxResults);
         } catch (Exception e) {
@@ -503,12 +500,10 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         }
     }
 
-
     @Deactivate
     public void deactivate() {
 
         LOG.info("Entering deactivate() ");
-        httpClient = null;
         cache = null;
         LOG.info("SharePoint service deactivated.");
     }
@@ -611,14 +606,12 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         HttpRequestInterceptor loggingRequestInterceptor = new LoggingRequestInterceptor();
         HttpResponseInterceptor loggingResponseInterceptor = new LoggingResponseInterceptor();
 
-        CloseableHttpClient httpClient = HttpClients.custom()
+        return HttpClients.custom()
                 .setDefaultRequestConfig(requestConfig)
                 .setDefaultCredentialsProvider(credsProvider)
                 .addInterceptorFirst(loggingRequestInterceptor)
                 .addInterceptorFirst(sharepointHeaderInterceptor)
                 .addInterceptorLast(loggingResponseInterceptor)
                 .build();
-
-        return httpClient;
     }
 }
