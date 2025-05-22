@@ -400,7 +400,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             StringBuilder urlBuilder = new StringBuilder();
             urlBuilder.append(sharePointUrl)
                     .append("/_api/Web/Lists/getbytitle('")
-                    .append(URLEncoder.encode(title, StandardCharsets.UTF_8))
+                    .append(URLEncoder.encode(title, StandardCharsets.UTF_8).replace("+", "%20"))
                     .append("')/Items");
 
             // Add top param
@@ -410,6 +410,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             String select = selectFields.get(title);
             LOG.info("SELECT get title {} ",select);
             if (select != null && !select.isEmpty()) {
+                String encodedSelect = URLEncoder.encode(select, StandardCharsets.UTF_8);
                 urlBuilder.append("&$select=").append(URLEncoder.encode(select, StandardCharsets.UTF_8));
                 if ("Product".equals(title)) {
                     urlBuilder.append("&$filter=").append(URLEncoder.encode(publicyes, StandardCharsets.UTF_8));
@@ -417,6 +418,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             }
 
             String url = urlBuilder.toString();
+
             HttpGet request = new HttpGet(url);
             request.setHeader("Accept", "application/json");
 
