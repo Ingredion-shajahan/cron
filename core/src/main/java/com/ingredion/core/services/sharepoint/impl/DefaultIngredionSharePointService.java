@@ -293,7 +293,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     public List<TechnicalDocument> getTechnicalDocuments() {
 
         LOG.info("Entering getTechnicalDocuments() ");
-        List<Application> applications = getApplications();
         List<DocumentType> dts = getDocumentTypes();
         Map<Integer, DocumentType> documentTypesMap = buildListItemMap(dts);
         List<Product> prods = getProducts();
