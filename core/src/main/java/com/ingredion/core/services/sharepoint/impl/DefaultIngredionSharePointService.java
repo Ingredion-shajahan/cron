@@ -67,7 +67,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     private static final int DEFAULT_SOCKET_TIMEOUT = 180000;
 
-        private static final String spdomain = "ingredion";
+    private static final String spdomain = "ingredion";
 
     public static final int DEFAULT_SHAREPOINT_MAX_RESULTS = 10000;
     private String publicyes = "TaxCatchAll/Term ne null and Public eq 'Yes'";
@@ -377,9 +377,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     @Activate
     public synchronized void activate(SharePointConfig config) {
         LOG.info("Entering SharePointConfig({}) ",config);
-
         this.config= config;
-        modified(this.config);
         cache = CacheBuilder.newBuilder()
                 .expireAfterWrite(4, HOURS)
                 .build(new CacheLoader<String, Object>() {
@@ -390,7 +388,8 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                     }
                 });
 
-
+        modified(this.config);
+        LOG.info("Activation Completed ");
     }
     private Object getListItemsAsJson(String title) {
         LOG.info("Entering getListItemsAsJson({}) ",title);
@@ -439,7 +438,18 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             LOG.info("Built URL: {}", url);
             LOG.info("Response: {}", responseAsString);
 
-            return root.get("value");
+            // Convert JsonNode to List<Map<String, Object>> instead of returning the JsonNode directly
+            JsonNode valueNode = root.get("value");
+            List<Map<String, Object>> resultList = new ArrayList<>();
+            
+            if (valueNode != null && valueNode.isArray()) {
+                for (JsonNode item : valueNode) {
+                    Map<String, Object> itemMap = OBJECT_MAPPER.convertValue(item, Map.class);
+                    resultList.add(itemMap);
+                }
+            }
+            
+            return resultList;
 
         } catch (Exception e) {
             LOG.error("Exception in getListItemsAsJson for SharePoint: {}", title, e);
@@ -578,6 +588,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             throw new RuntimeException("Parse error in getModified", e);
         }
     }
+
     private CloseableHttpClient buildHttpClient(SharePointConfig configuration) {
         LOG.info("Entering buildHttpClient({}) ",configuration);
 
