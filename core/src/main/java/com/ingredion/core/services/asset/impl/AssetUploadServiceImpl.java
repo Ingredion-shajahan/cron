@@ -17,6 +17,7 @@ import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,15 +29,21 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Component(service = AssetUploadService.class, immediate = true)
+@Designate(ocd = AssetUploadJobConfig.class)
 public class AssetUploadServiceImpl implements AssetUploadService {
 
     private static final Logger log = LoggerFactory.getLogger(AssetUploadServiceImpl.class);
-
+    private String mimeType = "application/pdf";
+    private String bearerToken;
+    private String aemCsHost;
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
     private ResourceResolver resourceResolver;
+
     @Activate
-    public void activate() {
+    public void activate(AssetUploadJobConfig config) {
+        this.bearerToken = config.bearer_token();
+        this.aemCsHost = config.aem_cs_host();
         Map<String, Object> param = new HashMap<>();
         param.put(ResourceResolverFactory.SUBSERVICE, "ingredionAssetManager");
         try {
@@ -52,14 +59,10 @@ public class AssetUploadServiceImpl implements AssetUploadService {
     }
 
     @Override
-    public String uploadAssetToCloud(String assetPath, String mimeType, InputStream inputStream, String bearerToken, String aemCsHost, Map<String, Object> properties) throws Exception {
+    public String uploadAssetToCloud(String assetPath, String fileName, InputStream inputStream, Map<String, Object> properties) throws Exception {
         try {
-            // 1. DAM folder = parent of assetPath, fileName = leaf
-            String damFolderPath ="/content/dam/test";
-            // = assetPath.substring(0, assetPath.lastIndexOf('/'));
-            String fileName = assetPath.substring(assetPath.lastIndexOf('/') + 1);
-            log.info("fileName is {}",fileName);
-            String initiateUploadUrl = aemCsHost + damFolderPath + ".initiateUpload.json";
+
+            String initiateUploadUrl = this.aemCsHost + assetPath + ".initiateUpload.json";
 
             // 2. Get asset bytes from InputStream
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -68,7 +71,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             inputStream.close();
 
             // 3. Initiate upload
-            String initiateUploadResponse = initiateUpload(initiateUploadUrl, fileName, fileBytes.length, bearerToken);
+            String initiateUploadResponse = initiateUpload(initiateUploadUrl, fileName, fileBytes.length, this.bearerToken);
             JSONObject uploadResponse = new JSONObject(initiateUploadResponse);
             JSONArray filesJSON = uploadResponse.getJSONArray("files");
             JSONObject fileJSON = filesJSON.getJSONObject(0);
@@ -79,11 +82,11 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             uploadBinary(fileJSON, fileBytes);
 
             // 5. Complete upload
-            String completeResponse = completeUpload(aemCsHost, uploadResponse, fileName, mimeType, bearerToken);
+            String completeResponse = completeUpload(this.aemCsHost, uploadResponse, fileName, mimeType, this.bearerToken);
 
-            log.info("--- Asset uploaded: {} response is : {}", damFolderPath, completeResponse);
-            setMetaDataProperties(properties,damFolderPath + completeResponse);
-            return damFolderPath + completeResponse;
+            log.info("--- Asset uploaded: {} response is : {}", assetPath, completeResponse);
+            setMetaDataProperties(properties,assetPath + completeResponse);
+            return assetPath + completeResponse;
         } catch (Exception e) {
             log.error("Error uploading asset to cloud", e);
             throw e;

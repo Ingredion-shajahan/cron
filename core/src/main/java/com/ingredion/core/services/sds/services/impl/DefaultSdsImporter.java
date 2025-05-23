@@ -1,8 +1,6 @@
 package com.ingredion.core.services.sds.services.impl;
 
 import com.day.cq.commons.jcr.JcrConstants;
-import com.ingredion.core.schedulers.ImportSchedulerConfiguration;
-import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.asset.impl.AssetUploadJobConfig;
 import com.ingredion.core.services.enums.ImportStatus;
@@ -205,7 +203,7 @@ public class DefaultSdsImporter implements SdsImporter {
                 properties.put(PROPERTY_LANGUAGE_CODE, sds.getLanguageCode());
                 properties.put(PROPERTY_DOC_CATEGORY, "sds");
 
-                assetManager.createOrUpdateAsset(assetFolder, sds.getFileName(), inputStream, properties, this.bearer_token, this.bearer_token);
+                assetManager.createOrUpdateAsset(assetFolder, sds.getFileName(), inputStream, properties);
 
 
             }

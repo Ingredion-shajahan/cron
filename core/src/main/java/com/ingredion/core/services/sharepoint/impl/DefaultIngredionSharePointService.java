@@ -37,6 +37,7 @@ import static java.util.concurrent.TimeUnit.HOURS;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -95,53 +96,19 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     public static final String CONNECT_TIMEOUT = "connect.timeout";
     public static final String SOCKET_TIMEOUT = "socket.timeout";
     final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
-
-    @Override
-    public Region getRegion() {
-
-        LOG.info("Entering getRegion()");
-        return null;
-    }
-    private Region getRegionInternal(String regionPath) {
-        LOG.info("Entering getRegionInternal({})",regionPath);
-
-        Map<String, Object> param = new HashMap<>();
-        param.put(ResourceResolverFactory.SUBSERVICE, "sharepointservice");
-
-        try {
-            resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
-            PageManager pageManager = resourceResolver.adaptTo(PageManager.class);
-            if (pageManager == null) {
-                throw new IllegalStateException("PageManager could not be retrieved from ResourceResolver");
-            }
-
-            Page regionPage = pageManager.getPage(regionPath);
-            if (regionPage == null) {
-                throw new IllegalArgumentException(String.format("Region page for path %s is null", regionPath));
-            }
-
-            Region region = Region. fromPage(regionPage);
-            return region;
-        } catch (LoginException e) {
-            throw new RuntimeException("Could not obtain a ServiceResourceResolver", e);
-        } finally {
-            if (resourceResolver != null && resourceResolver.isLive()) {
-                resourceResolver.close();
-            }
-        }
-    }
-
     private Region region;
     private LoadingCache<String, Object> cache;
     private final Map<String, String> selectFields = new HashMap<>();
     private String sharePointUrl;
     private int sharePointMaxResults;
-    private String regionPath, applicationsTitle, subApplicationsTitle, attributesTitle, productsTitle, technicalDocumentsTitle, documentTypesTitle;
-
+    private String regionName,regionPath, applicationsTitle, subApplicationsTitle, attributesTitle, productsTitle, technicalDocumentsTitle, documentTypesTitle;
+    @Override
+    public Region getRegion() {
+        region = new Region(regionPath, regionPath, regionName);
+        return region;
+    }
     @Override
     public List<Application> getApplications() {
-        LOG.info("Entering getApplications()");
-
         List<Map<String, Object>> items = null;
         try {
             items = (List<Map<String, Object>>) cache.get(applicationsTitle);
@@ -159,8 +126,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Override
     public List<SubApplication> getSubApplications() {
-        LOG.info("Entering getSubApplications()");
-
         try {
             List<Application> applications = getApplications();
             List<Map<String, Object>> items = (List<Map<String, Object>>) cache.get(subApplicationsTitle);
@@ -186,8 +151,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Override
     public List<Attribute> getAttributes() {
-        LOG.info("Entering getAttributes()");
-
         try{
         List<SubApplication> subApplications = getSubApplications();
         List<Map<String, Object>> items = (List<Map<String, Object>>) cache.get(attributesTitle);
@@ -213,8 +176,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Override
     public List<Product> getProducts() {
-        LOG.info("Entering getProducts()");
-
         List<Application> applications = getApplications();
         List<SubApplication> subApplications = getSubApplications();
         List<Attribute> attributes = getAttributes();
@@ -257,8 +218,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Override
     public List<DocumentType> getDocumentTypes() {
-        LOG.info("Entering getDocumentTypes() ");
-
         List<Map<String, Object>> items = null;
         try {
             items = (List<Map<String, Object>>) cache.get(documentTypesTitle);
@@ -291,8 +250,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Override
     public List<TechnicalDocument> getTechnicalDocuments() {
-
-        LOG.info("Entering getTechnicalDocuments() ");
         List<DocumentType> dts = getDocumentTypes();
         Map<Integer, DocumentType> documentTypesMap = buildListItemMap(dts);
         List<Product> prods = getProducts();
@@ -337,11 +294,10 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Override
     public InputStream getTechnicalDocument(String url) {
-        LOG.info("Entering getTechnicalDocument({}) ", url);
-
+        String encodedPath = url.replace(" ", "%20");
         try {
-            HttpGet request = new HttpGet(url);
-            request.setHeader("Accept", "application/pdf"); // or other content type if needed
+            HttpGet request = new HttpGet(encodedPath);
+            request.setHeader("Accept", "application/pdf");
             CloseableHttpClient httpClient = buildHttpClient(this.config);
 
             HttpResponse response = httpClient.execute(request);
@@ -366,14 +322,11 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Override
     public void invalidateCache() {
-
-        LOG.info("Entering invalidateCache() ");
         cache.invalidateAll();
     }
 
     @Activate
     public synchronized void activate(SharePointConfig config) {
-        LOG.info("Entering SharePointConfig({}) ",config);
         this.config= config;
         cache = CacheBuilder.newBuilder()
                 .expireAfterWrite(4, HOURS)
@@ -389,7 +342,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         LOG.info("Activation Completed ");
     }
     private Object getListItemsAsJson(String title) {
-        LOG.info("Entering getListItemsAsJson({}) ",title);
 
         try {
             // Build the query string safely
@@ -404,7 +356,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
             // Select and filter fields if needed
             String select = selectFields.get(title);
-            LOG.info("SELECT get title {} ",select);
             if (select != null && !select.isEmpty()) {
                 String encodedSelect = URLEncoder.encode(select, StandardCharsets.UTF_8);
                 urlBuilder.append("&$select=").append(URLEncoder.encode(select, StandardCharsets.UTF_8));
@@ -414,7 +365,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             }
 
             String url = urlBuilder.toString();
-
             HttpGet request = new HttpGet(url);
             request.setHeader("Accept", "application/json");
 
@@ -429,13 +379,11 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             }
 
             String responseAsString = EntityUtils.toString(entity);
-            LOG.trace("JSON response = {}", prettyPrintJson(responseAsString));
 
             ObjectMapper objectMapper = new ObjectMapper();
             JsonNode root = objectMapper.readTree(responseAsString);
             LOG.info("Calling SharePoint list with title: {}", title);
             LOG.info("Built URL: {}", url);
-            LOG.info("Response: {}", responseAsString);
 
             // Convert JsonNode to List<Map<String, Object>> instead of returning the JsonNode directly
             JsonNode valueNode = root.get("value");
@@ -458,8 +406,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     // Simple pretty printer for JSON response for the trace log
     private String prettyPrintJson(String json) {
-        LOG.info("Entering prettyPrintJson({}) ",json);
-
         try {
             ObjectMapper mapper = new ObjectMapper();
             Object obj = mapper.readValue(json, Object.class);
@@ -471,13 +417,10 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Modified
     public synchronized void modified(SharePointConfig configuration) {
-        LOG.info("Entering modified({}) ",configuration);
 
         try {
-
-            // Initialize titles, templates, URLs, timeout, etc.
             regionPath = configuration.region_path();
-            //region = getRegionInternal(regionPath);
+            regionName = configuration.region_name();
 
             sharePointUrl = configuration.sharepoint_url();
             sharePointMaxResults = configuration.sharepoint_max_results();
@@ -501,15 +444,11 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Deactivate
     public void deactivate() {
-
-        LOG.info("Entering deactivate() ");
         cache = null;
         LOG.info("SharePoint service deactivated.");
     }
 
     private List<Map<String, Object>> getListFromCache(String title) {
-        LOG.info("Entering getListFromCache({}) ",title);
-
         try {
             Object item = cache.get(title);
             if (item instanceof List) {
@@ -522,7 +461,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     }
 
     private static Integer getInteger(Map<String, Object> map, String key) {
-        LOG.info("Entering getInteger({},{}) ",map,key);
 
         Object value = map.get(key);
         if (value instanceof Integer) return (Integer) value;
@@ -532,7 +470,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     }
 
     private static List<Integer> getIntegerList(Map<String, Object> map, String key) {
-        LOG.info("Entering getIntegerList({},{}) ",map,key);
 
         Object value = map.get(key);
         if (value instanceof List) {
@@ -546,8 +483,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     }
 
     private static String[] getStringArray(Map<String, Object> map, String key) {
-        LOG.info("Entering getStringArray({},{}) ",map,key);
-
         Object value = map.get(key);
         if (value instanceof List) {
             List<?> vlist = (List<?>) value;
@@ -570,8 +505,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     }
 
     private static Calendar getModified(Map<String, Object> item) {
-        LOG.info("Entering getModified({}) ",item);
-
         try {
             String dateStr = (String) item.get("Modified");
             java.util.Date date = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(dateStr);
@@ -584,9 +517,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     }
 
     private CloseableHttpClient buildHttpClient(SharePointConfig configuration) {
-        LOG.info("Entering buildHttpClient({}) ",configuration);
-
-        // Extract config values
         String domain = configuration.domain();
         String username = configuration.username();
         String password = configuration.password();

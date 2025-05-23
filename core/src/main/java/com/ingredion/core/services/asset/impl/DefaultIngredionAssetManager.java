@@ -1,7 +1,6 @@
 package com.ingredion.core.services.asset.impl;
 
 import com.day.cq.dam.api.Asset;
-import com.day.cq.dam.api.AssetManager;
 import com.day.cq.dam.commons.util.DamUtil;
 import com.day.cq.search.Predicate;
 import com.day.cq.search.PredicateGroup;
@@ -41,7 +40,6 @@ import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.jcr.Node;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import java.io.InputStream;
@@ -72,7 +70,6 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
             }
         }
         return assetFolder;
-
     }
 
     @Override
@@ -118,7 +115,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
     @Override
     public Asset createOrUpdateAsset(Resource assetFolder, String fileName, InputStream inputStream,
-                                     Map<String, Object> properties, String token, String aem_host) {
+                                     Map<String, Object> properties) {
         resourceResolver.refresh();
        Asset asset = null;
 
@@ -126,10 +123,8 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
             String assetPath = assetFolder.getPath() + "/" + fileName;
             Map<String, Object> jobProps = new HashMap<>();
             jobProps.put("assetPath", assetPath);
-            jobProps.put("mimeType", "application/pdf");
+            jobProps.put("fileName", fileName);
             jobProps.put("inputStream", inputStream);
-            jobProps.put("bearerToken", token);
-            jobProps.put("aemCsHost", aem_host);
             jobProps.put("properties", properties);
 
             jobManager.addJob("com/ingredion/aem/asset-upload", jobProps);
@@ -294,7 +289,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         resourceResolver.refresh();
         try {
             resourceResolver.delete(assetResource);
-            resourceResolver.commit(); // Make sure to commit the delete operation
+            resourceResolver.commit();
         } catch (PersistenceException e) {
             LOG.error("Failed to delete asset at path '{}': {}",
                     assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
@@ -307,7 +302,6 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     @Override
     public void commit() {
         LOG.info("committing...");
-
         try {
             resourceResolver.commit();
         } catch (PersistenceException e) {

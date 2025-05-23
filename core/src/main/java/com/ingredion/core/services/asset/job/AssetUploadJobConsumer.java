@@ -29,13 +29,13 @@ public class AssetUploadJobConsumer implements JobConsumer {
     public JobResult process(Job job) {
         LOG.info(" *********** AssetUploadJobConsumer process ");
         String assetPath = job.getProperty("assetPath", String.class);
-        String mimeType = job.getProperty("mimeType", String.class);
+        String fileName = job.getProperty("fileName", String.class);
         String bearerToken = job.getProperty("bearerToken", String.class);
         String aemCsHost = job.getProperty("aemCsHost", String.class);
         InputStream inputStream = job.getProperty("inputStream", InputStream.class);
         Map<String, Object> properties = job.getProperty("properties", Map.class);
 
-        if (assetPath == null || mimeType == null || inputStream == null || bearerToken == null || aemCsHost == null) {
+        if (assetPath == null || fileName == null || inputStream == null || bearerToken == null || aemCsHost == null) {
             LOG.error("Missing job property for asset upload");
             return JobResult.FAILED;
         }
@@ -43,10 +43,8 @@ public class AssetUploadJobConsumer implements JobConsumer {
         try  {
             String uploadedPath = assetUploadService.uploadAssetToCloud(
                     assetPath,
-                    mimeType,
+                    fileName,
                     inputStream,
-                    bearerToken,
-                    aemCsHost,
                     properties
             );
             LOG.info(" %%%%%%%%%%% Asset uploaded to: {}", uploadedPath);

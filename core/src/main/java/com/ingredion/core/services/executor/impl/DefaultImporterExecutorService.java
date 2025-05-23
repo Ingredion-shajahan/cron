@@ -1,5 +1,6 @@
 package com.ingredion.core.services.executor.impl;
 
+import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.executor.ImporterExecutorService;
 import com.ingredion.core.services.options.ImporterOptions;
 import com.ingredion.core.services.result.ImporterExecutionResult;
@@ -32,6 +33,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
 
    @Reference private SdsImporter sdsImporter;
   // @Reference private ImporterAuditService auditService;
+    @Reference private IngredionAssetManager assetManager;
     @Reference private TechnicalDocumentsImporter technicalDocumentsImporter;
 
 
@@ -148,8 +150,8 @@ if (Boolean.TRUE.equals(options.getTechnicalDocuments())) {
     public void setTechnicalDocumentsImporter(TechnicalDocumentsImporter technicalDocumentsImporter) { this.technicalDocumentsImporter = technicalDocumentsImporter; }
     public SdsImporter getSdsImporter() { return sdsImporter; }
     public void setSdsImporter(SdsImporter sdsImporter) { this.sdsImporter = sdsImporter; }
-   //public IngredionAssetManager getAssetManager() { return assetManager; }
-    //public void setAssetManager(IngredionAssetManager assetManager) { this.assetManager = assetManager; }
+   public IngredionAssetManager getAssetManager() { return assetManager; }
+    public void setAssetManager(IngredionAssetManager assetManager) { this.assetManager = assetManager; }
    // public ImporterAuditService getAuditService() { return auditService; }
    // public void setAuditService(ImporterAuditService auditService) { this.auditService = auditService; }
     //public ImporterNotificationService getNotificationService() { return notificationService; }

@@ -12,6 +12,6 @@ public class LoggingResponseInterceptor implements HttpResponseInterceptor {
     public void process(HttpResponse response, HttpContext context) throws HttpException, IOException {
         long start = (long) context.getAttribute("requestStart");
         long elapsed = System.currentTimeMillis() - start;
-        System.out.println("Response status: " + response.getStatusLine() + ", elapsed ms: " + elapsed);
+        //System.out.println("Response status: " + response.getStatusLine() + ", elapsed ms: " + elapsed);
     }
 }

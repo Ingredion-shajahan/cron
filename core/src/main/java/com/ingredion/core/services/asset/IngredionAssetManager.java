@@ -21,7 +21,7 @@ public interface IngredionAssetManager {
 
     public abstract List<Resource> findAllAssets(String parentPath);
 
-    public abstract Asset createOrUpdateAsset(Resource assetFolder, String fileName, InputStream inputStream, Map<String, Object> properties, String token, String aem_host);
+    public abstract Asset createOrUpdateAsset(Resource assetFolder, String fileName, InputStream inputStream, Map<String, Object> properties);
 
     public abstract List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region);
 

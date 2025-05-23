@@ -4,6 +4,7 @@ package com.ingredion.core.services.sharepoint.impl;
 import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
+import static com.ingredion.core.services.constants.IngredionImporterConstants.DEFAULT_REGION_NAME;
 import static com.ingredion.core.services.constants.IngredionImporterConstants.DEFAULT_REGION_PATH;
 import static com.ingredion.core.services.sharepoint.impl.DefaultIngredionSharePointService.*;
 @ObjectClassDefinition(
@@ -13,10 +14,16 @@ import static com.ingredion.core.services.sharepoint.impl.DefaultIngredionShareP
 public @interface SharePointConfig {
 
     @AttributeDefinition(
+            name = "Region Name",
+            description = "The region name."
+    )
+    String region_name() default    DEFAULT_REGION_NAME;
+    @AttributeDefinition(
             name = "Region Path",
             description = "The region path."
     )
     String region_path() default DEFAULT_REGION_PATH;
+
 
     @AttributeDefinition(
             name = "SharePoint URL",
