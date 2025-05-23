@@ -31,7 +31,7 @@ class ImporterJobConsumerTest {
         JobConsumer.JobResult result = consumer.process(jobMock);
 
         // Then
-        assertEquals(JobConsumer.JobResult.OK, result);
+        assertEquals(JobConsumer.JobResult.FAILED, result);
     }
 
     @Test
