@@ -1,7 +1,17 @@
 package com.ingredion.core.services.sharepoint;
 
+import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.apache.commons.lang3.tuple.Pair;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.util.EntityUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -13,13 +23,6 @@ import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
 import java.io.*;
-import java.net.*;
-import java.util.List;
-import java.util.Map;
-
-import org.apache.commons.lang3.StringEscapeUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class SPOnline {
 
@@ -60,35 +63,29 @@ public class SPOnline {
             throws XPathExpressionException, SAXException, ParserConfigurationException, IOException {
 
         String saml = generateSAML(domain, username, password);
-        String sts = stsUrl;
-        URL url = new URL(sts);
-        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 
-        connection.setDoOutput(true);
-        connection.setDoInput(true);
-        connection.setRequestMethod("POST");
-        connection.addRequestProperty("Content-Type", "text/xml; charset=utf-8");
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            HttpPost httpPost = new HttpPost(stsUrl);
+            httpPost.setHeader("Content-Type", "text/xml; charset=utf-8");
 
-        try (OutputStream out = connection.getOutputStream();
-             Writer writer = new OutputStreamWriter(out)) {
-            writer.write(saml);
-            writer.flush();
-        }
+            StringEntity entity = new StringEntity(saml);
+            httpPost.setEntity(entity);
 
-        StringBuilder sb = new StringBuilder();
-        try (InputStream inpStream = connection.getInputStream()) {
-            int c;
-            while ((c = inpStream.read()) != -1) {
-                sb.append((char) c);
+            HttpResponse response = httpClient.execute(httpPost);
+            HttpEntity responseEntity = response.getEntity();
+
+            if (responseEntity != null) {
+                String result = EntityUtils.toString(responseEntity);
+                String token = extractToken(result);
+                if (token == null || token.isEmpty()) {
+                    LOG.error("SharePoint login failed: No token extracted");
+                }
+                return token;
+            } else {
+                LOG.error("SharePoint login failed: Empty response");
+                return null;
             }
         }
-
-        String result = sb.toString();
-        String token = extractToken(result);
-        if (token == null || token.isEmpty()) {
-            LOG.error("SharePoint login failed: No token extracted");
-        }
-        return token;
     }
 
     private static String generateSAML(String domain, String username, String password) {
@@ -140,40 +137,35 @@ public class SPOnline {
     }
 
     private static Pair<String, String> submitToken(String domain, String token) throws IOException {
-
         String loginContextPath = "/_forms/default.aspx?wa=wsignin1.0";
         String url = String.format("https://%s.%s%s", domain, sharepointHost, loginContextPath);
-        CookieHandler.setDefault(null);
-        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
-        connection.setDoOutput(true);
-        connection.setDoInput(true);
-        connection.setRequestMethod("POST");
-        connection.addRequestProperty("Accept", "application/x-www-form-urlencoded");
-        connection.setInstanceFollowRedirects(false);
 
-        try (OutputStream out = connection.getOutputStream();
-             Writer writer = new OutputStreamWriter(out)) {
-            writer.write(token);
-            writer.flush();
-        }
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            HttpPost httpPost = new HttpPost(url);
+            httpPost.setHeader("Accept", "application/x-www-form-urlencoded");
 
-        String rtFa = null;
-        String fedAuth = null;
-        Map<String, List<String>> headerFields = connection.getHeaderFields();
-        List<String> cookiesHeader = headerFields.get("Set-Cookie");
-        if (cookiesHeader != null) {
-            for (String cookie : cookiesHeader) {
-                List<HttpCookie> parsedCookies = HttpCookie.parse(cookie);
-                if (!parsedCookies.isEmpty()) {
-                    HttpCookie httpCookie = parsedCookies.get(0);
+            StringEntity entity = new StringEntity(token);
+            httpPost.setEntity(entity);
+
+            HttpResponse response = httpClient.execute(httpPost);
+
+            String rtFa = null;
+            String fedAuth = null;
+
+            // Extract cookies from response headers
+            org.apache.http.Header[] headers = response.getHeaders("Set-Cookie");
+            if (headers != null) {
+                for (org.apache.http.Header header : headers) {
+                    String cookie = header.getValue();
                     if (cookie.startsWith("rtFa=")) {
-                        rtFa = "rtFa=" + httpCookie.getValue();
+                        rtFa = "rtFa=" + cookie.substring(5, cookie.indexOf(';'));
                     } else if (cookie.startsWith("FedAuth=")) {
-                        fedAuth = "FedAuth=" + httpCookie.getValue();
+                        fedAuth = "FedAuth=" + cookie.substring(8, cookie.indexOf(';'));
                     }
                 }
             }
+
+            return ImmutablePair.of(rtFa, fedAuth);
         }
-        return ImmutablePair.of(rtFa, fedAuth);
     }
 }
