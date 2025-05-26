@@ -14,5 +14,5 @@ public interface AssetUploadService {
      * @return actual AEM path of the uploaded asset (may include complete response)
      * @throws Exception on upload failure
      */
-    String uploadAssetToCloud(String assetPath, String fileName, InputStream inputStream, Map<String, Object> properties) throws Exception;
+    String uploadAssetToCloud(String assetPath, String fileName, String  url,Integer sdsId,String ImportOption, Map<String, Object> properties) throws Exception;
 }

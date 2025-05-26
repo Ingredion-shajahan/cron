@@ -3,6 +3,9 @@ package com.ingredion.core.services.asset.impl;
 import com.day.cq.dam.api.Asset;
 import com.day.cq.dam.api.AssetManager;
 import com.ingredion.core.services.asset.AssetUploadService;
+import com.ingredion.core.services.sds.services.SdsDatabaseService;
+import com.ingredion.core.services.sharepoint.IngredionSharePointService;
+//import com.ingredion.core.services.taxonomy.models.TechnicalDocument;
 import org.apache.commons.io.IOUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.fluent.Form;
@@ -13,10 +16,7 @@ import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.osgi.service.component.annotations.Activate;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.component.annotations.*;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,7 +26,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Component(service = AssetUploadService.class, immediate = true)
 @Designate(ocd = AssetUploadJobConfig.class)
@@ -36,9 +38,16 @@ public class AssetUploadServiceImpl implements AssetUploadService {
     private String mimeType = "application/pdf";
     private String bearerToken;
     private String aemCsHost;
+    private InputStream inputStream ;
+
+
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
     private ResourceResolver resourceResolver;
+    @Reference
+    private IngredionSharePointService sharePointService;
+    @Reference
+    private SdsDatabaseService databaseService;
 
     @Activate
     public void activate(AssetUploadJobConfig config) {
@@ -59,10 +68,22 @@ public class AssetUploadServiceImpl implements AssetUploadService {
     }
 
     @Override
-    public String uploadAssetToCloud(String assetPath, String fileName, InputStream inputStream, Map<String, Object> properties) throws Exception {
+    public String uploadAssetToCloud(String assetPath, String fileName, String url,Integer sdsId, String importOption, Map<String, Object> properties) throws Exception {
         try {
+            int lastSlashIndex = assetPath.lastIndexOf('/');
+            String assetFolderPath = assetPath.substring(0, lastSlashIndex);
+            if ("technicalDocuments".equals(importOption)) {
+                log.info("technicalDocuments ");
+                inputStream = sharePointService.getTechnicalDocument(url);
+            } else if (sdsId != -1 || sdsId != null) {
 
-            String initiateUploadUrl = this.aemCsHost + assetPath + ".initiateUpload.json";
+                log.info("sds ");
+                inputStream = sharePointService.getTechnicalDocument(url);
+
+            } else {
+                inputStream = databaseService.getSdsDocument(sdsId);
+            }
+            String initiateUploadUrl = this.aemCsHost + assetFolderPath + ".initiateUpload.json";
 
             // 2. Get asset bytes from InputStream
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -84,9 +105,9 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             // 5. Complete upload
             String completeResponse = completeUpload(this.aemCsHost, uploadResponse, fileName, mimeType, this.bearerToken);
 
-            log.info("--- Asset uploaded: {} response is : {}", assetPath, completeResponse);
-            setMetaDataProperties(properties,assetPath + completeResponse);
-            return assetPath + completeResponse;
+            log.info("--- Asset uploaded: {} response is : {} asset complete path {} ", assetFolderPath, completeResponse, assetPath);
+            setMetaDataProperties(properties,assetFolderPath+"/"+fileName);
+            return completeResponse;
         } catch (Exception e) {
             log.error("Error uploading asset to cloud", e);
             throw e;
@@ -94,8 +115,6 @@ public class AssetUploadServiceImpl implements AssetUploadService {
     }
 
     private void setMetaDataProperties(Map<String, Object> properties, String assetPath) {
-
-        AssetManager assetManager = resourceResolver.adaptTo(AssetManager.class);
 
         try {
             Resource assetResource = resourceResolver.getResource(assetPath);
@@ -121,12 +140,19 @@ public class AssetUploadServiceImpl implements AssetUploadService {
                     if (value == null) continue;
                     if (value instanceof String[]) {
                         metadataNode.setProperty(key, (String[]) value);
+                        log.info("property {} set to field {} ", key,value);
                     } else if (value instanceof Boolean) {
                         metadataNode.setProperty(key, (Boolean) value);
+                        log.info("property {} set to field {} ", key,value);
+
                     } else if (value instanceof Calendar) {
                         metadataNode.setProperty(key, (Calendar) value);
+                        log.info("property {} set to field {} ", key,value);
+
                     } else {
                         metadataNode.setProperty(key, value.toString());
+                        log.info("property {} set to field {} ", key,value);
+
                     }
                 }
                 resourceResolver.commit();

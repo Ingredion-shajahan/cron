@@ -101,10 +101,11 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     private final Map<String, String> selectFields = new HashMap<>();
     private String sharePointUrl;
     private int sharePointMaxResults;
-    private String regionName,regionPath, applicationsTitle, subApplicationsTitle, attributesTitle, productsTitle, technicalDocumentsTitle, documentTypesTitle;
+    private String regionName,regionTitle, applicationsTitle, subApplicationsTitle, attributesTitle, productsTitle, technicalDocumentsTitle, documentTypesTitle;
     @Override
     public Region getRegion() {
-        region = new Region(regionPath, regionPath, regionName);
+        region = new Region(regionName, regionName, regionTitle);
+        LOG.info("regionName {}, regionName {}, regionTitle {}",regionName, regionName, regionTitle);
         return region;
     }
     @Override
@@ -333,7 +334,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                 .build(new CacheLoader<String, Object>() {
                     @Override
                     public Object load(String title) throws Exception {
-                        LOG.info("title----{}",title);
                         return getListItemsAsJson(title);
                     }
                 });
@@ -419,7 +419,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     public synchronized void modified(SharePointConfig configuration) {
 
         try {
-            regionPath = configuration.region_path();
+            regionTitle = configuration.region_title();
             regionName = configuration.region_name();
 
             sharePointUrl = configuration.sharepoint_url();
@@ -434,6 +434,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             selectFields.put(documentTypesTitle, SELECT_FIELDS_DOCUMENT_TYPES);
             selectFields.put(productsTitle, SELECT_FIELDS_PRODUCTS);
             selectFields.put(technicalDocumentsTitle, SELECT_FIELDS_TECHNICAL_DOCUMENTS);
+            getRegion();
 
 
             LOG.info("SharePoint service configuration updated. URL: {}, max results: {}", sharePointUrl, sharePointMaxResults);

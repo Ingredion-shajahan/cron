@@ -33,7 +33,6 @@ import static com.ingredion.core.services.constants.IngredionImporterConstants.L
         service = SdsImporter.class,
         immediate = true
 )
-@Designate(ocd = AssetUploadJobConfig.class)
 public class DefaultSdsImporter implements SdsImporter {
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(DefaultSdsImporter.class);
@@ -52,8 +51,7 @@ public class DefaultSdsImporter implements SdsImporter {
     private JobManager jobManager;
 
     private ResourceResolver resourceResolver;
-    private String bearer_token;
-    private String aem_cs_host;
+    private Integer sdsId = -1;
 
     @Override
     public List<ImporterResult> importSdsDocuments(ImporterOptions options) {
@@ -137,9 +135,6 @@ public class DefaultSdsImporter implements SdsImporter {
 
     @Activate
     public void activate(AssetUploadJobConfig config) {
-        this.bearer_token= config.bearer_token();
-        this.aem_cs_host= config.aem_cs_host();
-
         try {
             Map<String, Object> param = new HashMap<>();
             param.put(ResourceResolverFactory.SUBSERVICE, "sdsImporter");
@@ -191,10 +186,10 @@ public class DefaultSdsImporter implements SdsImporter {
                 status = ImportStatus.CREATED;
                 LOG.debug("creating asset for SDS = {}", sds);
             }
-
             if (status != ImportStatus.IGNORED) {
                 // get stream for asset ID
                 InputStream inputStream = databaseService.getSdsDocument(sds.getId());
+                sdsId = sds.getId();
                 Map<String, Object> properties = new HashMap<>();
                 properties.put(PROPERTY_ID, sds.getId());
                 properties.put(PROPERTY_PRODUCT_NAME, sds.getProductName());
@@ -202,10 +197,9 @@ public class DefaultSdsImporter implements SdsImporter {
                 properties.put(PROPERTY_LAST_MODIFIED, sds.getLastModified());
                 properties.put(PROPERTY_LANGUAGE_CODE, sds.getLanguageCode());
                 properties.put(PROPERTY_DOC_CATEGORY, "sds");
-
-                assetManager.createOrUpdateAsset(assetFolder, sds.getFileName(), inputStream, properties);
-
-
+                if(sdsId != -1) {
+                    assetManager.createOrUpdateAsset(assetFolder, sds.getFileName(), " ", properties, sdsId, "sds");
+                }
             }
             return new ImporterResult(assetFolder.getPath() + "/" + sds.getFileName(), sds.getFileName(), status);
         } catch (Exception e) {

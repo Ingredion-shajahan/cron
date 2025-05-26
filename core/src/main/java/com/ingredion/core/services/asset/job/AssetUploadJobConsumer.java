@@ -14,6 +14,7 @@ import java.util.Map;
 
 @Component(
         service = JobConsumer.class,
+        immediate = true,
         property = {
                 JobConsumer.PROPERTY_TOPICS + "=com/ingredion/aem/asset-upload"
         }
@@ -30,12 +31,12 @@ public class AssetUploadJobConsumer implements JobConsumer {
         LOG.info(" *********** AssetUploadJobConsumer process ");
         String assetPath = job.getProperty("assetPath", String.class);
         String fileName = job.getProperty("fileName", String.class);
-        String bearerToken = job.getProperty("bearerToken", String.class);
-        String aemCsHost = job.getProperty("aemCsHost", String.class);
-        InputStream inputStream = job.getProperty("inputStream", InputStream.class);
+        String importOption = job.getProperty("importOption", String.class);
+        Integer sdsId = job.getProperty("id", Integer.class);
+        String url = job.getProperty("url", String.class);
         Map<String, Object> properties = job.getProperty("properties", Map.class);
 
-        if (assetPath == null || fileName == null || inputStream == null || bearerToken == null || aemCsHost == null) {
+        if (assetPath == null || fileName == null || url == null) {
             LOG.error("Missing job property for asset upload");
             return JobResult.FAILED;
         }
@@ -44,7 +45,9 @@ public class AssetUploadJobConsumer implements JobConsumer {
             String uploadedPath = assetUploadService.uploadAssetToCloud(
                     assetPath,
                     fileName,
-                    inputStream,
+                    url,
+                    sdsId,
+                    importOption,
                     properties
             );
             LOG.info(" %%%%%%%%%%% Asset uploaded to: {}", uploadedPath);

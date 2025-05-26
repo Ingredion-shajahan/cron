@@ -7,7 +7,6 @@ import com.ingredion.core.services.taxonomy.models.SdsAsset;
 import com.ingredion.core.services.taxonomy.models.TechnicalDocumentAsset;
 import org.apache.sling.api.resource.Resource;
 
-import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
@@ -21,7 +20,7 @@ public interface IngredionAssetManager {
 
     public abstract List<Resource> findAllAssets(String parentPath);
 
-    public abstract Asset createOrUpdateAsset(Resource assetFolder, String fileName, InputStream inputStream, Map<String, Object> properties);
+    public abstract Asset createOrUpdateAsset(Resource assetFolder, String fileName, String url, Map<String, Object> properties, Integer sdsId, String importOption);
 
     public abstract List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region);
 

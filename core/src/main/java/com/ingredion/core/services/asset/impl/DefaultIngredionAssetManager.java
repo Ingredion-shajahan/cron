@@ -42,7 +42,6 @@ import org.slf4j.LoggerFactory;
 
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
-import java.io.InputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -77,12 +76,12 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         resourceResolver.refresh();
         Resource parentFolder = resourceResolver.getResource(parentPath);
         if (parentFolder == null) return null;
-
+LOG.info("Technical document root path {} ",parentFolder.getPath());
         Resource assetFolder = parentFolder.getChild(region.getName());
         if (assetFolder == null) {
             Map<String, Object> props = Collections.singletonMap("jcr:title", region.getTitle());
             try {
-                assetFolder = resourceResolver.create(parentFolder, region.getName(), props);
+               assetFolder = resourceResolver.create(parentFolder, region.getName(), props);
                 resourceResolver.commit();
             } catch (PersistenceException e) {
                 LOG.error("Could not create asset folder for region", e);
@@ -114,27 +113,25 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     }
 
     @Override
-    public Asset createOrUpdateAsset(Resource assetFolder, String fileName, InputStream inputStream,
-                                     Map<String, Object> properties) {
+    public Asset createOrUpdateAsset(Resource assetFolder, String fileName, String url,
+                                     Map<String, Object> properties, Integer id,String importOption) {
         resourceResolver.refresh();
        Asset asset = null;
-
+LOG.info(" inside createOrUpdateAsset ----");
         try {
             String assetPath = assetFolder.getPath() + "/" + fileName;
             Map<String, Object> jobProps = new HashMap<>();
             jobProps.put("assetPath", assetPath);
             jobProps.put("fileName", fileName);
-            jobProps.put("inputStream", inputStream);
+            jobProps.put("url", url);
+            jobProps.put("id", id);
             jobProps.put("properties", properties);
-
+            jobProps.put("importOption", importOption);
             jobManager.addJob("com/ingredion/aem/asset-upload", jobProps);
+            LOG.info("  createOrUpdateAsset after job added ---- ");
 
         } catch (Exception e) {
             LOG.error("Failed to create or update asset", e);
-        } finally {
-            try {
-                inputStream.close();
-            } catch (Exception ignore) { }
         }
         return asset;
     }
