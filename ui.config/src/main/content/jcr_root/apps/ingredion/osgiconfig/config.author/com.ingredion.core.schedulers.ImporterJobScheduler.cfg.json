@@ -1,7 +1,7 @@
 {
   "import.sds":false,
   "import.force":false,
-  "scheduler.expression":"0 10 11 * * ?",
+  "scheduler.expression":"0 55 14 * * ?",
   "import.technical.documents":true,
   "import.enabled":true
 }
