@@ -1,6 +1,5 @@
 {
   "scripts":[
-    "register namespace (ingredion) https://www.ingredion.com/1.0",
     "create service user ingredionAssetManager with forced path system/cq:services/ingredion",
     "set ACL for ingredionAssetManager\r\n allow jcr:read on /etc\r\n allow jcr:read on /var\r\n allow jcr:read on /conf\r\n allow jcr:all on /content/dam\r\nend",
     "create service user importerAuditService with forced path system/cq:services/ingredion",
