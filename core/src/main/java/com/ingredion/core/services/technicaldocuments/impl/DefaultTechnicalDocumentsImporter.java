@@ -3,6 +3,7 @@ package com.ingredion.core.services.technicaldocuments.impl;
 import com.adobe.xfa.ut.StringUtils;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.asset.impl.AssetUploadJobConfig;
+import com.ingredion.core.services.constants.IngredionImporterConstants;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.options.ImporterOptions;
 import com.ingredion.core.services.result.ImporterResult;
@@ -193,6 +194,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 url = technicalDocument.getUrl();
                 LOG.debug("Import status: {} | Document: {}", status, docName);
 
+
                 Map<String, Object> properties = new HashMap<>();
                 properties.put(PROPERTY_ID, technicalDocument.getId());
                 properties.put(PROPERTY_DOCUMENT_TYPE_ID, technicalDocument.getDocumentType() != null ? technicalDocument.getDocumentType().getTitle() : null);
@@ -202,6 +204,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 properties.put(PROPERTY_DOC_CATEGORY, "technical");
                 properties.put(PROPERTY_PUBLIC, technicalDocument.isPublick());
                 properties.put(PROPERTY_EXTRANET, technicalDocument.isExtranet());
+                LOG.info("++++++++++ ID {} , is public {} , is extranet {} name {} ",technicalDocument.getId(),technicalDocument.isPublick(),  technicalDocument.isExtranet(), name);
 
                 if (!StringUtils.isEmpty(url)) {
                     assetManager.createOrUpdateAsset(regionFolder, name, url, properties, sdsId,"technicalDocuments");
@@ -219,13 +222,15 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
         List<ImporterResult> results = new ArrayList<>();
         try {
             Set<String> names = technicalDocuments.stream()
-                    .map(td -> td.getTitle().replaceAll("[^\\w\\s-]", " "))
+                    .map(td -> td.getTitle().replaceAll(IngredionImporterConstants.NON_VALID_CHARS, " "))
                     .collect(Collectors.toSet());
+            names.forEach(name -> LOG.info(" ++++Name: {}", name));
 
             Set<String> allDocIds = sharePointServices.stream()
                     .flatMap(sps -> sps.getTechnicalDocuments().stream())
                     .map(techDoc -> techDoc.getId().toString())
                     .collect(Collectors.toSet());
+            allDocIds.forEach(docId -> LOG.info(" ++++Doc ID: {}", docId));
 
             assetManager.getSdsAssets().forEach(sds -> {
                 try {
@@ -246,14 +251,14 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
             assetManager.getTechnicalDocumentAssets(region).forEach(asset -> {
                 try {
                     if (!names.contains(asset.getName())) {
-                        LOG.info("deleting technical document = {}", asset.getPath());
+                        LOG.info("deleting technical document = {} asset name is {} ", asset.getPath(),asset.getName());
                         results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
                         assetManager.deleteAsset(asset.adaptTo(Resource.class));
                     } else {
                         String assetName = asset.getName();
                         if (assetName != null && (assetName.toUpperCase().contains("SDS") || assetName.toUpperCase().contains("MSDS"))) {
                             LOG.info("************** deleting the sds documents under technical folder imported from share point **************** ");
-                            LOG.info("deleting technical document = {}", asset.getPath());
+                            LOG.info("deleting sds technical document = {} asset name {} ", asset.getPath(),asset.getName());
                             results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
                             assetManager.deleteAsset(asset.adaptTo(Resource.class));
                         }
