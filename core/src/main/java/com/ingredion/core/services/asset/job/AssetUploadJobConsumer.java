@@ -28,7 +28,7 @@ public class AssetUploadJobConsumer implements JobConsumer {
 
     @Override
     public JobResult process(Job job) {
-        LOG.info(" *********** AssetUploadJobConsumer process ");
+        LOG.info(" Asset UploadJobConsumer process ");
         String assetPath = job.getProperty("assetPath", String.class);
         String fileName = job.getProperty("fileName", String.class);
         String importOption = job.getProperty("importOption", String.class);
@@ -42,7 +42,7 @@ public class AssetUploadJobConsumer implements JobConsumer {
         }
 
         try  {
-            String uploadedPath = assetUploadService.uploadAssetToCloud(
+            Integer uploadedPath = assetUploadService.uploadAssetToCloud(
                     assetPath,
                     fileName,
                     url,
@@ -50,7 +50,7 @@ public class AssetUploadJobConsumer implements JobConsumer {
                     importOption,
                     properties
             );
-            LOG.info(" %%%%%%%%%%% Asset uploaded to: {}", uploadedPath);
+            LOG.info("Asset uploaded to: {}", uploadedPath);
             return JobResult.OK;
         } catch (Exception e) {
             LOG.error("Error uploading asset from job", e);

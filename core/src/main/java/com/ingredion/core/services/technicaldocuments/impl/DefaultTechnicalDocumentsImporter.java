@@ -224,13 +224,13 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
             Set<String> names = technicalDocuments.stream()
                     .map(td -> td.getTitle().replaceAll(IngredionImporterConstants.NON_VALID_CHARS, " "))
                     .collect(Collectors.toSet());
-            names.forEach(name -> LOG.info(" ++++Name: {}", name));
+            LOG.info(" Sharepoint File Names: {}", names);
 
             Set<String> allDocIds = sharePointServices.stream()
                     .flatMap(sps -> sps.getTechnicalDocuments().stream())
                     .map(techDoc -> techDoc.getId().toString())
                     .collect(Collectors.toSet());
-            allDocIds.forEach(docId -> LOG.info(" ++++Doc ID: {}", docId));
+            LOG.info(" Sharepoint File DocIds: {}", allDocIds);
 
             assetManager.getSdsAssets().forEach(sds -> {
                 try {
