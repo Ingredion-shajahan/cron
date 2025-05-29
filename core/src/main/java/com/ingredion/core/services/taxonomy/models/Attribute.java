@@ -13,7 +13,7 @@ public class Attribute extends AbstractListItem {
         setId(id);
         setTitle(title);
         setModified(modified);
-        this.subApplications = subApplications;
+        this.subApplications = List.copyOf(subApplications);
     }
 
     @Override
@@ -41,10 +41,10 @@ public class Attribute extends AbstractListItem {
     }
 
     public List<SubApplication> getSubApplications() {
-        return subApplications;
+        return List.copyOf(subApplications);
     }
 
     public void setSubApplications(List<SubApplication> subApplications) {
-        this.subApplications = subApplications;
+        this.subApplications = List.copyOf(subApplications);
     }
 }
