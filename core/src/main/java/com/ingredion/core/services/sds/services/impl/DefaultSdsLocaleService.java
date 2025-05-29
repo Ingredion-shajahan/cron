@@ -63,8 +63,6 @@ public class DefaultSdsLocaleService implements SdsLocaleService {
             LOG.error("Failed to obtain resource resolver", le);
         } catch (RepositoryException re) {
             LOG.error("Repository error while retrieving SDS locales", re);
-        } catch (NullPointerException e) {
-            LOG.error("Null pointer error retrieving SDS locales", e);
         } catch (IllegalArgumentException e) {
             LOG.error("Illegal argument error retrieving SDS locales", e);
         } catch (IllegalStateException e) {

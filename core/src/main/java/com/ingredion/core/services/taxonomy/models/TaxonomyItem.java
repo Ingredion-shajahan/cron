@@ -28,8 +28,6 @@ public class TaxonomyItem implements ListItem {
             if (jcrdataResource != null) {
                 return ResourceUtil.getValueMap(jcrdataResource);
             }
-        } catch (NullPointerException e) {
-            LOG.error("Null pointer error getting properties for node at path {}: {}", safeNodePath(), e.getMessage(), e);
         } catch (IllegalArgumentException e) {
             LOG.error("Illegal argument error getting properties for node at path {}: {}", safeNodePath(), e.getMessage(), e);
         } catch (RuntimeException e) {
@@ -45,9 +43,6 @@ public class TaxonomyItem implements ListItem {
             return node.getPath();
         } catch (javax.jcr.RepositoryException e) {
             LOG.error("Repository error getting path for node: {}", e.getMessage(), e);
-            return null;
-        } catch (NullPointerException e) {
-            LOG.error("Null pointer error getting path for node: {}", e.getMessage(), e);
             return null;
         } catch (RuntimeException e) {
             LOG.error("Runtime error getting path for node: {}", e.getMessage(), e);
@@ -68,9 +63,6 @@ public class TaxonomyItem implements ListItem {
         } catch (NumberFormatException e) {
             LOG.error("Number format error getting ID from node name at path {}: {}", safeNodePath(), e.getMessage(), e);
             return null;
-        } catch (NullPointerException e) {
-            LOG.error("Null pointer error getting ID from node name at path {}: {}", safeNodePath(), e.getMessage(), e);
-            return null;
         } catch (RuntimeException e) {
             LOG.error("Runtime error getting ID from node name at path {}: {}", safeNodePath(), e.getMessage(), e);
             return null;
@@ -89,8 +81,6 @@ public class TaxonomyItem implements ListItem {
             }
         } catch (javax.jcr.RepositoryException e) {
             LOG.error("Repository error getting title property for node at path {}: {}", safeNodePath(), e.getMessage(), e);
-        } catch (NullPointerException e) {
-            LOG.error("Null pointer error getting title property for node at path {}: {}", safeNodePath(), e.getMessage(), e);
         } catch (RuntimeException e) {
             LOG.error("Runtime error getting title property for node at path {}: {}", safeNodePath(), e.getMessage(), e);
         } catch (Exception e) {
@@ -108,8 +98,6 @@ public class TaxonomyItem implements ListItem {
             }
         } catch (javax.jcr.RepositoryException e) {
             LOG.error("Repository error getting modified date for node at path {}: {}", safeNodePath(), e.getMessage(), e);
-        } catch (NullPointerException e) {
-            LOG.error("Null pointer error getting modified date for node at path {}: {}", safeNodePath(), e.getMessage(), e);
         } catch (RuntimeException e) {
             LOG.error("Runtime error getting modified date for node at path {}: {}", safeNodePath(), e.getMessage(), e);
         } catch (Exception e) {
@@ -131,8 +119,6 @@ public class TaxonomyItem implements ListItem {
             return node.getPath();
         } catch (javax.jcr.RepositoryException e) {
             return "[unknown - repository error]";
-        } catch (NullPointerException e) {
-            return "[unknown - null pointer]";
         } catch (Exception e) {
             return "[unknown]";
         }
