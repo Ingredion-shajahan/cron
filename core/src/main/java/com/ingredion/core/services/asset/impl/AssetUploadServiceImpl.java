@@ -1,11 +1,9 @@
 package com.ingredion.core.services.asset.impl;
 
-import com.day.cq.dam.api.Asset;
 import com.ingredion.core.services.asset.AssetUploadException;
 import com.ingredion.core.services.asset.AssetUploadService;
 import com.ingredion.core.services.sds.services.SdsDatabaseService;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
-//import com.ingredion.core.services.taxonomy.models.TechnicalDocument;
 import org.apache.commons.io.IOUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.fluent.Form;
@@ -15,15 +13,14 @@ import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.apache.sling.event.jobs.JobManager;
-import org.json.JSONArray;
-import org.json.JSONObject;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.osgi.service.component.annotations.*;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.jcr.Node;
-import javax.jcr.RepositoryException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -97,9 +94,10 @@ public class AssetUploadServiceImpl implements AssetUploadService {
 
             // Initiate upload
             String initiateUploadResponse = initiateUpload(initiateUploadUrl, fileName, fileBytes.length, this.bearerToken);
-            JSONObject uploadResponse = new JSONObject(initiateUploadResponse);
-            JSONArray filesJSON = uploadResponse.getJSONArray("files");
-            JSONObject fileJSON = filesJSON.getJSONObject(0);
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode uploadResponse = mapper.readTree(initiateUploadResponse);
+            JsonNode filesJSON = uploadResponse.get("files");
+            JsonNode fileJSON = filesJSON.get(0);
             log.info("fileJSON: {}", fileJSON.toString());
             log.info("uploadResponse: {}", uploadResponse.toString());
 
@@ -223,9 +221,9 @@ public class AssetUploadServiceImpl implements AssetUploadService {
         }
     }
 
-    private void uploadBinary(JSONObject fileJSON, byte[] fileBytes) throws AssetUploadException {
+    private void uploadBinary(JsonNode fileJSON, byte[] fileBytes) throws AssetUploadException {
         try {
-            String binaryPUTUrl = fileJSON.getJSONArray("uploadURIs").getString(0);
+            String binaryPUTUrl = fileJSON.get("uploadURIs").get(0).asText();
             HttpResponse putResponse = Request.Put(binaryPUTUrl)
                     .bodyByteArray(fileBytes)
                     .execute().returnResponse();
@@ -242,12 +240,12 @@ public class AssetUploadServiceImpl implements AssetUploadService {
         }
     }
 
-    private Integer completeUpload(String aemCsHost, JSONObject uploadResponse, String fileName, String mimeType, String bearerToken) throws AssetUploadException {
+    private Integer completeUpload(String aemCsHost, JsonNode uploadResponse, String fileName, String mimeType, String bearerToken) throws AssetUploadException {
         try {
-            JSONArray filesJSON = uploadResponse.getJSONArray("files");
-            JSONObject fileJSON = filesJSON.getJSONObject(0);
-            String uploadToken = fileJSON.getString("uploadToken");
-            String completeURI = aemCsHost + uploadResponse.getString("completeURI");
+            JsonNode filesJSON = uploadResponse.get("files");
+            JsonNode fileJSON = filesJSON.get(0);
+            String uploadToken = fileJSON.get("uploadToken").asText();
+            String completeURI = aemCsHost + uploadResponse.get("completeURI").asText();
             Form form = Form.form()
                     .add("uploadToken", uploadToken)
                     .add("fileName", fileName)
