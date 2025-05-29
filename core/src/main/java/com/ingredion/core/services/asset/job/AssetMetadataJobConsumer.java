@@ -1,8 +1,6 @@
 package com.ingredion.core.services.asset.job;
 
 import com.day.cq.dam.api.Asset;
-import com.ingredion.core.services.asset.impl.AssetUploadServiceImpl;
-import com.ingredion.core.services.resolver.ResolverService;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
