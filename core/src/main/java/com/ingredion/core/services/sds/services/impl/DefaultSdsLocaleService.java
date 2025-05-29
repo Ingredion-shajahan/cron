@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.jcr.Node;
 import javax.jcr.NodeIterator;
+import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,43 +30,58 @@ public class DefaultSdsLocaleService implements SdsLocaleService {
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
 
-    private ResourceResolver resourceResolver;
-
     @Override
     public List<SdsLocale> getSdsLocales() {
         List<SdsLocale> sdsLocales = new ArrayList<>();
+        ResourceResolver resolver = null;
+        
         try {
-            Session session = resourceResolver.adaptTo(Session.class);
+            // Get a new ResourceResolver for this operation
+            Map<String, Object> param = new HashMap<>();
+            param.put(ResourceResolverFactory.SUBSERVICE, "sdsLocaleService");
+            resolver = resourceResolverFactory.getServiceResourceResolver(param);
+            
+            Session session = resolver.adaptTo(Session.class);
+            if (session == null) {
+                LOG.error("Failed to obtain JCR session");
+                return sdsLocales;
+            }
+            
             Node parentNode = session.getNode(LOCALES_PATH);
+            if (parentNode == null) {
+                LOG.error("Node not found at path: {}", LOCALES_PATH);
+                return sdsLocales;
+            }
+            
             NodeIterator nodeIterator = parentNode.getNodes();
             while (nodeIterator.hasNext()) {
                 Node node = nodeIterator.nextNode();
                 SdsLocale locale = SdsLocale.fromNode(node);
                 sdsLocales.add(locale);
             }
+        } catch (LoginException le) {
+            LOG.error("Failed to obtain resource resolver", le);
+        } catch (RepositoryException re) {
+            LOG.error("Repository error while retrieving SDS locales", re);
         } catch (Exception e) {
-            // log exception or handle as needed
-            e.printStackTrace();
+            LOG.error("Unexpected error retrieving SDS locales", e);
+        } finally {
+            // Always close the ResourceResolver when done
+            if (resolver != null && resolver.isLive()) {
+                resolver.close();
+            }
         }
         return sdsLocales;
     }
 
     @Activate
     public void activate() {
-        try {
-            Map<String, Object> param = new HashMap<>();
-            param.put(ResourceResolverFactory.SUBSERVICE, "sdsLocaleService");
-            resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
-        } catch (LoginException  e) {
-            LOG.error("Failed to obtain a service resource resolver for SDS Locale Service", e);
-        }
+        // No ResourceResolver initialization needed
     }
 
     @Deactivate
     public void deactivate() {
-        if (resourceResolver != null) {
-            resourceResolver.close();
-        }
+        // No ResourceResolver to close
     }
 
     public ResourceResolverFactory getResourceResolverFactory() {
@@ -74,13 +90,5 @@ public class DefaultSdsLocaleService implements SdsLocaleService {
 
     public void setResourceResolverFactory(ResourceResolverFactory resourceResolverFactory) {
         this.resourceResolverFactory = resourceResolverFactory;
-    }
-
-    public ResourceResolver getResourceResolver() {
-        return resourceResolver;
-    }
-
-    public void setResourceResolver(ResourceResolver resourceResolver) {
-        this.resourceResolver = resourceResolver;
     }
 }

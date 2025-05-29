@@ -56,7 +56,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     private static final Logger LOG = LoggerFactory.getLogger(DefaultIngredionSharePointService.class);
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
-    private ResourceResolver resourceResolver;
 
     private volatile SharePointConfig config;
     public static final String DEFAULT_SHAREPOINT_DOMAIN = "NA";
@@ -99,9 +98,10 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     private Region region;
     private LoadingCache<String, Object> cache;
     private final Map<String, String> selectFields = new HashMap<>();
-    private String sharePointUrl;
-    private int sharePointMaxResults;
-    private String regionName,regionTitle, applicationsTitle, subApplicationsTitle, attributesTitle, productsTitle, technicalDocumentsTitle, documentTypesTitle;
+    private volatile String sharePointUrl;
+    private volatile int sharePointMaxResults;
+    private volatile String regionName, regionTitle;
+    private volatile String applicationsTitle, subApplicationsTitle, attributesTitle, productsTitle, technicalDocumentsTitle, documentTypesTitle;
     @Override
     public Region getRegion() {
         region = new Region(regionName, regionName, regionTitle);

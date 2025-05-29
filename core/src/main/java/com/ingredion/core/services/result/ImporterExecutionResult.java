@@ -15,36 +15,18 @@ public class ImporterExecutionResult {
     }
 
     public List<ImporterResult> getResults() {
-        try {
-            return results;
-        } catch (NullPointerException e) {
-            LOG.error("NullPointerException in getResults(): {}", e.getMessage(), e);
-            return null;
-        }
+        return results != null ? new java.util.ArrayList<>(results) : null;
     }
 
     public void setResults(List<ImporterResult> results) {
-        try {
-            this.results = results;
-        } catch (NullPointerException e) {
-            LOG.error("NullPointerException in setResults(): {}", e.getMessage(), e);
-        }
+        this.results = results != null ? new java.util.ArrayList<>(results) : null;
     }
 
     public long getDuration() {
-        try {
-            return duration;
-        } catch (Exception e) {
-            LOG.error("Exception in getDuration(): {}", e.getMessage(), e);
-            return 0L;
-        }
+        return duration;
     }
 
     public void setDuration(long duration) {
-        try {
-            this.duration = duration;
-        } catch (Exception e) {
-            LOG.error("Exception in setDuration(): {}", e.getMessage(), e);
-        }
+        this.duration = duration;
     }
 }
