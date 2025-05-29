@@ -113,13 +113,19 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             // setMetaDataProperties(properties, assetPath);
             return completeResponse;
         } catch (AssetUploadException e) {
-            log.error("Asset upload failed", e);
+            // Just throw the exception without logging, as it will be logged by the caller
             throw e;
         } catch (IOException e) {
-            log.error("I/O error during asset upload", e);
+            // Create and throw a new exception without logging
             throw new AssetUploadException("I/O error during asset upload", e);
+        } catch (IllegalArgumentException e) {
+            throw new AssetUploadException("Invalid argument error uploading asset to cloud", e);
+        } catch (SecurityException e) {
+            throw new AssetUploadException("Security error uploading asset to cloud", e);
+        } catch (RuntimeException e) {
+            throw new AssetUploadException("Runtime error uploading asset to cloud", e);
         } catch (Exception e) {
-            log.error("Unexpected error uploading asset to cloud", e);
+            // Fallback for any other exceptions
             throw new AssetUploadException("Unexpected error uploading asset to cloud", e);
         }
     }
@@ -138,19 +144,12 @@ public class AssetUploadServiceImpl implements AssetUploadService {
                 log.error("Asset not found at path: {}", assetPath);
                 return;
             }
-
-            Asset asset = assetResource.adaptTo(Asset.class);
-            if (asset == null) {
-                log.error("Resource at path is not a valid asset: {}", assetPath);
-                return;
-            }
-
-            Node assetNode = asset.adaptTo(Node.class);
+            Node assetNode = assetResource.adaptTo(Node.class);
             if (assetNode == null) {
                 log.error("Could not adapt asset to Node: {}", assetPath);
                 return;
             }
-            
+
             if (!assetNode.hasNode("jcr:content/metadata")) {
                 log.error("Asset does not have metadata node: {}", assetPath);
                 return;
@@ -192,6 +191,12 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             log.error("Failed to obtain resource resolver: {}", le.getMessage());
         } catch (javax.jcr.RepositoryException re) {
             log.error("Repository error accessing asset metadata: {}", re.getMessage());
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid argument error updating asset metadata: {}", e.getMessage());
+        } catch (IllegalStateException e) {
+            log.error("Illegal state error updating asset metadata: {}", e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("Runtime error updating asset metadata: {}", e.getMessage());
         } catch (Exception e) {
             log.error("Unexpected error updating asset metadata: {}", e.getMessage());
         } finally {
@@ -213,11 +218,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
                     .execute().returnContent().asString();
             log.info("Initiate upload response: {}", response);
             return response;
-        } catch (IOException e) {
-            log.error("I/O error during initiate upload", e);
-            throw new AssetUploadException("Failed to initiate upload: " + e.getMessage(), e);
-        } catch (Exception e) {
-            log.error("Error during initiate upload", e);
+        } catch (IOException | IllegalArgumentException | IllegalStateException e) {
             throw new AssetUploadException("Failed to initiate upload: " + e.getMessage(), e);
         }
     }
@@ -236,11 +237,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             log.info("Binary uploaded successfully to blob storage.");
         } catch (AssetUploadException e) {
             throw e;
-        } catch (IOException e) {
-            log.error("I/O error during binary upload", e);
-            throw new AssetUploadException("Failed to upload binary: " + e.getMessage(), e);
-        } catch (Exception e) {
-            log.error("Error during binary upload", e);
+        } catch (IOException | IllegalArgumentException | IllegalStateException e) {
             throw new AssetUploadException("Failed to upload binary: " + e.getMessage(), e);
         }
     }
@@ -262,11 +259,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
                     .execute().returnResponse().getStatusLine().getStatusCode();
             log.info("Complete upload response code: {}", response);
             return response;
-        } catch (IOException e) {
-            log.error("I/O error during complete upload", e);
-            throw new AssetUploadException("Failed to complete upload: " + e.getMessage(), e);
-        } catch (Exception e) {
-            log.error("Error during complete upload", e);
+        } catch (IOException | IllegalArgumentException | IllegalStateException e) {
             throw new AssetUploadException("Failed to complete upload: " + e.getMessage(), e);
         }
     }

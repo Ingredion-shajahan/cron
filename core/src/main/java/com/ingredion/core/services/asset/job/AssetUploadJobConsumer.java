@@ -1,5 +1,6 @@
 package com.ingredion.core.services.asset.job;
 
+import com.ingredion.core.services.asset.AssetUploadException;
 import com.ingredion.core.services.asset.AssetUploadService;
 import org.apache.sling.event.jobs.Job;
 import org.apache.sling.event.jobs.JobManager;
@@ -10,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
@@ -69,8 +71,17 @@ public class AssetUploadJobConsumer implements JobConsumer {
                 jobManager.addJob(TOPIC, jobProps);
             }
             return JobResult.OK;
+        } catch (AssetUploadException e) {
+            LOG.error("Asset upload exception from job", e);
+            return JobResult.FAILED;
+        } catch (IllegalArgumentException e) {
+            LOG.error("Invalid argument error uploading asset from job", e);
+            return JobResult.FAILED;
+        } catch (RuntimeException e) {
+            LOG.error("Runtime error uploading asset from job", e);
+            return JobResult.FAILED;
         } catch (Exception e) {
-            LOG.error("Error uploading asset from job", e);
+            LOG.error("Unexpected error uploading asset from job", e);
             return JobResult.FAILED;
         }
     }

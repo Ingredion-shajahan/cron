@@ -38,10 +38,22 @@ public class ImporterExecutorServlet extends SlingAllMethodsServlet {
             response.setStatus(SlingHttpServletResponse.SC_OK);
             response.getWriter().write("{\"status\":\"success\"}");
             log.info("Import executed successfully for options: {}", options);
-        } catch (Exception ex) {
-            log.error("Failed to execute import", ex);
+        } catch (IOException e) {
+            log.error("I/O error executing import", e);
             response.setStatus(SlingHttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().write("{\"status\":\"error\", \"message\":\"" + ex.getMessage() + "\"}");
+            response.getWriter().write("{\"status\":\"error\", \"message\":\"I/O error: " + e.getMessage() + "\"}");
+        } catch (IllegalArgumentException e) {
+            log.error("Invalid argument error executing import", e);
+            response.setStatus(SlingHttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().write("{\"status\":\"error\", \"message\":\"Invalid argument: " + e.getMessage() + "\"}");
+        } catch (RuntimeException e) {
+            log.error("Runtime error executing import", e);
+            response.setStatus(SlingHttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().write("{\"status\":\"error\", \"message\":\"Runtime error: " + e.getMessage() + "\"}");
+        } catch (Exception e) {
+            log.error("Failed to execute import", e);
+            response.setStatus(SlingHttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().write("{\"status\":\"error\", \"message\":\"" + e.getMessage() + "\"}");
         }
     }
 }

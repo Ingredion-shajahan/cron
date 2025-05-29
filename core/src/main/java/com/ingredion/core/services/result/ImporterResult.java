@@ -27,6 +27,15 @@ public final class ImporterResult {
             String path = (page != null) ? page.getPath() : null;
             String title = (page != null) ? page.getTitle() : null;
             return new ImporterResult(path, title, status);
+        } catch (NullPointerException e) {
+            LOG.error("Null pointer exception in ImporterResult.fromPage: {}", e.getMessage(), e);
+            return new ImporterResult(null, null, status);
+        } catch (IllegalArgumentException e) {
+            LOG.error("Illegal argument exception in ImporterResult.fromPage: {}", e.getMessage(), e);
+            return new ImporterResult(null, null, status);
+        } catch (RuntimeException e) {
+            LOG.error("Runtime exception in ImporterResult.fromPage: {}", e.getMessage(), e);
+            return new ImporterResult(null, null, status);
         } catch (Exception e) {
             LOG.error("Exception in ImporterResult.fromPage: {}", e.getMessage(), e);
             return new ImporterResult(null, null, status);
@@ -38,6 +47,15 @@ public final class ImporterResult {
             String path = (taxonomyItem != null) ? taxonomyItem.getPath() : null;
             String title = (taxonomyItem != null) ? taxonomyItem.getTitle() : null;
             return new ImporterResult(path, title, status);
+        } catch (NullPointerException e) {
+            LOG.error("Null pointer exception in ImporterResult.fromTaxonomyItem: {}", e.getMessage(), e);
+            return new ImporterResult(null, null, status);
+        } catch (IllegalArgumentException e) {
+            LOG.error("Illegal argument exception in ImporterResult.fromTaxonomyItem: {}", e.getMessage(), e);
+            return new ImporterResult(null, null, status);
+        } catch (RuntimeException e) {
+            LOG.error("Runtime exception in ImporterResult.fromTaxonomyItem: {}", e.getMessage(), e);
+            return new ImporterResult(null, null, status);
         } catch (Exception e) {
             LOG.error("Exception in ImporterResult.fromTaxonomyItem: {}", e.getMessage(), e);
             return new ImporterResult(null, null, status);
@@ -57,6 +75,15 @@ public final class ImporterResult {
                 }
             }
             return new ImporterResult(path, title, status);
+        } catch (NullPointerException e) {
+            LOG.error("Null pointer exception in ImporterResult.fromMap: {}", e.getMessage(), e);
+            return new ImporterResult(null, null, null);
+        } catch (IllegalArgumentException e) {
+            LOG.error("Illegal argument exception in ImporterResult.fromMap: {}", e.getMessage(), e);
+            return new ImporterResult(null, null, null);
+        } catch (RuntimeException e) {
+            LOG.error("Runtime exception in ImporterResult.fromMap: {}", e.getMessage(), e);
+            return new ImporterResult(null, null, null);
         } catch (Exception e) {
             LOG.error("Exception in ImporterResult.fromMap: {}", e.getMessage(), e);
             return new ImporterResult(null, null, null);

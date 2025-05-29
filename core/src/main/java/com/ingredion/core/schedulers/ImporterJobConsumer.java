@@ -10,6 +10,10 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import javax.jcr.RepositoryException;
+import java.io.IOException;
+
 @Component(
         service = JobConsumer.class,
         immediate = true,
@@ -38,7 +42,11 @@ public class ImporterJobConsumer implements JobConsumer {
             LOG.info("####### Running Importer job with options: {} #####", options);
             importerExecutorService.runImport(options);
             return JobResult.OK;
+        } catch (RuntimeException e) {
+            LOG.error("Runtime error running Importer job", e);
+            return JobResult.FAILED;
         } catch (Exception e) {
+            // Fallback for any other exceptions
             LOG.error("Error running Importer job", e);
             return JobResult.FAILED;
         }

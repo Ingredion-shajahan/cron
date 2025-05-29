@@ -28,7 +28,7 @@ public class AssetMetadataJobConsumer implements JobConsumer {
 
     @Reference
     private ResourceResolverFactory resolverFactory;
-ResourceResolver resourceResolver;
+
     @Override
     public JobResult process(Job job) {
         log.info("AssetMetadataJobConsumer process");
@@ -47,19 +47,20 @@ ResourceResolver resourceResolver;
                 log.error("Asset resource not found at path: {}", assetPath);
                 return JobResult.FAILED;
             }
-            setMetaDataProperties(metadata,assetPath,resourceResolver);
+            setMetaDataProperties(metadata, assetPath, resourceResolver);
             return JobResult.OK;
         } catch (Exception e) {
+            log.error("Error processing asset metadata job", e);
             return JobResult.FAILED;
         }
     }
 
-    private void setMetaDataProperties(Map<String, Object> properties, String assetPath,ResourceResolver resourceResolver) {
+    private void setMetaDataProperties(Map<String, Object> properties, String assetPath, ResourceResolver resourceResolver) {
         log.info("inside setMetaDataProperties");
 
         try {
-            log.info("setMetaDataProperties -Asset path {}",assetPath);
-             Resource assetResource = resourceResolver.getResource(assetPath);
+            log.info("setMetaDataProperties -Asset path {}", assetPath);
+            Resource assetResource = resourceResolver.getResource(assetPath);
 
             Asset asset = assetResource.adaptTo(Asset.class);
             if (asset == null) {
@@ -77,26 +78,25 @@ ResourceResolver resourceResolver;
                     if (value == null) continue;
                     if (value instanceof String[]) {
                         metadataNode.setProperty(key, (String[]) value);
-                        log.info("property {} set to field {} ", key,value);
+                        log.info("property {} set to field {} ", key, value);
                     } else if (value instanceof Boolean) {
                         metadataNode.setProperty(key, (Boolean) value);
-                        log.info("property {} set to field {} ", key,value);
-
+                        log.info("property {} set to field {} ", key, value);
                     } else if (value instanceof Calendar) {
                         metadataNode.setProperty(key, (Calendar) value);
-                        log.info("property {} set to field {} ", key,value);
-
+                        log.info("property {} set to field {} ", key, value);
                     } else {
                         metadataNode.setProperty(key, value.toString());
-                        log.info("property {} set to field {} ", key,value);
-
+                        log.info("property {} set to field {} ", key, value);
                     }
                 }
                 resourceResolver.commit();
+            } else {
+                throw new IllegalArgumentException("Metadata node not found for asset: " + assetPath);
             }
-
         } catch (Exception e) {
-            throw new IllegalArgumentException("Failed to create or update asset");
+            log.error("Failed to update asset metadata", e);
+            throw new IllegalArgumentException("Failed to create or update asset", e);
         }
     }
 }
