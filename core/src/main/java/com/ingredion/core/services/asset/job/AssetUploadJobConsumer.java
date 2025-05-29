@@ -64,8 +64,6 @@ public class AssetUploadJobConsumer implements JobConsumer {
                 Map<String, Object> jobProps = new HashMap<>();
                 jobProps.put("assetPath", assetPath);
                 jobProps.put("metadata", properties);
-                jobProps.put("job.retrylimit", 5);
-                jobProps.put("job.retrydelay", 1000);
                 LOG.error("Adding update metadata to queue");
 
                 jobManager.addJob(TOPIC, jobProps);

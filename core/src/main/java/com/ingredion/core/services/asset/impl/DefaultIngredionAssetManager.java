@@ -137,8 +137,6 @@ LOG.info("Technical document root path {} ",parentFolder.getPath());
             jobProps.put("id", id);
             jobProps.put("properties", properties);
             jobProps.put("importOption", importOption);
-            jobProps.put("job.retrylimit", 5);
-            jobProps.put("job.retrydelay", 1000);
             jobManager.addJob(JOB_TOPIC, jobProps);
 
         } catch (Exception e) {
