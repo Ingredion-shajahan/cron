@@ -108,7 +108,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             Integer completeResponse = completeUpload(this.aemCsHost, uploadResponse, fileName, mimeType, this.bearerToken);
 
             log.info("Complete Upload response code is: {} for asset at: {}", completeResponse, assetPath);
-            // setMetaDataProperties(properties, assetPath);
+
             return completeResponse;
         } catch (AssetUploadException e) {
             // Just throw the exception without logging, as it will be logged by the caller
@@ -125,83 +125,6 @@ public class AssetUploadServiceImpl implements AssetUploadService {
         } catch (Exception e) {
             // Fallback for any other exceptions
             throw new AssetUploadException("Unexpected error uploading asset to cloud", e);
-        }
-    }
-    private void setMetaDataProperties(Map<String, Object> properties, String assetPath) {
-        log.info("Setting metadata properties for asset at path: {}", assetPath);
-        ResourceResolver resolver = null;
-        
-        try {
-            // Get a new ResourceResolver for this operation
-            Map<String, Object> param = new HashMap<>();
-            param.put(ResourceResolverFactory.SUBSERVICE, "ingredionAssetManager");
-            resolver = resourceResolverFactory.getServiceResourceResolver(param);
-            
-            Resource assetResource = resolver.getResource(assetPath);
-            if (assetResource == null) {
-                log.error("Asset not found at path: {}", assetPath);
-                return;
-            }
-            Node assetNode = assetResource.adaptTo(Node.class);
-            if (assetNode == null) {
-                log.error("Could not adapt asset to Node: {}", assetPath);
-                return;
-            }
-
-            if (!assetNode.hasNode("jcr:content/metadata")) {
-                log.error("Asset does not have metadata node: {}", assetPath);
-                return;
-            }
-            
-            Node metadataNode = assetNode.getNode("jcr:content/metadata");
-            
-            for (Map.Entry<String, Object> entry : properties.entrySet()) {
-                Object value = entry.getValue();
-                String key = entry.getKey();
-                if (value == null) continue;
-                
-                try {
-                    if (value instanceof String[]) {
-                        metadataNode.setProperty(key, (String[]) value);
-                        log.debug("Set array property {} to value {}", key, value);
-                    } else if (value instanceof Boolean) {
-                        metadataNode.setProperty(key, (Boolean) value);
-                        log.debug("Set boolean property {} to value {}", key, value);
-                    } else if (value instanceof Calendar) {
-                        metadataNode.setProperty(key, (Calendar) value);
-                        log.debug("Set calendar property {} to value {}", key, value);
-                    } else {
-                        metadataNode.setProperty(key, value.toString());
-                        log.debug("Set string property {} to value {}", key, value);
-                    }
-                } catch (javax.jcr.RepositoryException re) {
-                    log.error("Repository error setting property {}: {}", key, re.getMessage());
-                }
-            }
-            
-            try {
-                resolver.commit();
-                log.info("Successfully updated metadata for asset: {}", assetPath);
-            } catch (org.apache.sling.api.resource.PersistenceException pe) {
-                log.error("Failed to commit changes to asset metadata: {}", pe.getMessage());
-            }
-        } catch (LoginException le) {
-            log.error("Failed to obtain resource resolver: {}", le.getMessage());
-        } catch (javax.jcr.RepositoryException re) {
-            log.error("Repository error accessing asset metadata: {}", re.getMessage());
-        } catch (IllegalArgumentException e) {
-            log.error("Invalid argument error updating asset metadata: {}", e.getMessage());
-        } catch (IllegalStateException e) {
-            log.error("Illegal state error updating asset metadata: {}", e.getMessage());
-        } catch (RuntimeException e) {
-            log.error("Runtime error updating asset metadata: {}", e.getMessage());
-        } catch (Exception e) {
-            log.error("Unexpected error updating asset metadata: {}", e.getMessage());
-        } finally {
-            // Always close the ResourceResolver when done
-            if (resolver != null && resolver.isLive()) {
-                resolver.close();
-            }
         }
     }
     private String initiateUpload(String initiateUploadUrl, String fileName, int fileLength, String bearerToken) throws AssetUploadException {

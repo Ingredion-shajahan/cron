@@ -16,7 +16,7 @@ import java.io.IOException;
 @Component(
         service = Servlet.class,
         property = {
-                "sling.servlet.resourceTypes=ingredion/components/importer/executor",
+                "sling.servlet.paths=/bin/importer/executor",
                 "sling.servlet.methods=POST",
                 "sling.servlet.extensions=json"
         }
