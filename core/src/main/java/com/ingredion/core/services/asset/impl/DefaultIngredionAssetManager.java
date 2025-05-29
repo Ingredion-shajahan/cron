@@ -49,9 +49,19 @@ import java.util.stream.Collectors;
 @Component(service = IngredionAssetManager.class, immediate = true)
 public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultIngredionAssetManager.class);
+    public static final String JOB_TOPIC = "com/ingredion/aem/asset-upload";
 
     @Reference
     JobManager jobManager;
+    @Reference
+    private ResourceResolverFactory resourceResolverFactory;
+    private ResourceResolver resourceResolver;
+    @Reference
+    private QueryBuilder queryBuilder;
+    private SearchResult searchResult;
+    @Self
+    @Via("resource")
+    private Resource resource;
 
     @Override
     public Resource getAssetFolder(String parentPath, String name) {
@@ -117,7 +127,7 @@ LOG.info("Technical document root path {} ",parentFolder.getPath());
                                      Map<String, Object> properties, Integer id,String importOption) {
         resourceResolver.refresh();
        Asset asset = null;
-LOG.info(" inside createOrUpdateAsset ----");
+        LOG.info(" Creating or Updating assets ");
         try {
             String assetPath = assetFolder.getPath() + "/" + fileName;
             Map<String, Object> jobProps = new HashMap<>();
@@ -127,8 +137,9 @@ LOG.info(" inside createOrUpdateAsset ----");
             jobProps.put("id", id);
             jobProps.put("properties", properties);
             jobProps.put("importOption", importOption);
-            jobManager.addJob("com/ingredion/aem/asset-upload", jobProps);
-            LOG.info("  createOrUpdateAsset after job added ---- ");
+            jobProps.put("job.retrylimit", 5);
+            jobProps.put("job.retrydelay", 1000);
+            jobManager.addJob(JOB_TOPIC, jobProps);
 
         } catch (Exception e) {
             LOG.error("Failed to create or update asset", e);
@@ -147,12 +158,6 @@ LOG.info(" inside createOrUpdateAsset ----");
 
         if (regionFolder != null) {
             List<Product> products = new ArrayList<>();
-            // Assuming productPageManager.getProductPages(region) returns a List of ProductPage, which has a getProduct() method
-           /* List<ProductPage> productPages = productPageManager.getProductPages(region);
-            for (ProductPage page : productPages) {
-                products.add(page.getProduct());
-            }*/
-
             Iterator<Asset> assets = DamUtil.getAssets(regionFolder);
             while (assets.hasNext()) {
                 Asset asset = assets.next();
@@ -203,7 +208,7 @@ LOG.info(" inside createOrUpdateAsset ----");
                             e.getMessage(), e);
                 }
             }
-        } // If regionFolder is null, return empty list
+        }
 
         return technicalDocumentAssets;
     }
@@ -298,11 +303,12 @@ LOG.info(" inside createOrUpdateAsset ----");
 
     @Override
     public void commit() {
-        LOG.info("committing...");
+        LOG.info("committing resolver");
         try {
             resourceResolver.commit();
         } catch (PersistenceException e) {
-            throw new RuntimeException(e);
+            LOG.error("Unexpected error when commiting resolver '{}': {}",e.getMessage(),e);
+
         }
     }
 
@@ -408,7 +414,7 @@ LOG.info(" inside createOrUpdateAsset ----");
             LOG.error("Exception while getting metadata properties ({}): {}", metadataProperties, e.toString(), e);
         }
 
-        LOG.debug(" -- id-{}, documentTypeId-{}, documentType-{}", id, docType, documentType);
+        LOG.info(" id-{}, documentTypeId-{}, documentType-{}", id, docType, documentType);
 
         // lastModified
         Calendar lastModified = null;
@@ -462,23 +468,6 @@ LOG.info(" inside createOrUpdateAsset ----");
         ValueMap jcrProperties = ResourceUtil.getValueMap(jcrdataResource);
         return jcrProperties;
     }
-
-//    public TaxonomyManager getTaxonomyManager() {
-//        return taxonomyManager;
-//    }
-//
-//    public void setTaxonomyManager(TaxonomyManager taxonomyManager) {
-//        this.taxonomyManager = taxonomyManager;
-//    }
-
-//    public ProductPageManager getProductPageManager() {
-//        return productPageManager;
-//    }
-
-//    public void setProductPageManager(ProductPageManager productPageManager) {
-//        this.productPageManager = productPageManager;
-//    }
-
     public ResourceResolverFactory getResourceResolverFactory() {
         return resourceResolverFactory;
     }
@@ -519,17 +508,4 @@ LOG.info(" inside createOrUpdateAsset ----");
         this.resource = resource;
     }
 
-    // @Reference
-    // private com.ingredion.core.r2.importer.taxonomy.services.TaxonomyManager taxonomyManager;
-//    @Reference
-    ////    private com.ingredion.core.r2.importer.product.ProductPageManager productPageManager;
-    @Reference
-    private ResourceResolverFactory resourceResolverFactory;
-    private ResourceResolver resourceResolver;
-    @Reference
-    private QueryBuilder queryBuilder;
-    private SearchResult searchResult;
-    @Self
-    @Via("resource")
-    private Resource resource;
 }

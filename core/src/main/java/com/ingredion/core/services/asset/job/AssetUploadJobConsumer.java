@@ -2,6 +2,7 @@ package com.ingredion.core.services.asset.job;
 
 import com.ingredion.core.services.asset.AssetUploadService;
 import org.apache.sling.event.jobs.Job;
+import org.apache.sling.event.jobs.JobManager;
 import org.apache.sling.event.jobs.consumer.JobConsumer;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -10,6 +11,7 @@ import org.slf4j.LoggerFactory;
 
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.util.HashMap;
 import java.util.Map;
 
 @Component(
@@ -25,6 +27,10 @@ public class AssetUploadJobConsumer implements JobConsumer {
 
     @Reference
     private AssetUploadService assetUploadService;
+    public static final String TOPIC = "com/ingredion/update-metadata";
+
+    @Reference
+    private JobManager jobManager;
 
     @Override
     public JobResult process(Job job) {
@@ -42,7 +48,7 @@ public class AssetUploadJobConsumer implements JobConsumer {
         }
 
         try  {
-            Integer uploadedPath = assetUploadService.uploadAssetToCloud(
+            Integer uploadStatus = assetUploadService.uploadAssetToCloud(
                     assetPath,
                     fileName,
                     url,
@@ -50,7 +56,20 @@ public class AssetUploadJobConsumer implements JobConsumer {
                     importOption,
                     properties
             );
-            LOG.info("Asset uploaded to: {}", uploadedPath);
+            LOG.info("Asset upload status: {}", uploadStatus);
+            if (uploadStatus != 200) {
+                LOG.error("Asset upload failed with status: {}", uploadStatus);
+                return JobResult.FAILED;
+            }else{
+                Map<String, Object> jobProps = new HashMap<>();
+                jobProps.put("assetPath", assetPath);
+                jobProps.put("metadata", properties);
+                jobProps.put("job.retrylimit", 5);
+                jobProps.put("job.retrydelay", 1000);
+                LOG.error("Adding update metadata to queue");
+
+                jobManager.addJob(TOPIC, jobProps);
+            }
             return JobResult.OK;
         } catch (Exception e) {
             LOG.error("Error uploading asset from job", e);

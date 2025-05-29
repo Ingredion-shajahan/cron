@@ -108,7 +108,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             Integer completeResponse = completeUpload(this.aemCsHost, uploadResponse, fileName, mimeType, this.bearerToken);
 
             log.info("Complete Upload response code is : {} asset uploaded at {} ", completeResponse, assetPath);
-            setMetaDataProperties(properties,assetPath);
+           // setMetaDataProperties(properties,assetPath);
             return completeResponse;
         } catch (Exception e) {
             log.error("Error uploading asset to cloud", e);
