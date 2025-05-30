@@ -1,6 +1,7 @@
 package com.ingredion.core.services.executor.impl;
 
 import com.ingredion.core.services.asset.IngredionAssetManager;
+import com.ingredion.core.services.audit.ImporterAuditService;
 import com.ingredion.core.services.executor.ImporterExecutorService;
 import com.ingredion.core.services.options.ImporterOptions;
 import com.ingredion.core.services.result.ImporterExecutionResult;
@@ -32,7 +33,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
 
 
    @Reference private SdsImporter sdsImporter;
-  // @Reference private ImporterAuditService auditService;
+   @Reference private ImporterAuditService auditService;
     @Reference private IngredionAssetManager assetManager;
     @Reference private TechnicalDocumentsImporter technicalDocumentsImporter;
 
@@ -77,7 +78,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
 
         if (result != null && result.getResults() != null && !result.getResults().isEmpty()) {
             LOG.info("Importer returned {} results " , result.getResults().size());
-            // auditService.createAuditRecord(result);
+                 auditService.createAuditRecord(result);
         } else {
             LOG.warn("Importer returned empty results.");
         }
@@ -107,7 +108,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
         }
 
         LOG.error("Import failure, creating audit record and sending notification", throwable);
-        // auditService.createAuditRecord(throwable);
+         auditService.createAuditRecord(throwable);
         // notificationService.notify(throwable);
         failureCount = 0;
     }

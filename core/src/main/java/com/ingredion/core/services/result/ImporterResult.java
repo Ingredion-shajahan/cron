@@ -5,10 +5,7 @@ import com.ingredion.core.services.enums.ImportStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
+import java.util.*;
 
 public final class ImporterResult {
     private static final Logger LOG = LoggerFactory.getLogger(ImporterResult.class);
@@ -82,12 +79,13 @@ public final class ImporterResult {
         }
     }
 
-    public Iterator<?> toMap() {
-        Map<String, Object> resultMap = new HashMap<>();
-        if (path != null) resultMap.put("path", path);
-        if (title != null) resultMap.put("title", title);
-        if (status != null) resultMap.put("status", status.name());
-        return (Iterator<?>) Collections.unmodifiableMap(resultMap);
+    public List<String> toList() {
+        List<String> list = new ArrayList<>();
+        list.add("path:"+path);
+        list.add("title:"+ title);
+        list.add("status:"+ status);
+
+        return list;
     }
 
     public String getPath() {
