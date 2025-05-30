@@ -56,7 +56,6 @@ public class AssetMetadataJobConsumer implements JobConsumer {
     }
 
     private void setMetaDataProperties(Map<String, Object> properties, String assetPath, ResourceResolver resourceResolver) {
-        log.info("inside setMetaDataProperties");
 
         try {
             log.info("setMetaDataProperties -Asset path {}", assetPath);

@@ -55,7 +55,6 @@ public class Product extends AbstractTaxonomyListItem {
 
     @Override
     public String toString() {
-        // Replicate Groovy's dynamic builder as a manual Java toString
         StringBuilder sb = new StringBuilder();
         sb.append(getClass().getSimpleName()).append("{");
 

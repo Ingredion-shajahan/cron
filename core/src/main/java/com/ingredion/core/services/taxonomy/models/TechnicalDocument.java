@@ -30,7 +30,7 @@ public class TechnicalDocument extends AbstractListItem {
         this.documentType = documentType;
         this.publick = publick;
         this.extranet = extranet;
-        this.products = List.copyOf(products);
+        this.products = products != null ? List.copyOf(products) : null;
         this.url = url;
         this.languageCode = languageCode;
         this.productNumber = productNumber;
@@ -48,8 +48,8 @@ public class TechnicalDocument extends AbstractListItem {
     public boolean isExtranet() { return extranet; }
     public void setExtranet(boolean extranet) { this.extranet = extranet; }
 
-    public List<Product> getProducts() { return List.copyOf(products); }
-    public void setProducts(List<Product> products) { this.products = List.copyOf(products); }
+    public List<Product> getProducts() { return products != null ? List.copyOf(products) : null; }
+    public void setProducts(List<Product> products) { this.products = products != null ? List.copyOf(products) : null; }
 
     public String getUrl() { return url; }
     public void setUrl(String url) { this.url = url; }

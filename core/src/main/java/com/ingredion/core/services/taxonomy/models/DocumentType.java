@@ -63,8 +63,6 @@ public class DocumentType extends AbstractTaxonomyListItem {
 
     @Override
     public String toString() {
-        // Mimic @ToString(includeSuperProperties=true, includes={"title", "displayName"})
-        // Assume getTitle and getDisplayName are desired
         StringBuilder sb = new StringBuilder();
         sb.append(getClass().getSimpleName()).append("{");
         sb.append("title=").append(getTitle());

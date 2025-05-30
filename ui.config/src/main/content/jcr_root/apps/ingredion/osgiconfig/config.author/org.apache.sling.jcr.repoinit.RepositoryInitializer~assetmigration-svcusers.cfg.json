@@ -3,7 +3,7 @@
     "create service user ingredionAssetManager with forced path system/cq:services/ingredion",
     "set ACL for ingredionAssetManager\n allow jcr:read on /etc\n allow jcr:read on /var\n allow jcr:read on /conf\n allow jcr:all on /content/dam\nend",
     "create service user importerAuditService with forced path system/cq:services/ingredion",
-    "set ACL for importerAuditService\n allow jcr:all on /etc\n allow jcr:read on /var\n allow jcr:read on /conf\n allow jcr:read on /content/dam\nend",
+    "set ACL for importerAuditService\n allow jcr:all on /etc\n allow jcr:all on /var\n allow jcr:read on /conf\n allow jcr:all on /content/dam\nend",
     "create service user sdsImporter with forced path system/cq:services/ingredion",
     "set ACL for sdsImporter\n allow jcr:read on /etc\n allow jcr:read on /var\n allow jcr:read on /conf\n allow jcr:all on /content/dam\nend",
     "create service user assetManager with forced path system/cq:services/ingredion",

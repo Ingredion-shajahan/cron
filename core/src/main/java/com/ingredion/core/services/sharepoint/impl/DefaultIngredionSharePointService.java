@@ -210,7 +210,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                     String[] productType = getStringArray(it, "ProductType");
                     String[] growthPlatform = getStringArray(it, "GrowthPlatform");
 
-                    return new Product(id, name, getModified(it), getInteger(it, "Product.WssId"),
+                    return new Product(id, name, getModified(it), getInteger((Map<String, Object>) it.get("Product"), "WssId"),
                             "Yes".equals(it.get("Public")), "Yes".equals(it.get("Extranet")),
                             apps, subs, attrs, brand, externalUrl, description, productFamily, productType, country, growthPlatform);
                 })
@@ -252,7 +252,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     @Override
     public List<TechnicalDocument> getTechnicalDocuments() {
         List<DocumentType> dts = getDocumentTypes();
-        Map<Integer, DocumentType> documentTypesMap = buildListItemMap(dts);
+        Map<Integer, DocumentType> documentTypesMap = buildDocumentTypeItemMap(dts);
         List<Product> prods = getProducts();
         Map<Integer, Product> productsMap = buildListItemMap(prods);
 
@@ -505,6 +505,15 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         return items.stream().collect(Collectors.toMap(ListItem::getId, item -> item));
     }
 
+    private static Map<Integer, DocumentType> buildDocumentTypeItemMap(List<DocumentType> items) {
+        return items.stream().collect(Collectors.toMap(DocumentType::getTaxonomyId, item -> item));
+    }
+
+    private static Map<Integer, Product> buildProductItemMap(List<Product> items) {
+
+        return items.stream().collect(Collectors.toMap(Product::getTaxonomyId, item -> item));
+    }
+
     private static Calendar getModified(Map<String, Object> item) {
         try {
             String dateStr = (String) item.get("Modified");
@@ -517,7 +526,8 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         }
     }
 
-    private CloseableHttpClient buildHttpClient(SharePointConfig configuration) {
+    // Changed from private to protected to allow mocking in tests
+    protected CloseableHttpClient buildHttpClient(SharePointConfig configuration) {
         String domain = configuration.domain();
         String username = configuration.username();
         String password = configuration.password();

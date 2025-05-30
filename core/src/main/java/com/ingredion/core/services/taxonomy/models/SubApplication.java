@@ -16,15 +16,15 @@ public class SubApplication extends AbstractListItem {
         setId(id);
         setTitle(title);
         setModified(modified);
-        this.applications = List.copyOf(applications);
+        this.applications = applications != null ? List.copyOf(applications) : null;
     }
 
     public List<Application> getApplications() {
-        return List.copyOf(applications);
+        return applications != null ? List.copyOf(applications) : null;
     }
 
     public void setApplications(List<Application> applications) {
-        this.applications = List.copyOf(applications);
+        this.applications = applications != null ? List.copyOf(applications) : null;
     }
 
     @Override

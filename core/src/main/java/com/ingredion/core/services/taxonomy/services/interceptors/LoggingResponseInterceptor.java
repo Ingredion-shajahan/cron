@@ -14,8 +14,12 @@ public class LoggingResponseInterceptor implements HttpResponseInterceptor {
     
     @Override
     public void process(HttpResponse response, HttpContext context) throws HttpException, IOException {
-        long start = (long) context.getAttribute("requestStart");
-        long elapsed = System.currentTimeMillis() - start;
+        Object startObj = context.getAttribute("requestStart");
+        long elapsed = 0;
+        if (startObj != null) {
+            long start = (long) startObj;
+            elapsed = System.currentTimeMillis() - start;
+        }
         LOG.debug("Response status: {}, elapsed ms: {}", response.getStatusLine(), elapsed);
     }
 }

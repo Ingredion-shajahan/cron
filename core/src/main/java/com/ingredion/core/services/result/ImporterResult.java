@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 public final class ImporterResult {
@@ -81,12 +82,12 @@ public final class ImporterResult {
         }
     }
 
-    public Map<String, Object> toMap() {
+    public Iterator<?> toMap() {
         Map<String, Object> resultMap = new HashMap<>();
         if (path != null) resultMap.put("path", path);
         if (title != null) resultMap.put("title", title);
         if (status != null) resultMap.put("status", status.name());
-        return Collections.unmodifiableMap(resultMap);
+        return (Iterator<?>) Collections.unmodifiableMap(resultMap);
     }
 
     public String getPath() {

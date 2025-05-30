@@ -1,5 +1,7 @@
 package com.ingredion.core.services.asset.impl;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ingredion.core.services.asset.AssetUploadException;
 import com.ingredion.core.services.asset.AssetUploadService;
 import com.ingredion.core.services.sds.services.SdsDatabaseService;
@@ -8,24 +10,19 @@ import org.apache.commons.io.IOUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.fluent.Form;
 import org.apache.http.client.fluent.Request;
-import org.apache.sling.api.resource.LoginException;
-import org.apache.sling.api.resource.Resource;
-import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.apache.sling.event.jobs.JobManager;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.osgi.service.component.annotations.*;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.jcr.Node;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Calendar;
-import java.util.HashMap;
 import java.util.Map;
 
 @Component(service = AssetUploadService.class, immediate = true)
@@ -63,18 +60,37 @@ public class AssetUploadServiceImpl implements AssetUploadService {
 
     @Override
     public Integer uploadAssetToCloud(String assetPath, String fileName, String url, Integer sdsId, String importOption, Map<String, Object> properties) throws AssetUploadException {
+        // Validate required parameters first
+        if (assetPath == null || assetPath.isEmpty()) {
+            throw new AssetUploadException("Asset path is required");
+        }
+        
+        if (fileName == null || fileName.isEmpty()) {
+            throw new AssetUploadException("File name is required");
+        }
+        
+        if (properties == null || properties.isEmpty()) {
+            throw new AssetUploadException("Asset properties are required");
+        }
+        
         try {
             int lastSlashIndex = assetPath.lastIndexOf('/');
             String assetFolderPath = assetPath.substring(0, lastSlashIndex);
             
             // Get the input stream based on the import option
             if ("technicalDocuments".equals(importOption)) {
+                if (url == null || url.isEmpty()) {
+                    throw new AssetUploadException("URL is required for technical documents");
+                }
                 log.info("Getting technical document from URL: {}", url);
                 inputStream = sharePointService.getTechnicalDocument(url);
                 if (inputStream == null) {
                     throw new AssetUploadException("Failed to get technical document from URL: " + url);
                 }
             } else if (sdsId != null && sdsId != -1) {
+                if (url == null || url.isEmpty()) {
+                    throw new AssetUploadException("URL is required even when using SDS ID");
+                }
                 log.info("Getting SDS document with ID: {}", sdsId);
                 inputStream = databaseService.getSdsDocument(sdsId);
                 if (inputStream == null) {

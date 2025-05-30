@@ -14,7 +14,7 @@ public final class IngredionImporterConstants  {
     public static final String PATH_DAM = "/content/dam/ingredion";
     public static final String PATH_SDS = PATH_DAM + "/sds-documents";
     public static final String PATH_TECHNICAL_DOCUMENTS = PATH_DAM + "/technical-documents";
-    public static final String PATH_IMPORTER = "/etc/ingredion-com/importer";
+    public static final String PATH_IMPORTER = "/var/ingredion-com/importer";
     public static final String PATH_TAXONOMY = "/etc/ingredion/taxonomy";
     public static final String PATH_METADATA = "jcr:content/metadata";
     public static final String NAMESPACE_PREFIX = "ingredion";

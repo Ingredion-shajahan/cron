@@ -7,7 +7,6 @@ public class Region {
     private String name;
     private String title;
 
-    // Full-args constructor (@TupleConstructor equivalent)
     public Region(String path, String name, String title) {
         this.path = path;
         this.name = name;

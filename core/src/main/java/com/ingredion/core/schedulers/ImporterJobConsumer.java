@@ -33,13 +33,13 @@ public class ImporterJobConsumer implements JobConsumer {
     @Override
     public JobResult process(Job job) {
         try {
-            LOG.info("----------- ImporterJobConsumer process started ----");
+            LOG.info("ImporterJobConsumer process started ");
             ImporterOptions options = new ImporterOptions();
             options.setTechnicalDocuments((Boolean) job.getProperty("import_technical_documents"));
             options.setSds((Boolean) job.getProperty("import_sds"));
             options.setForce((Boolean) job.getProperty("import_force"));
 
-            LOG.info("####### Running Importer job with options: {} #####", options);
+            LOG.info("Running Importer job with options: {} ", options);
             importerExecutorService.runImport(options);
             return JobResult.OK;
         } catch (RuntimeException e) {
