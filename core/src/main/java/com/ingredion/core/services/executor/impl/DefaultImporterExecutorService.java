@@ -4,6 +4,7 @@ import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.audit.ImporterAuditService;
 import com.ingredion.core.services.executor.ImporterExecutorService;
 import com.ingredion.core.services.options.ImporterOptions;
+import com.ingredion.core.services.replication.ImporterReplicationService;
 import com.ingredion.core.services.result.ImporterExecutionResult;
 import com.ingredion.core.services.result.ImporterResult;
 import com.ingredion.core.services.sds.services.SdsImporter;
@@ -35,9 +36,11 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
 
    @Reference private SdsImporter sdsImporter;
    @Reference private ImporterAuditService auditService;
-    @Reference private IngredionAssetManager assetManager;
-    @Reference private TechnicalDocumentsImporter technicalDocumentsImporter;
-    @Reference private ImporterNotificationService notificationService;
+   @Reference private IngredionAssetManager assetManager;
+   @Reference private TechnicalDocumentsImporter technicalDocumentsImporter;
+   @Reference private ImporterNotificationService notificationService;
+   @Reference private ImporterReplicationService replicationService;
+
 
 
     private  ExecutorService executorService = Executors.newSingleThreadExecutor();
@@ -144,6 +147,17 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
 if (Boolean.TRUE.equals(options.getTechnicalDocuments())) {
             results.addAll(technicalDocumentsImporter.importTechnicalDocuments(options));
         }
+        if (Boolean.TRUE.equals(options.isReplicate())) {
+            // adding delay to ensure that asset workflows are started
+            try {
+                Thread.sleep(5000);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+
+            replicationService.replicate(results);
+        }
+
         return results;
     }
 

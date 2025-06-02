@@ -17,6 +17,15 @@ public class ImporterOptions {
     private boolean products;
     private boolean technicalDocuments;
     private boolean sds;
+
+    public boolean isReplicate() {
+        return replicate;
+    }
+
+    public void setReplicate(boolean replicate) {
+        this.replicate = replicate;
+    }
+
     private boolean replicate;
     private boolean force;
     private int assetLimit = -1;
@@ -36,6 +45,7 @@ public class ImporterOptions {
             importerOptions.setTechnicalDocuments(options.contains("technicalDocuments"));
             importerOptions.setSds(options.contains("sds"));
             importerOptions.setForce(options.contains("force"));
+            importerOptions.setReplicate(options.contains("replicate"));
 
             int assetLimit = -1;
             String assetLimitParam = request.getParameter("assetLimit");
