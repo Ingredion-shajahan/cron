@@ -1,10 +1,12 @@
 package com.ingredion.core.services.replication.impl;
 
+import com.adobe.granite.workflow.WorkflowException;
 import com.adobe.granite.workflow.WorkflowSession;
 import com.adobe.granite.workflow.exec.Workflow;
 import com.adobe.granite.workflow.exec.WorkflowData;
 import com.adobe.granite.workflow.model.WorkflowModel;
 import com.day.cq.replication.ReplicationActionType;
+import com.day.cq.replication.ReplicationException;
 import com.day.cq.replication.Replicator;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.replication.ImporterReplicationService;
@@ -40,43 +42,30 @@ public class DefaultImporterReplicationService implements ImporterReplicationSer
 
     private String workflowModelId;
 
-    private volatile ResourceResolver resourceResolver;
 
     @Activate
     @Modified
     protected void activate(ImporterReplicationServiceConfiguration config) throws LoginException {
         this.workflowModelId = config.workflow_model_id();
-
-        Map<String, Object> param = new HashMap<>();
-        param.put(ResourceResolverFactory.SUBSERVICE, "importerReplicationService");
-        this.resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
-
         LOG.info("DefaultImporterReplicationService activated with workflow model id: {}", workflowModelId);
     }
 
     @Deactivate
     protected void deactivate() {
-        if (resourceResolver != null && resourceResolver.isLive()) {
-            resourceResolver.close();
-            LOG.info("ResourceResolver closed on deactivate");
-        }
+        LOG.info("ResourceResolver closed on deactivate");
     }
 
     @Override
     public void replicate(List<ImporterResult> results) {
-        if (resourceResolver == null || !resourceResolver.isLive()) {
-            LOG.info("ResourceResolver is not available.");
-            return;
-        }
+        Map<String, Object> param = new HashMap<>();
+        param.put(ResourceResolverFactory.SUBSERVICE, "importerReplicationService");
+        try(ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(param)){
+            LOG.info("Replicating {} importer results", results.size());
+            Session session = resourceResolver.adaptTo(Session.class);
 
-        LOG.info("Replicating {} importer results", results.size());
-        Session session = resourceResolver.adaptTo(Session.class);
-
-        for (ImporterResult result : results) {
-            ImportStatus status = result.getStatus();
-            String path = result.getPath();
-
-            try {
+            for (ImporterResult result : results) {
+                ImportStatus status = result.getStatus();
+                String path = result.getPath();
                 if (status == ImportStatus.CREATED || status == ImportStatus.UPDATED) {
                     LOG.info("Sending activate request for path = {}", path);
                     replicator.replicate(session, ReplicationActionType.ACTIVATE, path);
@@ -86,29 +75,23 @@ public class DefaultImporterReplicationService implements ImporterReplicationSer
                 } else {
                     LOG.info("Status is ignored, no replication action taken for path = {}", path);
                 }
-            } catch (Exception e) {
-                LOG.error("Replication error for path = {}", path, e);
             }
+        } catch (LoginException | ReplicationException e) {
+            LOG.error("Replication error for path = {}", e);
         }
     }
 
     @Override
     public void startRequestForActivationWorkflow(String pagePath) {
-        if (resourceResolver == null || !resourceResolver.isLive()) {
-            LOG.info("ResourceResolver is not available.");
-            return;
-        }
-
-        WorkflowSession workflowSession = resourceResolver.adaptTo(WorkflowSession.class);
-
-        try {
+        Map<String, Object> param = new HashMap<>();
+        param.put(ResourceResolverFactory.SUBSERVICE, "importerReplicationService");
+        try(ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(param)) {
+            WorkflowSession workflowSession = resourceResolver.adaptTo(WorkflowSession.class);
             WorkflowModel workflowModel = workflowSession.getModel(workflowModelId);
             WorkflowData workflowData = workflowSession.newWorkflowData("JCR_PATH", pagePath);
-
             Workflow workflow = workflowSession.startWorkflow(workflowModel, workflowData);
-
             LOG.info("Started workflow ID = {} for page = {}", workflow.getId(), pagePath);
-        } catch (Exception e) {
+        } catch (LoginException | WorkflowException e) {
             LOG.error("Error starting workflow for page = {}", pagePath, e);
         }
     }

@@ -6,9 +6,7 @@ import com.google.common.base.Splitter;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.result.ImporterResult;
 
-import javax.jcr.Node;
-import javax.jcr.Property;
-import javax.jcr.RepositoryException;
+import javax.jcr.*;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
@@ -77,6 +75,8 @@ public class ImporterAuditRecord {
             }
 
             return new ImporterAuditRecord(node.getPath(), date, duration, count, results, exceptionStackTrace);
+        } catch (ValueFormatException | PathNotFoundException e) {
+            throw new RuntimeException("Error Reading AuditRecord from node", e);
         } catch (RepositoryException e) {
             throw new RuntimeException("Error creating ImporterAuditRecord from node", e);
         }
