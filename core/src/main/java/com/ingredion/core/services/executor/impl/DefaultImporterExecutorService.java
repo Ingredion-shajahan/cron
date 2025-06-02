@@ -9,6 +9,7 @@ import com.ingredion.core.services.result.ImporterResult;
 import com.ingredion.core.services.sds.services.SdsImporter;
 import com.ingredion.core.services.technicaldocuments.TechnicalDocumentsImporter;
 import com.ingredion.core.services.traits.ImporterLoggingTrait;
+import com.ingredion.core.services.notifications.ImporterNotificationService;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -36,6 +37,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
    @Reference private ImporterAuditService auditService;
     @Reference private IngredionAssetManager assetManager;
     @Reference private TechnicalDocumentsImporter technicalDocumentsImporter;
+    @Reference private ImporterNotificationService notificationService;
 
 
     private  ExecutorService executorService = Executors.newSingleThreadExecutor();
@@ -83,7 +85,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             LOG.warn("Importer returned empty results.");
         }
 
-        // notificationService.notify(result);
+         notificationService.notify(result);
     }
 
     private void handleFailure(Throwable throwable, ImporterOptions options) {
@@ -109,7 +111,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
 
         LOG.error("Import failure, creating audit record and sending notification", throwable);
          auditService.createAuditRecord(throwable);
-        // notificationService.notify(throwable);
+         notificationService.notify(throwable);
         failureCount = 0;
     }
     private String getStackTrace(Throwable throwable) {
