@@ -276,7 +276,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
         {
 
             long now = System.currentTimeMillis();
-            Long expirationTime = now + TimeUnit.MINUTES.toMillis(5);
+            Long expirationTime = now + TimeUnit.HOURS.toMillis(5);
             String privateKeyString = this.privateKey;
             //The JWT signature algorithm we will be using to sign the token
             SignatureAlgorithm sa = SignatureAlgorithm.RS256;

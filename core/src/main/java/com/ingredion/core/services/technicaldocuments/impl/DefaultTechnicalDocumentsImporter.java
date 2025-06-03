@@ -2,7 +2,7 @@ package com.ingredion.core.services.technicaldocuments.impl;
 
 import com.adobe.xfa.ut.StringUtils;
 import com.ingredion.core.services.asset.IngredionAssetManager;
-import com.ingredion.core.services.asset.impl.AssetUploadJobConfig;
+
 import com.ingredion.core.services.constants.IngredionImporterConstants;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.options.ImporterOptions;
@@ -13,11 +13,9 @@ import com.ingredion.core.services.taxonomy.models.TechnicalDocument;
 import com.ingredion.core.services.technicaldocuments.TechnicalDocumentsImporter;
 import org.apache.sling.api.resource.Resource;
 import org.osgi.service.component.annotations.*;
-import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.InputStream;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;

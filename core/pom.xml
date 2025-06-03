@@ -43,7 +43,7 @@
                         </goals>
                         <configuration>
                             <bnd><![CDATA[
-Import-Package: javax.annotation;version=0.0.0,!android.util;resolution:=optional,!io.jsonwebtoken.*;resolution:=optional,!org.bouncycastle.*;resolution:=optional,
+Import-Package: javax.annotation;version=0.0.0,!android.util;resolution:=optional,!io.jsonwebtoken.*;resolution:=optional,!org.bouncycastle.*;resolution:=optional,*
 Export-Package:
 -includeresource: jjwt-0.9.1.jar,bcpkix-jdk15on-1.60.jar,bcprov-jdk15on-1.60.jar;lib:=true
                                 ]]></bnd>
