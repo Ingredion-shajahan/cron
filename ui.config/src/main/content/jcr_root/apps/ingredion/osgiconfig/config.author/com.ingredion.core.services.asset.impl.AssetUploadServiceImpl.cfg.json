@@ -1,4 +1,11 @@
 {
   "aem.cs.host": "$[env:AEM_CS_HOST]",
-  "bearer.token": "$[secret:BEARER_TOKEN]"
+  "bearer.token": "$[secret:BEARER_TOKEN]",
+  "metascopes":"$[env:METASCOPES]",
+  "org.id":"$[env:IMS_ORG_ID]",
+  "tech.account.id":"$[env:TECH_ACCT_ID]",
+  "ims.endpoint":"$[env:IMS_ENDPOINT]",
+  "client.secret":"$[secret:CLIENT_SECRET]",
+  "client.id":"$[env:CLIENT_ID]",
+  "private.key":"$[secret:PRIVATE_KEY]"
 }
