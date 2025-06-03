@@ -57,7 +57,6 @@ class AssetUploadServiceImplTest {
     void setUp() {
         // Configure the service
         AssetUploadJobConfig config = Mockito.mock(AssetUploadJobConfig.class);
-        when(config.bearer_token()).thenReturn(TEST_BEARER_TOKEN);
         when(config.aem_cs_host()).thenReturn(TEST_AEM_CS_HOST);
         assetUploadService.activate(config);
         

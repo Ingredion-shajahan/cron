@@ -61,11 +61,6 @@
                             <target>/apps/ingredion-packages/application/install</target>
                         </embedded>
                         <embedded>
-                            <groupId>com.ingredion</groupId>
-                            <artifactId>aem-ingredion-project.core</artifactId>
-                            <target>/apps/ingredion-packages/application/install</target>
-                        </embedded>
-                        <embedded>
                             <groupId>org.bouncycastle</groupId>
                             <artifactId>bcpkix-jdk15on</artifactId>
                             <type>jar</type>
@@ -98,6 +93,11 @@
                         <embedded>
                             <groupId>com.mysql</groupId>
                             <artifactId>mysql-connector-j</artifactId>
+                            <target>/apps/ingredion-packages/application/install</target>
+                        </embedded>
+                        <embedded>
+                            <groupId>com.ingredion</groupId>
+                            <artifactId>aem-ingredion-project.core</artifactId>
                             <target>/apps/ingredion-packages/application/install</target>
                         </embedded>
                     </embeddeds>
