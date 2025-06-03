@@ -10,12 +10,6 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 public @interface AssetUploadJobConfig {
 
     @AttributeDefinition(
-            name = "Bearer Token",
-            description = "OAuth2 Bearer Token for AEM API calls"
-    )
-    String bearer_token();
-
-    @AttributeDefinition(
             name = "IMS Endpoint",
             description = "IMS Endpoint"
     )
@@ -62,4 +56,10 @@ public @interface AssetUploadJobConfig {
             description = "AEM as a Cloud Service Host, e.g. https://author-xxxx.adobeaemcloud.com"
     )
     String aem_cs_host();
+
+    @AttributeDefinition(
+            name = "JWT Token Expiration in hours",
+            description = "JWT Token Expiration in hours"
+    )
+    int expiration_hrs();
 }

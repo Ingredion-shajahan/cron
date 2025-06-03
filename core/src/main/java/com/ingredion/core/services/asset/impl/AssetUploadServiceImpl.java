@@ -50,17 +50,18 @@ public class AssetUploadServiceImpl implements AssetUploadService {
 
     private static final Logger log = LoggerFactory.getLogger(AssetUploadServiceImpl.class);
     private String mimeType = "application/pdf";
-    private String bearerToken;
     private String aemCsHost;
     private String imsEndpoint;
     private String metascopes;
     private String clientId;
     private String clientSecret;
-    private String email;
     private String techAcctId;
     private String imsOrgId;
     private String privateKeyValue;
     private InputStream inputStream ;
+    private String accessToken;
+    private Long expirationTime;
+    private int expirationHrs;
 
 
     @Reference
@@ -76,7 +77,6 @@ public class AssetUploadServiceImpl implements AssetUploadService {
 
     @Activate
     public void activate(AssetUploadJobConfig config) {
-        this.bearerToken = config.bearer_token();
         this.aemCsHost = config.aem_cs_host();
         this.clientId = config.client_id();
         this.clientSecret = config.client_secret();
@@ -85,6 +85,10 @@ public class AssetUploadServiceImpl implements AssetUploadService {
         this.techAcctId = config.tech_account_id();
         this.imsOrgId = config.org_id();
         this.imsEndpoint = config.ims_endpoint();
+        this.expirationHrs = config.expiration_hrs();
+        long now = System.currentTimeMillis();
+        this.expirationTime = now + TimeUnit.HOURS.toMillis(expirationHrs);
+        accessToken = getAccessToken();
     }
 
     @Deactivate
@@ -182,9 +186,14 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             Form form = Form.form()
                     .add("fileName", fileName)
                     .add("fileSize", String.valueOf(fileLength));
+            if(true){
+                long now = System.currentTimeMillis();
+                this.expirationTime = now + TimeUnit.HOURS.toMillis(this.expirationHrs);
+                accessToken = getAccessToken();
+            }
             String response = Request.Post(initiateUploadUrl)
                     .addHeader("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-                    .addHeader("Authorization", "Bearer " + getAccessToken())
+                    .addHeader("Authorization", "Bearer " + accessToken)
                     .bodyForm(form.build())
                     .execute().returnContent().asString();
             log.info("Initiate upload response: {}", response);
@@ -225,7 +234,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
                     .add("mimeType", mimeType);
             Integer response = Request.Post(completeURI)
                     .addHeader("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-                    .addHeader("Authorization", "Bearer " + getAccessToken())
+                    .addHeader("Authorization", "Bearer " + accessToken)
                     .bodyForm(form.build())
                     .execute().returnResponse().getStatusLine().getStatusCode();
             log.info("Complete upload response code: {}", response);
@@ -275,8 +284,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
         try
         {
 
-            long now = System.currentTimeMillis();
-            Long expirationTime = now + TimeUnit.HOURS.toMillis(5);
+
             SignatureAlgorithm sa = SignatureAlgorithm.RS256;
 
 
@@ -292,7 +300,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             Map < String, Object > jwtClaims = new HashMap< String, Object >();
             jwtClaims.put("iss", this.imsOrgId);
             jwtClaims.put("sub", this.techAcctId);
-            jwtClaims.put("exp", expirationTime);
+            jwtClaims.put("exp", this.expirationTime);
             jwtClaims.put("aud", "https://" + this.imsEndpoint + "/c/" + this.clientId);
             String metascopes[] = new String[] { this.metascopes };
 
