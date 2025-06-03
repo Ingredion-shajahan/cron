@@ -66,6 +66,24 @@
                             <target>/apps/ingredion-packages/application/install</target>
                         </embedded>
                         <embedded>
+                            <groupId>org.bouncycastle</groupId>
+                            <artifactId>bcpkix-jdk15on</artifactId>
+                            <type>jar</type>
+                            <target>/apps/ingredion-packages/application/install</target>
+                        </embedded>
+                        <embedded>
+                            <groupId>org.bouncycastle</groupId>
+                            <artifactId>bcprov-jdk15on</artifactId>
+                            <type>jar</type>
+                            <target>/apps/ingredion-packages/application/install</target>
+                        </embedded>
+                        <embedded>
+                            <groupId>io.jsonwebtoken</groupId>
+                            <artifactId>jjwt</artifactId>
+                            <type>jar</type>
+                            <target>/apps/ingredion-packages/application/install</target>
+                        </embedded>
+                        <embedded>
                             <groupId>com.ingredion</groupId>
                             <artifactId>aem-ingredion-project.ui.content</artifactId>
                             <type>zip</type>
