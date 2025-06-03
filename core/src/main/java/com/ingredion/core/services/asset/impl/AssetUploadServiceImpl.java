@@ -2,16 +2,30 @@ package com.ingredion.core.services.asset.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.ingredion.core.services.asset.AssetUploadException;
 import com.ingredion.core.services.asset.AssetUploadService;
 import com.ingredion.core.services.sds.services.SdsDatabaseService;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import org.apache.commons.io.IOUtils;
-import org.apache.http.HttpResponse;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.bouncycastle.openssl.PEMKeyPair;
+import org.bouncycastle.openssl.PEMParser;
+import org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter;
+import org.apache.http.*;
+import org.apache.http.client.HttpClient;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.fluent.Form;
 import org.apache.http.client.fluent.Request;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.message.BasicNameValuePair;
+import org.apache.http.util.EntityUtils;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.apache.sling.event.jobs.JobManager;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -20,10 +34,15 @@ import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
+import java.security.KeyPair;
+import java.security.Security;
+import java.security.interfaces.RSAPrivateKey;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @Component(service = AssetUploadService.class, immediate = true)
 @Designate(ocd = AssetUploadJobConfig.class)
@@ -33,6 +52,14 @@ public class AssetUploadServiceImpl implements AssetUploadService {
     private String mimeType = "application/pdf";
     private String bearerToken;
     private String aemCsHost;
+    private String imsEndpoint;
+    private String metascopes;
+    private String clientId;
+    private String clientSecret;
+    private String email;
+    private String techAcctId;
+    private String imsOrgId;
+    private String privateKey;
     private InputStream inputStream ;
 
 
@@ -51,6 +78,13 @@ public class AssetUploadServiceImpl implements AssetUploadService {
     public void activate(AssetUploadJobConfig config) {
         this.bearerToken = config.bearer_token();
         this.aemCsHost = config.aem_cs_host();
+        this.clientId = config.client_id();
+        this.clientSecret = config.client_secret();
+        this.privateKey = config.private_key();
+        this.metascopes = config.metascopes();
+        this.techAcctId = config.tech_account_id();
+        this.imsOrgId = config.org_id();
+        this.imsEndpoint = config.ims_endpoint();
     }
 
     @Deactivate
@@ -109,7 +143,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             inputStream.close();
 
             // Initiate upload
-            String initiateUploadResponse = initiateUpload(initiateUploadUrl, fileName, fileBytes.length, this.bearerToken);
+            String initiateUploadResponse = initiateUpload(initiateUploadUrl, fileName, fileBytes.length);
             ObjectMapper mapper = new ObjectMapper();
             JsonNode uploadResponse = mapper.readTree(initiateUploadResponse);
             JsonNode filesJSON = uploadResponse.get("files");
@@ -121,7 +155,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             uploadBinary(fileJSON, fileBytes);
 
             // Complete upload
-            Integer completeResponse = completeUpload(this.aemCsHost, uploadResponse, fileName, mimeType, this.bearerToken);
+            Integer completeResponse = completeUpload(this.aemCsHost, uploadResponse, fileName, mimeType);
 
             log.info("Complete Upload response code is: {} for asset at: {}", completeResponse, assetPath);
 
@@ -143,14 +177,14 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             throw new AssetUploadException("Unexpected error uploading asset to cloud", e);
         }
     }
-    private String initiateUpload(String initiateUploadUrl, String fileName, int fileLength, String bearerToken) throws AssetUploadException {
+    private String initiateUpload(String initiateUploadUrl, String fileName, int fileLength) throws AssetUploadException {
         try {
             Form form = Form.form()
                     .add("fileName", fileName)
                     .add("fileSize", String.valueOf(fileLength));
             String response = Request.Post(initiateUploadUrl)
                     .addHeader("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-                    .addHeader("Authorization", "Bearer " + bearerToken)
+                    .addHeader("Authorization", "Bearer " + getAccessToken())
                     .bodyForm(form.build())
                     .execute().returnContent().asString();
             log.info("Initiate upload response: {}", response);
@@ -179,7 +213,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
         }
     }
 
-    private Integer completeUpload(String aemCsHost, JsonNode uploadResponse, String fileName, String mimeType, String bearerToken) throws AssetUploadException {
+    private Integer completeUpload(String aemCsHost, JsonNode uploadResponse, String fileName, String mimeType) throws AssetUploadException {
         try {
             JsonNode filesJSON = uploadResponse.get("files");
             JsonNode fileJSON = filesJSON.get(0);
@@ -191,7 +225,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
                     .add("mimeType", mimeType);
             Integer response = Request.Post(completeURI)
                     .addHeader("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-                    .addHeader("Authorization", "Bearer " + bearerToken)
+                    .addHeader("Authorization", "Bearer " + getAccessToken())
                     .bodyForm(form.build())
                     .execute().returnResponse().getStatusLine().getStatusCode();
             log.info("Complete upload response code: {}", response);
@@ -199,5 +233,85 @@ public class AssetUploadServiceImpl implements AssetUploadService {
         } catch (IOException | IllegalArgumentException | IllegalStateException e) {
             throw new AssetUploadException("Failed to complete upload: " + e.getMessage(), e);
         }
+    }
+
+    public String getAccessToken() {
+
+        String jwtToken = getJWTToken();
+        log.info("Getting Access Token");
+
+        try {
+            HttpClient httpClient = HttpClientBuilder.create().build();
+            HttpHost authServer = new HttpHost(this.imsEndpoint, 443, "https");
+            HttpPost authPostRequest = new HttpPost("/ims/exchange/jwt");
+            List<NameValuePair> nameValuePairs = new ArrayList< NameValuePair >();
+            nameValuePairs.add(new BasicNameValuePair("jwt_token", jwtToken));
+            nameValuePairs.add(new BasicNameValuePair("client_id", this.clientId));
+            nameValuePairs.add(new BasicNameValuePair("client_secret", this.clientSecret));
+            authPostRequest.setEntity(new UrlEncodedFormEntity(nameValuePairs, Consts.UTF_8));
+            HttpResponse response;
+            response = httpClient.execute(authServer, authPostRequest);
+            StatusLine statusLine = response.getStatusLine();
+            log.info("The status code is " + statusLine.getStatusCode());
+            HttpEntity result = response.getEntity();
+            String jsonResponseStr = EntityUtils.toString(result);
+            log.info(jsonResponseStr);
+            //JsonReader jsonReader = new JsonReader(new StringReader(jsonResponseStr));
+            JsonObject jsonObject = JsonParser.parseString(jsonResponseStr).getAsJsonObject();
+
+            log.info("Returning access_token " + jsonObject.get("access_token").getAsString());
+            return jsonObject.get("access_token").getAsString();
+
+        } catch (Exception e) {
+            log.info("Error: " + e.getMessage());
+        }
+        return "null";
+
+    }
+    public String getJWTToken()
+    {
+        Security.addProvider(new BouncyCastleProvider());
+        RSAPrivateKey privateKey = null;
+        try
+        {
+
+            long now = System.currentTimeMillis();
+            Long expirationTime = now + TimeUnit.MINUTES.toMillis(5);
+            String privateKeyString = this.privateKey;
+            //The JWT signature algorithm we will be using to sign the token
+            SignatureAlgorithm sa = SignatureAlgorithm.RS256;
+
+
+            Reader targetReader = new StringReader(privateKeyString);
+            // PEMParser removes the unnecessary headers and decodes the underlying Base64 PEM data into a binary format.
+            PEMParser pemParser = new PEMParser(targetReader);
+            // tores the result generated by the pEMParser
+            Object object = pemParser.readObject();
+            JcaPEMKeyConverter converter = new JcaPEMKeyConverter().setProvider("BC");
+            KeyPair kp = converter.getKeyPair((PEMKeyPair) object);
+            privateKey = (RSAPrivateKey) kp.getPrivate();
+
+            Map < String, Object > jwtClaims = new HashMap< String, Object >();
+            jwtClaims.put("iss", this.imsOrgId);
+            jwtClaims.put("sub", this.techAcctId);
+            jwtClaims.put("exp", expirationTime);
+            jwtClaims.put("aud", "https://" + this.imsEndpoint + "/c/" + this.clientId);
+            String metascopes[] = new String[] { this.metascopes };
+
+            for (String metascope: metascopes)
+            {
+                jwtClaims.put("https://" + this.imsEndpoint + "/s/" + metascope, Boolean.TRUE);
+            }
+
+            String jwtToken = Jwts.builder().setClaims(jwtClaims).signWith(sa, privateKey).compact();
+            log.info("Got JWT Token " + jwtToken);
+            pemParser.close();
+            return jwtToken;
+
+        } catch (IOException e) {
+            log.info("The error is " + e.getMessage());
+        }
+        return null;
+
     }
 }
