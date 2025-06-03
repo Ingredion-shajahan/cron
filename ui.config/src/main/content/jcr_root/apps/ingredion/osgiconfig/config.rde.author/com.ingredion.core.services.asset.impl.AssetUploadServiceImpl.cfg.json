@@ -1,0 +1,10 @@
+{  
+"metascopes":"ent_aem_cloud_api",
+"org.id":"BB094AD45B067F9B0A495E23@AdobeOrg",
+"tech.account.id":"AF5D2225683D7EF80A495C65@techacct.adobe.com",
+"ims.endpoint":"ims-na1.adobelogin.com",
+"client.secret":"p8e-6y8-wwy3ThjL8z2yi7762mo66Dcjt05B",
+"expiration.hrs":5,
+"client.id":"cm-p154883-e1640269-integration-0",
+"aem.cs.host":"https://author-p154883-e1640269.adobeaemcloud.com",
+"private.key":"-----BEGIN RSA PRIVATE KEY-----\r\nMIIEpQIBAAKCAQEAyT1VPsCeNsxe6UvYeIO1uxDe3M6zZu+x57f379Di8zD2LLF3\r\ndfS43md/IGrIdxYmT/ADVBG6jVBVIDBU5iZ65R8uPeEjhukx1MDVBcHyVlkGfM7A\r\nTzlp36VB61XiAzdkecFN2uznQApXv8oB64N4z0xrPtUcMR89QEmD3+RYgk6llo0V\r\n4JM4MxGQKYnd9q9kuW561U9wQ36r77jyuTZm9UZ0oApXD6lk1OSd4P9k3+3yj4+8\r\nXrSZsxlfTl3r/tVEHMkeLaxjz5kyAO+1/SAWmOW3s+Agnj+SyTym5I4uwZOjpGks\r\ne3E01xBclWS0HJO5GV1SuMArl7N0z3XKkmoYyQIDAQABAoIBAQC921V/XK5nuKya\r\noena2TgtAp+f5osvRFit6szJvmM/WSQHym6QJI/9k9tGNDho0cbXh/M773X3OKD3\r\nO2H9uLQdUiuISc4AzCUtObhANFhzyo3qVgztMZeHXhww8NfIfQwYKp1PPE54Bsn+\r\nsZDaJzFlMg3EO77bQUPCURlPs9klJWxesjJY1Z9VCCjAIf5UrK5Ze1uiTjNDuR2I\r\nVcgRI88z+PpsOi6lDbVpTXxnmWbZG2rp+oK+/g4qmFfVL7wyyZLMnHvbK+yz9lbf\r\ndh1bkmrKKOazXHJwqMiqgfGFggrhSD+mQhd0hZFfcAKKVJmInlRmlW9kpK7ilzjo\r\n+BvDfusBAoGBAPUNBi5kUb9blWhn+SAXAB/SJPYqoINR/IC/Ycj8ZEZdV/WOrc7X\r\nTGGy2gjeMkbW4OMlgYz3gQqFRT3QNTzwzEcAfZhe/TtzZUpLbUhjHrWaFuOeEeF+\r\nw+1wzKxPKOWlhJSGXgISKT4BzsTWJqS4S6vi78MX63D09uQm/luZWi0ZAoGBANI7\r\nLiWJhYwstFl4/3hg99ZrtucPa2fr4l6XAAGa63tLLSng6H11VUrqLw9hMc0ljWU/\r\nOKu5cVQ72qmfUSEvv0ALENGA2Iujh2vncD17u1jPwgO5LjR4Jf4NT87Ui+4qKiIg\r\nvoUiARkJZxzu/BAdihYm7VM8e/pLAFqARHh4+w8xAoGBAK1UrQ6bfwcvrJrREHIW\r\nUswvRF2rASZiE4yt0mjrvbHXzKOwbFhmCW0BqR+kq0NYMnH40Y34c5oRckyqvT2B\r\nxbxjKHNinRQ0J21JtN8C3XHusEoIQPWTSNrmcp9ezrrBPOohsNUeK3XkqXCpWWQh\r\nx8SpHJaOkMaxPwFaY4g/DH3hAoGAJ3qLkOsBVDB08bRiLSXwhKiXoU5o+gv255Jt\r\not+HxxB3+7xLjHvDN51Alx/GbWLW6aN0rfLWEF5pEp9jadsAjDNHxj/u6lIcNSwy\r\nDKm2pdfl9DMLNTk20T2Itit914y9eskxXejj0eLNJUbPuOsDKmPG/3GFSpxZBaW+\r\ntezqIJECgYEAmmxEqOBrkj5UBBDv4izyUd9Ss8CYUulxAk4WALMIj2xTpbqoV9E6\r\n4Y7UF0wtDL6hzIlRym5EOSCoVqvF3Nby5ZW7I/MAK7+Azd2LF0lMDsa8aav+azak\r\nd2FZ8LgIs0CwH016LHYNnwEz48CF5Ind0LTTvQKN7+BklLf0+iptKvo=\r\n-----END RSA PRIVATE KEY-----"}

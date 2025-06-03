@@ -2,7 +2,7 @@
   "import.sds":false,
   "import.force":false,
   "scheduler.expression":"0 00 00 * * ?",
-  "import.technical.documents"
-  :true,
+  "import.technical.documents":true,
+  "import.replicate":true,
   "import.enabled":true
 }

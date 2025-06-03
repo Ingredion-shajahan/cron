@@ -37,7 +37,6 @@ public class MockingTest {
             // Verify the static method was called with the correct parameters
             mockedStatic.verify(() -> SPOnline.login(username, password, domain));
             
-            System.out.println("Static mocking test passed!");
         }
     }
 }

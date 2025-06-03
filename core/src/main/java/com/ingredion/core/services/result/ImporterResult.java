@@ -87,7 +87,13 @@ public final class ImporterResult {
 
         return list;
     }
-
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("path", path);
+        map.put("title", title);
+        map.put("status", status != null ? status.toString() : null);
+        return map;
+    }
     public String getPath() {
         return path;
     }
