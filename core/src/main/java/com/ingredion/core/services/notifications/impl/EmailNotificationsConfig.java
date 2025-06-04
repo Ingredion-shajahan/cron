@@ -19,12 +19,6 @@ public @interface EmailNotificationsConfig {
     boolean email_enabled() default false;
 
     @AttributeDefinition(
-            name = "Email From Address",
-            description = "Email from address for notifications."
-    )
-    String email_from() default DEFAULT_EMAIL_FROM;
-
-    @AttributeDefinition(
             name = "Email Recipients",
             description = "Email addresses to receive notifications.",
             cardinality = 25

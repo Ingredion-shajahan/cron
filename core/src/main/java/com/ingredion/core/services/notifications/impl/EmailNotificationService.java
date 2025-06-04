@@ -1,6 +1,6 @@
 package com.ingredion.core.services.notifications.impl;
 
-import com.day.cq.mailer.MailService;
+import com.day.cq.mailer.MessageGateway;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.notifications.ImporterNotificationService;
 import com.ingredion.core.services.result.ImporterExecutionResult;
@@ -12,10 +12,10 @@ import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.day.cq.mailer.MessageGatewayService;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -42,17 +42,10 @@ public class EmailNotificationService implements ImporterNotificationService {
 
     private static final String TEMPLATE_PATH_FAILURE = "/email-failure.template";
 
-    public static final String DEFAULT_EMAIL_FROM = "shipraj@adobe.com";
-
-
-
-
-    @Reference(cardinality = ReferenceCardinality.OPTIONAL)
-    private MailService mailService;
+    @Reference
+    private MessageGatewayService messageGatewayService;
 
     private boolean emailEnabled;
-
-    private String emailFrom;
 
     private Set<String> emailRecipients;
 
@@ -88,23 +81,18 @@ public class EmailNotificationService implements ImporterNotificationService {
     protected void activate(EmailNotificationsConfig config) {
         Map<String, Object> properties = new HashMap<>();
         properties.put("email.enabled", config.email_enabled());
-        properties.put("email.from", config.email_from());
         properties.put("email.recipients", config.email_recipients());
 
 
         emailEnabled = config.email_enabled();
-        emailFrom = config.email_from();
         emailRecipients = new HashSet<>(Arrays.asList(config.email_recipients()));
 
-        LOG.info("Email notification service activated. Enabled: {}, From: {}, Recipients: {}",
-                emailEnabled, emailFrom, emailRecipients);
-
-        LOG.info("Email notification service activated. Enabled: {}, From: {}, Recipients: {}",
-                emailEnabled, emailFrom, emailRecipients);
+        LOG.info("Email notification service activated. Enabled: {}, Recipients: {}",
+                emailEnabled, emailRecipients);
     }
 
     private void sendEmail(String templatePath, Map<String, Object> binding) {
-        if (emailEnabled && mailService != null && !emailRecipients.isEmpty()) {
+        if (emailEnabled && messageGatewayService != null && !emailRecipients.isEmpty()) {
             try {
                 HtmlEmail email = createEmail(templatePath, binding);
 
@@ -117,7 +105,9 @@ public class EmailNotificationService implements ImporterNotificationService {
                 // Use a separate thread to send the email
                 Thread emailThread = new Thread(() -> {
                     try {
-                        mailService.send(email);
+                        MessageGateway<HtmlEmail> messageGateway = messageGatewayService.getGateway(HtmlEmail.class);
+
+                        messageGateway.send(email);
                     } catch (Exception e) {
                         LOG.error("Error sending email", e);
                     }
@@ -132,8 +122,6 @@ public class EmailNotificationService implements ImporterNotificationService {
 
     private HtmlEmail createEmail(String templatePath, Map<String, Object> binding) throws EmailException {
         HtmlEmail email = new HtmlEmail();
-
-        email.setFrom(emailFrom);
         email.setCharset(CharEncoding.UTF_8);
         email.setSubject(SUBJECT);
 
