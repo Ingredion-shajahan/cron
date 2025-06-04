@@ -1,5 +1,4 @@
 package com.ingredion.core.services.notifications.impl;
-import static com.ingredion.core.services.notifications.impl.EmailNotificationService.DEFAULT_EMAIL_FROM;
 
 import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;

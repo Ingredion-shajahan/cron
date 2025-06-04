@@ -1,6 +1,6 @@
 package com.ingredion.core.services.notifications.impl;
 
-import com.day.cq.mailer.MailService;
+import com.day.cq.mailer.MessageGatewayService;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.result.ImporterExecutionResult;
 import com.ingredion.core.services.result.ImporterResult;
@@ -22,21 +22,21 @@ import static org.mockito.Mockito.*;
 class EmailNotificationServiceTest {
 
     private EmailNotificationService service;
-    private MailService mailService;
+    private MessageGatewayService messageGatewayService;
     private EmailNotificationsConfig config;
 
     @BeforeEach
     void setUp() {
-        mailService = mock(MailService.class);
+        messageGatewayService = mock(MessageGatewayService.class);
         config = mock(EmailNotificationsConfig.class);
 
         service = new EmailNotificationService();
 
-        // Set mailService via reflection, since @Reference is private
+        // Set messageGatewayService via reflection, since @Reference is private
         try {
-            java.lang.reflect.Field mailField = EmailNotificationService.class.getDeclaredField("mailService");
-            mailField.setAccessible(true);
-            mailField.set(service, mailService);
+            java.lang.reflect.Field gatewayField = EmailNotificationService.class.getDeclaredField("messageGatewayService");
+            gatewayField.setAccessible(true);
+            gatewayField.set(service, messageGatewayService);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -46,7 +46,6 @@ class EmailNotificationServiceTest {
     void testActivateSetsFields() {
         // Given
         when(config.email_enabled()).thenReturn(true);
-        when(config.email_from()).thenReturn("test@adobe.com");
         when(config.email_recipients()).thenReturn(new String[]{"a@b.com", "c@d.com"});
         
         // When
@@ -59,10 +58,7 @@ class EmailNotificationServiceTest {
             boolean emailEnabled = (boolean) emailEnabledField.get(service);
             assertTrue(emailEnabled);
             
-            java.lang.reflect.Field emailFromField = EmailNotificationService.class.getDeclaredField("emailFrom");
-            emailFromField.setAccessible(true);
-            String emailFrom = (String) emailFromField.get(service);
-            assertEquals("test@adobe.com", emailFrom);
+            // The EmailNotificationService class doesn't have an emailFrom field
             
             java.lang.reflect.Field emailRecipientsField = EmailNotificationService.class.getDeclaredField("emailRecipients");
             emailRecipientsField.setAccessible(true);
@@ -79,7 +75,6 @@ class EmailNotificationServiceTest {
     void testNotifyWithImporterExecutionResult() throws Exception {
         // Given
         when(config.email_enabled()).thenReturn(true);
-        when(config.email_from()).thenReturn("test@adobe.com");
         when(config.email_recipients()).thenReturn(new String[]{"recipient@example.com"});
         service.activate(config);
         
@@ -108,7 +103,6 @@ class EmailNotificationServiceTest {
     void testNotifyWithThrowable() throws Exception {
         // Given
         when(config.email_enabled()).thenReturn(true);
-        when(config.email_from()).thenReturn("test@adobe.com");
         when(config.email_recipients()).thenReturn(new String[]{"recipient@example.com"});
         service.activate(config);
         
@@ -132,7 +126,6 @@ class EmailNotificationServiceTest {
     void testEmailNotSentWhenDisabled() {
         // Given
         when(config.email_enabled()).thenReturn(false);
-        when(config.email_from()).thenReturn("test@adobe.com");
         when(config.email_recipients()).thenReturn(new String[]{"recipient@example.com"});
         service.activate(config);
         
@@ -142,14 +135,13 @@ class EmailNotificationServiceTest {
         service.notify(executionResult);
         
         // Then
-        verify(mailService, never()).send(any(HtmlEmail.class));
+        verify(messageGatewayService, never()).getGateway(HtmlEmail.class);
     }
 
     @Test
     void testEmailNotSentWhenNoRecipients() {
         // Given
         when(config.email_enabled()).thenReturn(true);
-        when(config.email_from()).thenReturn("test@adobe.com");
         when(config.email_recipients()).thenReturn(new String[]{});
         service.activate(config);
         
@@ -159,22 +151,21 @@ class EmailNotificationServiceTest {
         service.notify(executionResult);
         
         // Then
-        verify(mailService, never()).send(any(HtmlEmail.class));
+        verify(messageGatewayService, never()).getGateway(HtmlEmail.class);
     }
 
     @Test
-    void testEmailNotSentWhenMailServiceIsNull() {
+    void testEmailNotSentWhenMessageGatewayServiceIsNull() {
         // Given
         when(config.email_enabled()).thenReturn(true);
-        when(config.email_from()).thenReturn("test@adobe.com");
         when(config.email_recipients()).thenReturn(new String[]{"recipient@example.com"});
         service.activate(config);
         
-        // Set mailService to null
+        // Set messageGatewayService to null
         try {
-            java.lang.reflect.Field mailField = EmailNotificationService.class.getDeclaredField("mailService");
-            mailField.setAccessible(true);
-            mailField.set(service, null);
+            java.lang.reflect.Field gatewayField = EmailNotificationService.class.getDeclaredField("messageGatewayService");
+            gatewayField.setAccessible(true);
+            gatewayField.set(service, null);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -191,7 +182,6 @@ class EmailNotificationServiceTest {
     void testCreateEmail() throws Exception {
         // Given
         when(config.email_enabled()).thenReturn(true);
-        when(config.email_from()).thenReturn("test@adobe.com");
         when(config.email_recipients()).thenReturn(new String[]{"recipient@example.com"});
         service.activate(config);
         
@@ -200,7 +190,7 @@ class EmailNotificationServiceTest {
         
         // Then
         assertNotNull(email);
-        assertEquals("test@adobe.com", email.getFromAddress().getAddress());
+        // The EmailNotificationService doesn't set a from address in the createEmail method
         assertEquals("Ingredion AEM Importer Result", email.getSubject());
         // We can't directly access the HTML content in the test
     }
@@ -249,7 +239,6 @@ class EmailNotificationServiceTest {
     void testSendEmailHandlesException() throws Exception {
         // Given
         when(config.email_enabled()).thenReturn(true);
-        when(config.email_from()).thenReturn("test@adobe.com");
         when(config.email_recipients()).thenReturn(new String[]{"recipient@example.com"});
         service.activate(config);
         
