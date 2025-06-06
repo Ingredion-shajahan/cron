@@ -9,8 +9,10 @@ import org.osgi.service.component.annotations.*;
 import org.osgi.service.metatype.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import javax.sql.DataSource;
+import java.io.IOException;
 import java.sql.*;
 import java.io.InputStream;
 import java.sql.Date;
@@ -114,10 +116,20 @@ public class DefaultSdsDatabaseService implements SdsDatabaseService {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getBinaryStream("MHTEXT");
+                    InputStream originalStream = rs.getBinaryStream("MHTEXT");
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    byte[] buffer = new byte[1024];
+                    int bytesRead;
+                    while ((bytesRead = originalStream.read(buffer)) != -1) {
+                        baos.write(buffer, 0, bytesRead);
+                    }
+                    originalStream.close();
+                    byte[] byteArray = baos.toByteArray();
+                    baos.close();
+                    return new ByteArrayInputStream(byteArray);
                 }
             }
-        } catch (SQLException e) {
+        } catch (SQLException | IOException e) {
             LOG.error("Failed to fetch SDS document for id {}: {}", id, e.getMessage(), e);
         }
         return null;
