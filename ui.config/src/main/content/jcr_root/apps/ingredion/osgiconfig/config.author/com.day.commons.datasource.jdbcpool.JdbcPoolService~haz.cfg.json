@@ -1,7 +1,7 @@
 {
   "datasource.name":"sds-database",
-  "jdbc.driver.class":"com.mysql.jdbc.Driver",
-  "jdbc.connection.uri":"jdbc:mysql://$[env:AEM_PROXY_HOST;default=proxy.tunnel]:30001/hzi",
+  "jdbc.driver.class":"com.microsoft.sqlserver.jdbc.SQLServerDriver",
+  "jdbc.connection.uri":"jdbc:sqlserver://$[env:AEM_PROXY_HOST;default=proxy.tunnel]:30001;databaseName=hzi;integratedSecurity=false;encrypt=true;trustServerCertificate=true;",
   "jdbc.username": "$[env:SQL_USER;default=Hazaem]",
   "jdbc.password": "$[secret:SQL_PWD]"
 }
