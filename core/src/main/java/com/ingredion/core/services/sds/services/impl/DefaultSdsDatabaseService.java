@@ -38,10 +38,10 @@ public class DefaultSdsDatabaseService implements SdsDatabaseService {
         LOG.info("*** inside DefaultSdsDatabaseService activated");
         this.datasourceName = config.datasource_name();
         LOG.info("------------- config datasource name {}----------- ",this.datasourceName);
-        this.dataSource=getDataSource();
+        getDataSource();
     }
 
-    private DataSource getDataSource() {
+    private void getDataSource() {
         try {
             this.dataSource = (DataSource) dataSourcePool.getDataSource(DEFAULT_DATASOURCE_NAME);
             LOG.info("datasource is ======  {} ",this.dataSource);
@@ -54,33 +54,18 @@ public class DefaultSdsDatabaseService implements SdsDatabaseService {
         } catch (DataSourceNotFoundException  e) {
             LOG.error("DataSource [{}] not found in pool", datasourceName, e);
         }
-        return null;
     }
 
     @Deactivate
     protected void deactivate() {
         LOG.info("SDS Database Service deactivated.");
     }
-    private Connection getConnection() {
-        try {
-            LOG.info("getConnection method start. datasource is  {} ." ,this.dataSource);
-            if(null!=getDataSource()) {
-                return this.dataSource.getConnection();
-            }else{
-                this.dataSource = getDataSource();
-            }
-        } catch (SQLException e) {
-            LOG.error("Failed to get database connection: {}", e.getMessage(), e);
-            return null;
-        }
-        return null;
-    }
 
     @Override
     public List<SdsLocale> getSdsLocales() {
         List<SdsLocale> locales = new ArrayList<>();
         String query = "SELECT * FROM format_language";
-        try (Connection conn = getConnection();
+        try (Connection conn = this.dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
@@ -100,7 +85,7 @@ public class DefaultSdsDatabaseService implements SdsDatabaseService {
         List<Sds> docs = new ArrayList<>();
         String query = "SELECT MHID, MXXDSL, PRODUCTNAME, HAZOXLANG, MHDOCUPDT FROM v_msds INNER JOIN WEB_MSINX ON MXMHID = MHID WHERE MXXDNO = 3";
         LOG.info(" Database query is  {}",query);
-        try (Connection conn = getConnection();
+        try (Connection conn = this.dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
@@ -124,7 +109,7 @@ public class DefaultSdsDatabaseService implements SdsDatabaseService {
     @Override
     public InputStream getSdsDocument(Integer id) {
         String query = "SELECT MHTEXT FROM v_msds WHERE MHID = ?";
-        try (Connection conn = getConnection();
+        try (Connection conn = this.dataSource.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {

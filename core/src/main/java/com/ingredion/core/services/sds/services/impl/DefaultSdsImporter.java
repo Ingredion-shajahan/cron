@@ -17,7 +17,6 @@ import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.apache.sling.event.jobs.JobManager;
 import org.apache.sling.jcr.resource.api.JcrResourceConstants;
 import org.osgi.service.component.annotations.*;
-import org.osgi.service.metatype.annotations.Designate;
 
 import javax.jcr.Node;
 import javax.jcr.Session;
@@ -69,16 +68,7 @@ public class DefaultSdsImporter implements SdsImporter {
         for (int i = 0; i < sdsDocuments.size(); i++) {
             Sds sds = sdsDocuments.get(i);
             try {
-                if (options.getAssetLimit() == -1 || i < options.getAssetLimit()) {
-                    if (i % BATCH_SIZE == 0) {
-                        try {
-                            assetManager.commit();
-                        } catch (Exception batchCommitException) {
-                            LOG.error("Error committing asset manager batch: {}", batchCommitException.getMessage(), batchCommitException);
-                        }
-                    }
-                    results.add(importSdsDocument(sds, options.isForce()));
-                }
+                results.add(importSdsDocument(sds, options.isForce()));
             } catch (Exception e) {
                 LOG.error("Failed to import SDS (ID={}): {}", sds.getId(), e.getMessage(), e);
             }
@@ -187,8 +177,6 @@ public class DefaultSdsImporter implements SdsImporter {
                 LOG.debug("creating asset for SDS = {}", sds);
             }
             if (status != ImportStatus.IGNORED) {
-                // get stream for asset ID
-                InputStream inputStream = databaseService.getSdsDocument(sds.getId());
                 sdsId = sds.getId();
                 Map<String, Object> properties = new HashMap<>();
                 properties.put(PROPERTY_ID, sds.getId());
