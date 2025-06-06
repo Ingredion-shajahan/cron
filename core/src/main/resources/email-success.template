@@ -1,0 +1,4 @@
+<p>Import completed successfully in <%= duration %>s.</p>
+
+<h4>Import Status</h4>
+<% results.each { status, count -> %><p><%= status %>: <%= count %></p><% } %>

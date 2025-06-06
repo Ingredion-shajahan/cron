@@ -1,0 +1,11 @@
+{
+  "metascopes": "ent_aem_cloud_api",
+  "org.id": "BB094AD45B067F9B0A495E23@AdobeOrg",
+  "tech.account.id": "D8E621FB683EBE510A495E1F@techacct.adobe.com",
+  "ims.endpoint": "ims-na1.adobelogin.com",
+  "client.secret": "p8e-8qtlWFprx4gRPvB6VqbFQvlbGLFB7zyj",
+  "expiration.hrs": 5,
+  "client.id": "cm-p154883-e1640302-integration-0",
+  "aem.cs.host": "https://author-p154883-e1640302.adobeaemcloud.com",
+  "private.key": "-----BEGIN RSA PRIVATE KEY-----\r\nMIIEpQIBAAKCAQEAryLhoyDzSdoseLOJ2wMj5mKI3hljxLdZH1SioqVu8aC3Om1k\r\nHH0pQPmDiM8J8Q7YGOiL9Vc28YVQCKnmZJt1TOGkSzdREiIChgydpXWMkbc4SI71\r\n6cK+OHt3rVNPSaeWVctfRwPT2noxIN0hkaQqlFtnK1JH2o1V8zcWYms5/Z75+PK1\r\ngF2MKTS1DDRsgVvPdLwEVNF6jq6AR5FU8QJUoSD70eCWK8qxQXb7SDOWIHcDk9gT\r\nQyA0oYS+LCIut5wvkvlem0plQhUGuRVK2XFAdxm76IveF7bHDrApyoJXUlE+Jyq3\r\nbfsEs0pk+41iUugWuOSBHppcN9VvfK9XHSLSbwIDAQABAoIBAE1BGMEprsfcCpPv\r\ntpa6iuJ8gp1eG8lRi2mrntYaHZdOaqTGTkvW1hTIO8JkeaExCBfstJgzsZPWV5iK\r\nwYuNm6+fNSbMruFNyUkyVXQAJ1K7vIMdNNK5yckGhaMaRbZay5Dq1gtwX8pW7kbt\r\n5HnnLbUloJvWfsWkZM6VdTVS0VDTTa2f6O4ZrGmKSKs84Z+s8lE1U+xcnNdTr7dl\r\nEzGQjot3Uh0AwyJUxfD+TY9Zd6sDTqtgCAgvF5kYTHMmRX6EbNP6ASjL7otfPCib\r\n9+hw4fPeVKXG6UJyriEEVNXOLI8Ua6hoy2fH2Cmue8dpde4ao7qNx7k9Sewsv0q/\r\nZi6z7pECgYEA3oc5UTi//TvD0ppNYkt3WcCykkPHyRA01J98DwrtLcWSJ0ZhEF2Z\r\nwmJODK6ccnCU6nftA1fUb2xXow5ingOTvW5ybRc7ncuFehkHYTktzH3VPkchuU4n\r\nhHSevhl0Wacp+nDCw8OxYOOlHQBYokbgSnuPSfEPlhB6Cki24HqODfkCgYEAyXrC\r\npAMEMkfbZSeMQ8G0ci1t8/E0976HxtnIA3gMRxmQf7CabtVxy9nM25lyzj8DSC/h\r\ngO3zlOQh+o9UbV9HZ46Un69i4mzQG/EkUitAHG6Cm0uKA4zJJIOSQkGQvwF1QY/q\r\npmEWQK3tcIWoXyxNof0nSgNa37cQoBGz97yWnacCgYEAsTEp4dP3hJSHXHaDsgZ3\r\nld9MEg2o0yB1gO0xouTHcZAFzgJLnfV6Tv9qOMz9RF8DJSSzdNsGDGdP7UWyHzKn\r\n/MoqkVVTolWCBnRRnQgjwNZd68ZGQ0DJVL5r/OFV9WGXmpUZcTqtToJWYp549VbM\r\nmGKE+ZLbH1olY3T9MghEfzkCgYEAmT51AviEXZYICnU9G2Ae1mU1Z0DET9csQJPu\r\nrKzHceDA5k41+C0Co9EiHrkk+Dg3T9WTSFQ0W7/1FDWmOpYoolxxMM/ef2fSFh6g\r\nyJq65aUsU9/ttmuDpfEo8poZ9R2vyNEk4a2glktz+IzAlrsExTvegU3x9Yyw6X7t\r\ninV3fasCgYEArluZxO6847cC26WaNUJSx37rSzY2aMW82GctXoyA5pGDN2REF1+3\r\nny3mz3m/NoajF7gwH9sXkuOfkxLGy+Z+kHgwANhf/hgq9fJDx6GSKQQ4SYDf9hZo\r\npd2SzGPr/tFcsvWIl/BjmUsO8VHpqn+FFb428vx+ISUjThMKJ6bSVcA=\r\n-----END RSA PRIVATE KEY-----\r\n"
+}

@@ -1,0 +1,509 @@
+package com.ingredion.core.services.asset.impl;
+
+import com.day.cq.dam.api.Asset;
+import com.day.cq.dam.commons.util.DamUtil;
+import com.day.cq.search.Predicate;
+import com.day.cq.search.PredicateGroup;
+import com.day.cq.search.Query;
+import com.day.cq.search.QueryBuilder;
+import com.day.cq.search.result.Hit;
+import com.day.cq.search.result.SearchResult;
+
+import static com.day.cq.dam.api.DamConstants.NT_DAM_ASSET;
+import static com.day.cq.search.eval.PathPredicateEvaluator.PATH;
+import static com.day.cq.search.eval.RangePropertyPredicateEvaluator.PROPERTY;
+import static com.day.cq.search.eval.JcrPropertyPredicateEvaluator.VALUE;
+
+import static com.ingredion.core.services.constants.IngredionImporterConstants.PATH_SDS;
+import static com.ingredion.core.services.constants.IngredionImporterConstants.PATH_TECHNICAL_DOCUMENTS;
+import static com.ingredion.core.services.constants.IngredionImporterConstants.PROPERTY_DOCUMENT_TYPE_ID;
+import static com.ingredion.core.services.constants.IngredionImporterConstants.PROPERTY_ID;
+import static com.ingredion.core.services.constants.IngredionImporterConstants.PROPERTY_LANGUAGE_CODE;
+import static com.ingredion.core.services.constants.IngredionImporterConstants.PROPERTY_LAST_MODIFIED;
+import static com.ingredion.core.services.constants.IngredionImporterConstants.PROPERTY_PRODUCT_IDS;
+import static com.ingredion.core.services.constants.IngredionImporterConstants.PROPERTY_PRODUCT_NAME;
+import static com.ingredion.core.services.constants.IngredionImporterConstants.PROPERTY_PRODUCT_NUMBER;
+import static org.apache.sling.jcr.resource.api.JcrResourceConstants.NT_SLING_ORDERED_FOLDER;
+
+import com.ingredion.core.services.asset.IngredionAssetManager;
+import com.ingredion.core.services.sds.models.Sds;
+import com.ingredion.core.services.taxonomy.models.*;
+
+import org.apache.sling.api.resource.*;
+import org.apache.sling.event.jobs.JobManager;
+import org.apache.sling.models.annotations.Via;
+import org.apache.sling.models.annotations.injectorspecific.Self;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.jcr.RepositoryException;
+import javax.jcr.Session;
+import java.util.*;
+import java.util.stream.Collectors;
+
+
+@Component(service = IngredionAssetManager.class, immediate = true)
+public class DefaultIngredionAssetManager  implements IngredionAssetManager {
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultIngredionAssetManager.class);
+    public static final String JOB_TOPIC = "com/ingredion/aem/asset-upload";
+
+    @Reference
+    JobManager jobManager;
+    @Reference
+    private ResourceResolverFactory resourceResolverFactory;
+    private ResourceResolver resourceResolver;
+    @Reference
+    private QueryBuilder queryBuilder;
+    private SearchResult searchResult;
+    @Self
+    @Via("resource")
+    private Resource resource;
+
+    @Override
+    public Resource getAssetFolder(String parentPath, String name) {
+        resourceResolver.refresh();
+
+        Resource parentFolder = resourceResolver.getResource(parentPath);
+        Resource assetFolder = parentFolder.getChild(name);
+
+        if (assetFolder == null) {
+            try {
+                assetFolder = resourceResolver.create(parentFolder, name, Collections.emptyMap());
+                resourceResolver.commit();
+            } catch (PersistenceException e) {
+                LOG.error("Could not create asset folder", e);
+            }
+        }
+        return assetFolder;
+    }
+
+    @Override
+    public Resource getAssetFolder(String parentPath, Region region) {
+        resourceResolver.refresh();
+        Resource parentFolder = resourceResolver.getResource(parentPath);
+        if (parentFolder == null) return null;
+LOG.info("Technical document root path {} ",parentFolder.getPath());
+        Resource assetFolder = parentFolder.getChild(region.getName());
+        if (assetFolder == null) {
+            Map<String, Object> props = Collections.singletonMap("jcr:title", region.getTitle());
+            try {
+               assetFolder = resourceResolver.create(parentFolder, region.getName(), props);
+                resourceResolver.commit();
+            } catch (PersistenceException e) {
+                LOG.error("Could not create asset folder for region", e);
+            }
+        }
+        return assetFolder;
+    }
+
+    @Override
+    public List<Resource> findAllAssetFolders(String parentPath) {
+        resourceResolver.refresh();
+        Resource root = resourceResolver.getResource(parentPath);
+        return root == null ? Collections.emptyList() : recursivelyFindAssetFolders(root);
+    }
+
+    @Override
+    public List<Resource> findAllAssets(String parentPath) {
+        return findAllAssetFolders(parentPath).stream()
+                .flatMap(folder -> {
+                    List<Resource> assets = new ArrayList<>();
+                    for (Resource child : folder.getChildren()) {
+                        if (NT_DAM_ASSET.equals(child.getResourceType())) {
+                            assets.add(child);
+                        }
+                    }
+                    return assets.stream();
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Asset createOrUpdateAsset(Resource assetFolder, String fileName, String url,
+                                     Map<String, Object> properties, Integer id,String importOption) {
+        resourceResolver.refresh();
+       Asset asset = null;
+        LOG.info(" Creating or Updating assets ");
+        try {
+            String assetPath = assetFolder.getPath() + "/" + fileName;
+            Map<String, Object> jobProps = new HashMap<>();
+            jobProps.put("assetPath", assetPath);
+            jobProps.put("fileName", fileName);
+            jobProps.put("url", url);
+            jobProps.put("id", id);
+            jobProps.put("properties", properties);
+            jobProps.put("importOption", importOption);
+            jobManager.addJob(JOB_TOPIC, jobProps);
+
+        } catch (Exception e) {
+            LOG.error("Failed to create or update asset", e);
+        }
+        return asset;
+    }
+
+
+    @Override
+    public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region) {
+        resourceResolver.refresh();
+
+        Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
+
+        List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
+
+        if (regionFolder != null) {
+            List<Product> products = new ArrayList<>();
+            Iterator<Asset> assets = DamUtil.getAssets(regionFolder);
+            while (assets.hasNext()) {
+                Asset asset = assets.next();
+                technicalDocumentAssets.add(getTechnicalDocumentAsset(region, asset, products));
+            }
+        }
+
+        return technicalDocumentAssets;
+    }
+    @Override
+    public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(final Region region, Product product) {
+        resourceResolver.refresh();
+        Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
+        List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
+
+        if (regionFolder != null) {
+            String PROPERTY_PRODUCTIDS = "jcr:content/metadata/ingredion:productIds";
+            String PATH_TECHDOC = regionFolder.getPath();
+            String PRODUCT_ID = String.valueOf(product.getId());
+
+            PredicateGroup predicateGroup = new PredicateGroup();
+            predicateGroup.add(new Predicate(PATH).set(PATH, PATH_TECHDOC));
+            predicateGroup.add(new Predicate("type").set("type", "dam:Asset"));
+            predicateGroup.add(new Predicate(PROPERTY).set(PROPERTY, PROPERTY_PRODUCTIDS).set(VALUE, PRODUCT_ID));
+            LOG.debug("-----predicateGroup is printing {}", predicateGroup);
+
+            Query query = queryBuilder.createQuery(predicateGroup, resourceResolver.adaptTo(Session.class));
+            query.setStart(0);
+            query.setHitsPerPage(100);
+            SearchResult searchResult = query.getResult();
+
+            LOG.debug("-------query printing for TECHDOC {}", query);
+            LOG.debug("---------------searchResult.getHits().size() for TECHDOC {}", searchResult.getHits().size());
+
+            for (Hit hit : searchResult.getHits()) {
+                try {
+                    String path = hit.getPath();
+                    LOG.debug("-------path printing for TECHDOC {}", path);
+                    Resource rs = resourceResolver.getResource(path);
+                    if (rs != null) {
+                        Asset asset = rs.adaptTo(Asset.class);
+                        if (asset != null) {
+                            technicalDocumentAssets.add(getTechnicalDocumentAsset(region, asset, Collections.emptyList()));
+                        }
+                    }
+                } catch (Exception e) {
+                    LOG.error("Error processing technical document hit at path {}",
+                            e.getMessage(), e);
+                }
+            }
+        }
+
+        return technicalDocumentAssets;
+    }
+
+    @Override
+    public List<SdsAsset> getSdsAssets() {
+        // Ensure changes in the JCR are reflected
+        resourceResolver.refresh();
+
+        List<SdsAsset> assets = new ArrayList<>();
+
+        Resource sdsRoot = resourceResolver.getResource(PATH_SDS);
+        if (sdsRoot != null) {
+            for (Resource localeFolder : sdsRoot.getChildren()) {
+                Iterator<Asset> damAssets = DamUtil.getAssets(localeFolder);
+                while (damAssets.hasNext()) {
+                    Asset asset = damAssets.next();
+                    assets.add(getSdsAsset(asset));
+                }
+            }
+        }
+
+        return assets;
+    }
+
+
+
+    @Override
+    public List<SdsAsset> getSdsAssets(Product product) {
+        List<SdsAsset> sdsAssetList = new ArrayList<>();
+
+        String productNumber = product.getProductNumber();
+        if (productNumber != null && !productNumber.isEmpty()) {
+            String PROPERTY_PRODUCTNUMBER = "jcr:content/metadata/ingredion:productNumber";
+            PredicateGroup predicateGroup = new PredicateGroup();
+            predicateGroup.add(new Predicate(PATH).set(PATH, PATH_SDS));
+            predicateGroup.add(new Predicate("type").set("type", "dam:Asset"));
+            predicateGroup.add(new Predicate(PROPERTY)
+                    .set(PROPERTY, PROPERTY_PRODUCTNUMBER)
+                    .set(VALUE, productNumber));
+
+            Query query = queryBuilder.createQuery(predicateGroup, resourceResolver.adaptTo(Session.class));
+            query.setStart(0);
+            query.setHitsPerPage(100);
+            SearchResult searchResult = query.getResult();
+
+            LOG.debug("----predicateGroup is printing for SDS{}", predicateGroup);
+            LOG.debug("----query printing for SDS{}", query);
+            LOG.debug("---------------searchResult.getHits().size() for SDS{}", searchResult.getHits().size());
+
+            List<Asset> assets = new ArrayList<>();
+            for (Hit hit : searchResult.getHits()) {
+                String path = null;
+                try {
+                    path = hit.getPath();
+                } catch (RepositoryException e) {
+                    throw new RuntimeException(e);
+                }
+                String newPath = path.replace("/jcr:content/metadata", "");
+                LOG.debug("-------path printing for SDS{}-- newpath printing SDS-{} ", path, newPath);
+                Resource rs = resourceResolver.getResource(newPath);
+                if (rs != null) {
+                    Asset asset = rs.adaptTo(Asset.class);
+                    if (asset != null) {
+                        assets.add(asset);
+                    }
+                }
+            }
+
+            for (Asset asset1 : assets) {
+                SdsAsset sdsAsset = getSdsAsset(asset1);
+                sdsAssetList.add(sdsAsset);
+            }
+        }
+
+        return sdsAssetList;
+    }
+    @Override
+    public void deleteAsset(Resource assetResource) {
+        resourceResolver.refresh();
+        try {
+            resourceResolver.delete(assetResource);
+            resourceResolver.commit();
+        } catch (PersistenceException e) {
+            LOG.error("Failed to delete asset at path '{}': {}",
+                    assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
+        } catch (Exception e) {
+            LOG.error("Unexpected error when deleting asset at path '{}': {}",
+                    assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void commit() {
+        LOG.info("committing resolver");
+        try {
+            resourceResolver.commit();
+        } catch (PersistenceException e) {
+            LOG.error("Unexpected error when commiting resolver '{}': {}",e.getMessage(),e);
+
+        }
+    }
+
+    @Override
+    public void revert() {
+        resourceResolver.revert();
+    }
+    @Activate
+    public void activate() {
+        Map<String, Object> param = new HashMap<>();
+        param.put(ResourceResolverFactory.SUBSERVICE, "ingredionAssetManager");
+        try {
+            resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
+        } catch (LoginException e) {
+            LOG.error("Failed to obtain a service resource resolver for ingredionAssetManager", e);
+        }
+    }
+
+    @Deactivate
+    public void deactivate() {
+        resourceResolver.close();
+    }
+
+    private List<Resource> recursivelyFindAssetFolders(Resource parentFolder) {
+        List<Resource> assetFolders = new ArrayList<>();
+        for (Resource child : parentFolder.getChildren()) {
+            if (NT_SLING_ORDERED_FOLDER.equals(child.getResourceType())) {
+                assetFolders.add(child);
+                assetFolders.addAll(recursivelyFindAssetFolders(child));
+            }
+        }
+        return assetFolders;
+    }
+
+    private SdsAsset getSdsAsset(Asset asset) {
+        Map<String, Object> metadataProperties = getMetadataProperties(asset);
+
+        // Parse ID safely
+        Integer id = null;
+        Object idObj = metadataProperties.get(PROPERTY_ID);
+        if (idObj instanceof Integer) {
+            id = (Integer) idObj;
+        } else if (idObj != null) {
+            try {
+                id = Integer.valueOf(idObj.toString());
+            } catch (NumberFormatException e) {
+                LOG.error("Invalid ID format in metadataProperties: {} (value: {})", PROPERTY_ID, idObj, e);
+            }
+        }
+
+        // Default to empty string if property missing
+        String productName = String.valueOf(metadataProperties.getOrDefault(PROPERTY_PRODUCT_NAME, ""));
+        String productNumber = String.valueOf(metadataProperties.getOrDefault(PROPERTY_PRODUCT_NUMBER, ""));
+        String languageCode = String.valueOf(metadataProperties.getOrDefault(PROPERTY_LANGUAGE_CODE, ""));
+
+        // lastModified as Calendar
+        Calendar lastModified = null;
+        Object lastModifiedObj = metadataProperties.get(PROPERTY_LAST_MODIFIED);
+        if (lastModifiedObj instanceof Calendar) {
+            lastModified = (Calendar) lastModifiedObj;
+        }
+
+        Sds sds = new Sds(id, productNumber, productName, languageCode, lastModified);
+        return new SdsAsset(asset, sds);
+    }
+    private TechnicalDocumentAsset getTechnicalDocumentAsset(
+            Region region, Asset asset, List<Product> products) {
+
+        Map<String, Object> metadataProperties = getMetadataProperties(asset);
+
+        Integer id = null;
+        String docType = null;
+        DocumentType documentType = null;
+        String languageCode = "";
+        String productNumber = "";
+
+        try {
+            Object idObj = metadataProperties.get(PROPERTY_ID);
+            if (idObj instanceof Integer) {
+                id = (Integer) idObj;
+            } else if (idObj != null) {
+                try {
+                    id = Integer.valueOf(idObj.toString());
+                } catch (NumberFormatException e) {
+                    LOG.error("ID is not a valid integer: {}", idObj, e);
+                }
+            }
+
+            Object docTypeObj = metadataProperties.getOrDefault(PROPERTY_DOCUMENT_TYPE_ID, "");
+            docType = docTypeObj != null ? docTypeObj.toString() : "";
+
+//            documentType = (!docType.isEmpty())
+//                    ? taxonomyManager.getDocumentType(region, docType)
+//                    : null;
+
+            Object languageObj = metadataProperties.getOrDefault(PROPERTY_LANGUAGE_CODE, "");
+            languageCode = languageObj != null ? languageObj.toString() : "";
+
+            Object prodNumObj = metadataProperties.getOrDefault(PROPERTY_PRODUCT_NUMBER, "");
+            productNumber = prodNumObj != null ? prodNumObj.toString() : "";
+
+        } catch (Exception e) {
+            LOG.error("Exception while getting metadata properties ({}): {}", metadataProperties, e.toString(), e);
+        }
+
+        LOG.info(" id-{}, documentTypeId-{}, documentType-{}", id, docType, documentType);
+
+        // lastModified
+        Calendar lastModified = null;
+        Object lastModifiedObj = metadataProperties.get(PROPERTY_LAST_MODIFIED);
+        if (lastModifiedObj instanceof Calendar) {
+            lastModified = (Calendar) lastModifiedObj;
+        }
+
+        // productIds and filtering
+        Set<Integer> productIds = new HashSet<>();
+        Object productIdsObj = metadataProperties.getOrDefault(PROPERTY_PRODUCT_IDS, new Integer[0]);
+        if (productIdsObj instanceof Integer[]) {
+            productIds.addAll(Arrays.asList((Integer[]) productIdsObj));
+        } else if (productIdsObj instanceof Collection) {
+            for (Object o : (Collection<?>) productIdsObj) {
+                if (o instanceof Integer) {
+                    productIds.add((Integer) o);
+                } else if (o != null) {
+                    try {
+                        productIds.add(Integer.valueOf(o.toString()));
+                    } catch (NumberFormatException ignore) {}
+                }
+            }
+        }
+        List<Product> productsForTechnicalDocument = new ArrayList<>();
+        for (Product product : products) {
+            if (productIds.contains(product.getId())) {
+                productsForTechnicalDocument.add(product);
+            }
+        }
+
+        TechnicalDocument technicalDocument = new TechnicalDocument(
+                id,
+                asset.getName(),
+                lastModified,
+                documentType,
+                true,
+                true,
+                productsForTechnicalDocument,
+                asset.getPath(),
+                languageCode,
+                productNumber
+        );
+
+        return new TechnicalDocumentAsset(asset, technicalDocument);
+    }
+
+    private ValueMap getMetadataProperties(Asset asset) {
+        Resource metadataNode = asset.adaptTo(Resource.class);
+        Resource jcrdataResource = metadataNode.getChild("jcr:content/metadata");
+        ValueMap jcrProperties = ResourceUtil.getValueMap(jcrdataResource);
+        return jcrProperties;
+    }
+    public ResourceResolverFactory getResourceResolverFactory() {
+        return resourceResolverFactory;
+    }
+
+    public void setResourceResolverFactory(ResourceResolverFactory resourceResolverFactory) {
+        this.resourceResolverFactory = resourceResolverFactory;
+    }
+
+    public ResourceResolver getResourceResolver() {
+        return resourceResolver;
+    }
+
+    public void setResourceResolver(ResourceResolver resourceResolver) {
+        this.resourceResolver = resourceResolver;
+    }
+
+    public QueryBuilder getQueryBuilder() {
+        return queryBuilder;
+    }
+
+    public void setQueryBuilder(QueryBuilder queryBuilder) {
+        this.queryBuilder = queryBuilder;
+    }
+
+    public SearchResult getSearchResult() {
+        return searchResult;
+    }
+
+    public void setSearchResult(SearchResult searchResult) {
+        this.searchResult = searchResult;
+    }
+
+    public Resource getResource() {
+        return resource;
+    }
+
+    public void setResource(Resource resource) {
+        this.resource = resource;
+    }
+
+}

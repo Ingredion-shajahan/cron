@@ -24,4 +24,7 @@ public @interface ImportSchedulerConfiguration {
 
     @AttributeDefinition(name = "Import Force")
     boolean import_force() default false;
+
+    @AttributeDefinition(name = "Replicate")
+    boolean import_replicate() default false;
 }

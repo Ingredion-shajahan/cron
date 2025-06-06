@@ -1,6 +1,6 @@
 {
   "smtp.host": "$[env:AEM_PROXY_HOST;default=proxy.tunnel]",
-  "smtp.port": "30587",
+  "smtp.port": "$[env:SMTP_PORT;default=30587]",
   "smtp.user": "$[env:EMAIL_USERNAME;default=donot-reply@ingredion.com]",
   "smtp.password": "$[secret:EMAIL_PASSWORD]",
   "from.address": "donot-reply@ingredion.com",

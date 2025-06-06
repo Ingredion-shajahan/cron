@@ -1,0 +1,13 @@
+{
+  "queue.name":"Ingredion - Asset Upload Queue",
+  "queue.priority":"NORM",
+  "queue.maxparallel":"1",
+  "queue.topics":["com/ingredion/aem/asset-upload"],
+  "queue.retries":"5",
+  "queue.preferRunOnCreationInstance":"false",
+  "queue.threadPoolSize":"0",
+  "queue.retrydelay":"5000",
+  "service.ranking":"0",
+  "queue.type":"ORDERED",
+  "queue.keepJobs":"true"
+}
