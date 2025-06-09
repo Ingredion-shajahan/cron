@@ -141,10 +141,10 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
         List<ImporterResult> results = new ArrayList<>();
 
         if (Boolean.TRUE.equals(options.getSds())) {
-
+            results.addAll(sdsImporter.importSdsLocales());
             results.addAll(sdsImporter.importSdsDocuments(options));
         }
-if (Boolean.TRUE.equals(options.getTechnicalDocuments())) {
+        if (Boolean.TRUE.equals(options.getTechnicalDocuments())) {
             results.addAll(technicalDocumentsImporter.importTechnicalDocuments(options));
         }
         if (Boolean.TRUE.equals(options.isReplicate())) {

@@ -138,7 +138,6 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
             LOG.debug("SDS public flag: {} for document: {} type: {}", isPublic, docName, docType);
 
             if (status != ImportStatus.IGNORED && Boolean.TRUE.equals(isPublic)) {
-                //InputStream inputStream = sharePointService.getTechnicalDocument(sds.getUrl());
                 docUrl = sds.getUrl();
 
                 if (!StringUtils.isEmpty(docUrl)) {
@@ -188,7 +187,6 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
             }
 
             if (status != ImportStatus.IGNORED && Boolean.TRUE.equals(isPublic)) {
-                //InputStream inputStream = sharePointService.getTechnicalDocument(technicalDocument.getUrl());
                 url = technicalDocument.getUrl();
                 LOG.debug("Import status: {} | Document: {}", status, docName);
 

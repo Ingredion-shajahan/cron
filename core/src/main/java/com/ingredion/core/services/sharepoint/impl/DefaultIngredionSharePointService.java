@@ -254,7 +254,8 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         List<DocumentType> dts = getDocumentTypes();
         Map<Integer, DocumentType> documentTypesMap = buildDocumentTypeItemMap(dts);
         List<Product> prods = getProducts();
-        Map<Integer, Product> productsMap = buildListItemMap(prods);
+        Map<Integer, Product> productsMap = buildProductsItemMap(prods);
+
 
         List<Map<String, Object>> items = getListFromCache(technicalDocumentsTitle);
         return items.stream()
@@ -498,6 +499,10 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             return new String[]{(String) value};
         }
         return new String[0];
+    }
+    private static Map<Integer, Product> buildProductsItemMap(List<Product> items) {
+
+        return items.stream().collect(Collectors.toMap(Product::getTaxonomyId, item -> item));
     }
 
     private static <T extends ListItem> Map<Integer, T> buildListItemMap(List<T> items) {

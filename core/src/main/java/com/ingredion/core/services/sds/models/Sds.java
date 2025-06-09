@@ -45,9 +45,7 @@ public class Sds {
     public Calendar getLastModified() { return lastModified; }
     public void setLastModified(Calendar lastModified) { this.lastModified = lastModified; }
 
-    // The Java version of getFileName()
     public String getFileName() {
-        // Make sure productName is non-null to avoid NullPointerException
         String safeProductName = (productName == null) ? "" : productName.replaceAll(
                 IngredionImporterConstants.NON_VALID_CHARS_BPA_REPORT, " ");
         String safeProductNumber = (productNumber == null) ? "" : productNumber;
@@ -55,7 +53,6 @@ public class Sds {
         return String.format("%s - %s (%s).pdf", safeProductName, safeProductNumber, safeId);
     }
 
-    // toString method as per Guava style from Groovy
     @Override
     public String toString() {
         return Objects.toStringHelper(this)

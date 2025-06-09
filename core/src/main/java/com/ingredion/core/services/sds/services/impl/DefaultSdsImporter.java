@@ -76,7 +76,6 @@ public class DefaultSdsImporter implements SdsImporter {
                 LOG.error("Failed to import SDS (ID={}): {}", sds.getId(), e.getMessage(), e);
             }
         }
-
         try {
             results.addAll(deleteSdsDocuments(sdsDocuments,resourceResolver,assetManager));
         } catch (Exception e) {
@@ -172,9 +171,9 @@ public class DefaultSdsImporter implements SdsImporter {
                 LOG.debug("creating asset for SDS = {}", sds);
             }
             LOG.info("-------fileName {}",sds.getFileName());
-            String fileName=sds.getFileName().replaceAll("[^A-Za-z0-9_\\-()]", "");
+            String sdsFileName=sds.getFileName().replaceAll("[^A-Za-z0-9_\\-() ]", "");
             if (status != ImportStatus.IGNORED) {
-                LOG.info("+++++  METADATA PROPERTIES FOR SDS FILE name is {}  --- SDS ID {} PRODUCT NAME {} PRODUCT LAST MODIFIED {} LAST MODIFIED  {} LANGUAGE CODE {} ",fileName,sds.getId(),sds.getProductName(),sds.getProductNumber(),sds.getLastModified(),sds.getLanguageCode());
+                LOG.info("+++++  METADATA PROPERTIES FOR SDS FILE name is {}  --- SDS ID {} PRODUCT NAME {} PRODUCT LAST MODIFIED {} LAST MODIFIED  {} LANGUAGE CODE {} ",sdsFileName,sds.getId(),sds.getProductName(),sds.getProductNumber(),sds.getLastModified(),sds.getLanguageCode());
                 sdsId = sds.getId();
                 Map<String, Object> properties = new HashMap<>();
                 properties.put(PROPERTY_ID, sds.getId());
@@ -184,10 +183,10 @@ public class DefaultSdsImporter implements SdsImporter {
                 properties.put(PROPERTY_LANGUAGE_CODE, sds.getLanguageCode());
                 properties.put(PROPERTY_DOC_CATEGORY, "sds");
                 if(sdsId != -1) {
-                    assetManager.createOrUpdateAsset(assetFolder, sds.getFileName(), " ", properties, sdsId, "sds");
+                    assetManager.createOrUpdateAsset(assetFolder, sdsFileName, " ", properties, sdsId, "sds");
                 }
             }
-            return new ImporterResult(assetFolder.getPath() + "/" + sds.getFileName(), sds.getFileName(), status);
+            return new ImporterResult(assetFolder.getPath() + "/" + sdsFileName, sdsFileName, status);
         } catch (Exception e) {
             LOG.error("Error importing SDS document {}: {}", sds, e.getMessage(), e);
             return new ImporterResult(null, sds != null ? sds.getFileName() : null, ImportStatus.FAILED);
