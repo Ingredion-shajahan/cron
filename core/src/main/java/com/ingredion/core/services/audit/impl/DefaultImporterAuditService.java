@@ -6,7 +6,6 @@ import com.google.common.base.Joiner;
 import com.ingredion.core.services.audit.ImporterAuditRecord;
 import com.ingredion.core.services.audit.ImporterAuditService;
 import com.ingredion.core.services.result.ImporterExecutionResult;
-import com.ingredion.core.services.result.ImporterResult;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.sling.api.resource.*;
 import org.osgi.service.component.annotations.Activate;
@@ -23,15 +22,11 @@ import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static com.day.cq.commons.jcr.JcrConstants.JCR_CONTENT;
 import static com.day.cq.commons.jcr.JcrConstants.MIX_CREATED;
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.ingredion.core.services.constants.IngredionImporterConstants.PATH_IMPORTER;
-import static com.ingredion.core.services.constants.IngredionImporterConstants.PROPERTY_DURATION;
-import static com.ingredion.core.services.constants.IngredionImporterConstants.PROPERTY_EXCEPTION_STACK_TRACE;
-import static com.ingredion.core.services.constants.IngredionImporterConstants.PROPERTY_RESULTS;
+import static com.ingredion.core.services.constants.IngredionImporterConstants.*;
 
 /**
  * Default implementation of the ImporterAuditService.
@@ -65,7 +60,6 @@ public class DefaultImporterAuditService implements ImporterAuditService {
     @Override
     public void createAuditRecord(ImporterExecutionResult result) {
         try {
-
             Resource auditRecordRes = createAuditRecordResource(this.resourceResolver);
             ModifiableValueMap props = auditRecordRes.adaptTo(ModifiableValueMap.class);
 
@@ -89,12 +83,11 @@ public class DefaultImporterAuditService implements ImporterAuditService {
     public void createAuditRecord(Throwable throwable) {
         try {
             Resource auditRecordResource = createAuditRecordResource(this.resourceResolver);
-
             ModifiableValueMap props = auditRecordResource.adaptTo(ModifiableValueMap.class);
             if (props != null) {
                 props.put(PROPERTY_EXCEPTION_STACK_TRACE, ExceptionUtils.getStackTrace(throwable));
                 this.resourceResolver.commit();
-                LOG.info("created audit record = {}", auditRecordResource.getPath());
+                LOG.info("Created audit record at  {}", auditRecordResource.getPath());
             } else {
                 LOG.error("Cannot adapt resource to ModifiableValueMap at {}", auditRecordResource.getPath());
             }
@@ -133,32 +126,26 @@ public class DefaultImporterAuditService implements ImporterAuditService {
 
         try {
             Node auditNode = getSession().getNode(PATH_AUDIT);
-
             Calendar currentDate = (Calendar) startDate.clone();
-
             while (!currentDate.after(endDate)) {
                 String currentDateRelativePath = dateFormat.format(currentDate.getTime());
-
                 if (auditNode.hasNode(currentDateRelativePath)) {
-                    Node currentDateNode = auditNode.getNode(currentDateRelativePath);
-
+                    Node currentDateNode = auditNode.getNode(currentDateRelativePath+PATH_AUDIT_RECORD);
                     NodeIterator nodeIterator = currentDateNode.getNodes();
                     while (nodeIterator.hasNext()) {
                         Node node = nodeIterator.nextNode();
                         auditRecords.add(ImporterAuditRecord.fromNode(node));
                     }
+                    currentDate.add(Calendar.DAY_OF_MONTH, 1);
                 }
-
-                currentDate.add(Calendar.DAY_OF_MONTH, 1);
             }
         } catch (RepositoryException e) {
             LOG.error("error getting audit records", e);
         }
-
         return auditRecords;
     }
 
-    @Activate
+        @Activate
     protected void activate() {
         try {
             Map<String, Object> param = new HashMap<>();

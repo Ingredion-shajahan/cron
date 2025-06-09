@@ -1,5 +1,6 @@
 package com.ingredion.core.services.asset.impl;
 
+import com.day.cq.commons.jcr.JcrUtil;
 import com.day.cq.dam.api.Asset;
 import com.day.cq.dam.commons.util.DamUtil;
 import com.day.cq.search.Predicate;
@@ -29,8 +30,10 @@ import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.sds.models.Sds;
 import com.ingredion.core.services.taxonomy.models.*;
 
+import com.ingredion.core.services.taxonomy.services.TaxonomyManager;
 import org.apache.sling.api.resource.*;
 import org.apache.sling.event.jobs.JobManager;
+import org.apache.sling.jcr.resource.api.JcrResourceConstants;
 import org.apache.sling.models.annotations.Via;
 import org.apache.sling.models.annotations.injectorspecific.Self;
 import org.osgi.service.component.annotations.Activate;
@@ -58,6 +61,8 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     private ResourceResolver resourceResolver;
     @Reference
     private QueryBuilder queryBuilder;
+    @Reference
+    TaxonomyManager taxonomyManager;
     private SearchResult searchResult;
     @Self
     @Via("resource")
@@ -68,6 +73,11 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         resourceResolver.refresh();
 
         Resource parentFolder = resourceResolver.getResource(parentPath);
+        if (parentFolder == null) {
+            LOG.warn("Parent folder not found at path: {}", parentPath);
+            return null;
+        }
+        
         Resource assetFolder = parentFolder.getChild(name);
 
         if (assetFolder == null) {
@@ -81,12 +91,23 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         return assetFolder;
     }
 
+
+
     @Override
     public Resource getAssetFolder(String parentPath, Region region) {
         resourceResolver.refresh();
         Resource parentFolder = resourceResolver.getResource(parentPath);
-        if (parentFolder == null) return null;
-LOG.info("Technical document root path {} ",parentFolder.getPath());
+        if (parentFolder == null) {
+            createTechnicalDocumentsAssetFolder();
+            // Try to get the parent folder again after creating it
+            parentFolder = resourceResolver.getResource(parentPath);
+            // If still null, return null
+            if (parentFolder == null) {
+                LOG.warn("Parent folder not found at path: {}", parentPath);
+                return null;
+            }
+        }
+        LOG.info("Technical document root path {} ", parentFolder.getPath());
         Resource assetFolder = parentFolder.getChild(region.getName());
         if (assetFolder == null) {
             Map<String, Object> props = Collections.singletonMap("jcr:title", region.getTitle());
@@ -398,9 +419,9 @@ LOG.info("Technical document root path {} ",parentFolder.getPath());
             Object docTypeObj = metadataProperties.getOrDefault(PROPERTY_DOCUMENT_TYPE_ID, "");
             docType = docTypeObj != null ? docTypeObj.toString() : "";
 
-//            documentType = (!docType.isEmpty())
-//                    ? taxonomyManager.getDocumentType(region, docType)
-//                    : null;
+         //   documentType = (!docType.isEmpty())
+          //          ? taxonomyManager.getDocumentType(region, docType)
+            //        : null;
 
             Object languageObj = metadataProperties.getOrDefault(PROPERTY_LANGUAGE_CODE, "");
             languageCode = languageObj != null ? languageObj.toString() : "";
@@ -461,10 +482,24 @@ LOG.info("Technical document root path {} ",parentFolder.getPath());
     }
 
     private ValueMap getMetadataProperties(Asset asset) {
+        if (asset == null) {
+            LOG.warn("Null asset passed to getMetadataProperties");
+            return ValueMap.EMPTY;
+        }
+        
         Resource metadataNode = asset.adaptTo(Resource.class);
+        if (metadataNode == null) {
+            LOG.warn("Asset could not be adapted to Resource: {}", asset.getPath());
+            return ValueMap.EMPTY;
+        }
+        
         Resource jcrdataResource = metadataNode.getChild("jcr:content/metadata");
-        ValueMap jcrProperties = ResourceUtil.getValueMap(jcrdataResource);
-        return jcrProperties;
+        if (jcrdataResource == null) {
+            LOG.warn("Metadata resource not found for asset: {}", asset.getPath());
+            return ValueMap.EMPTY;
+        }
+        
+        return ResourceUtil.getValueMap(jcrdataResource);
     }
     public ResourceResolverFactory getResourceResolverFactory() {
         return resourceResolverFactory;
@@ -504,6 +539,16 @@ LOG.info("Technical document root path {} ",parentFolder.getPath());
 
     public void setResource(Resource resource) {
         this.resource = resource;
+    }
+    private void createTechnicalDocumentsAssetFolder() {
+        try {
+            Session session = resourceResolver.adaptTo(Session.class);
+            JcrUtil.createPath(PATH_TECHNICAL_DOCUMENTS, JcrResourceConstants.NT_SLING_ORDERED_FOLDER, session);
+            session.save();
+            LOG.info("created technical document asset folder at {}",PATH_TECHNICAL_DOCUMENTS);
+        } catch (RepositoryException e) {
+            LOG.error("Error creating SDS asset folder: {}", e.getMessage(), e);
+        }
     }
 
 }

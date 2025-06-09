@@ -5,7 +5,7 @@ public final class IngredionImporterConstants  {
 
     }
 
-    public static final String LOCALES_PATH = "/etc/ingredion/locales";
+    public static final String LOCALES_PATH = "/var/ingredion/locales";
     public static final String DEFAULT_REGION_NAME = "na";
     public static final String DEFAULT_REGION_TITLE = "North America";
     public static final String NON_VALID_CHARS = "[/:*\\[\\]|]";
@@ -15,7 +15,7 @@ public final class IngredionImporterConstants  {
     public static final String PATH_SDS = PATH_DAM + "/sds-documents";
     public static final String PATH_TECHNICAL_DOCUMENTS = PATH_DAM + "/technical-documents";
     public static final String PATH_IMPORTER = "/var/ingredion-com/importer";
-    public static final String PATH_TAXONOMY = "/etc/ingredion/taxonomy";
+    public static final String PATH_TAXONOMY = "/var/ingredion/taxonomy";
     public static final String PATH_METADATA = "jcr:content/metadata";
     public static final String NAMESPACE_PREFIX = "ingredion";
     public static final String NAMESPACE_URI = "http://www.ingredion.com/aem/ns/1.0";
@@ -43,4 +43,6 @@ public final class IngredionImporterConstants  {
     public static final String PROPERTY_RESULTS = "ingredion:results";
     public static final String PROPERTY_EXCEPTION_STACK_TRACE = "ingredion:exceptionStackTrace";
     public static final String PROPERTY_DURATION = "ingredion:duration";
+    public static final String PATH_AUDIT_RECORD = "/record";
+
 }

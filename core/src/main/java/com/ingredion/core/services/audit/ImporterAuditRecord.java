@@ -55,7 +55,7 @@ public class ImporterAuditRecord {
             if (node.hasProperty(PROPERTY_RESULTS)) {
                 Property prop = node.getProperty(PROPERTY_RESULTS);
                 if (prop.isMultiple()) {
-                    javax.jcr.Value[] values = prop.getValues();
+                    Value[] values = prop.getValues();
                     resultsValue = new String[values.length];
                     for (int i = 0; i < values.length; i++) {
                         resultsValue[i] = values[i].getString();
