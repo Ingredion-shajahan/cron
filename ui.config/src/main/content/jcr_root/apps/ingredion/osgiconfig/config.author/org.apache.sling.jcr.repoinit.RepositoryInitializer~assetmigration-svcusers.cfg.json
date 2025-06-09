@@ -1,0 +1,16 @@
+{
+  "scripts":[
+    "create service user sdsLocaleService with forced path system/cq:services/ingredion",
+    "set ACL for sdsLocaleService \r\n allow jcr:read on /etc\r\n allow jcr:all on /var\r\n allow jcr:read on /conf\r\n allow jcr:all on /content\r\nend",
+    "create service user ingredionAssetManager with forced path system/cq:services/ingredion",
+    "set ACL for ingredionAssetManager\r\n allow jcr:read on /etc\r\n allow jcr:read on /var\r\n allow jcr:read on /conf\r\n allow jcr:all on /content/dam\r\nend",
+    "create service user importerAuditService with forced path system/cq:services/ingredion",
+    "set ACL for importerAuditService\r\n allow jcr:all on /etc\r\n allow jcr:all on /var\r\n allow jcr:read on /conf\r\n allow jcr:all on /content/dam\r\nend",
+    "create service user sdsImporter with forced path system/cq:services/ingredion",
+    "set ACL for sdsImporter\r\n allow jcr:read on /etc\r\n allow jcr:all on /var\r\n allow jcr:read on /conf\r\n allow jcr:all on /content/dam\r\nend",
+    "create service user importerReplicationService with forced path system/cq:services/ingredion",
+    "set ACL for importerReplicationService\r\n allow jcr:all on /etc\r\n allow jcr:all on /var\r\n allow jcr:all on /conf\r\n allow jcr:all on /content\r\nend",
+    "create service user assetManager with forced path system/cq:services/ingredion",
+    "set ACL for assetManager\r\n allow jcr:all on /etc\r\n allow jcr:all on /var\r\n allow jcr:all on /conf\r\n allow jcr:all on /content/dam\r\nend"
+  ]
+}

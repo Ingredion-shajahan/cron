@@ -1,0 +1,9 @@
+{
+  "email.recipients":[
+    "shipraj@adobe.com",
+    "mallikarjun@adobe.com",
+    "abhthakur@adobe.com"
+  ],
+  "email.enabled":true,
+  "email.from":"donot-reply@ingredion.com"
+}

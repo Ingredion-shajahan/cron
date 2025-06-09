@@ -1,0 +1,5 @@
+<p>Error during import.  Review AEM error log for additional details.</p>
+
+<h4>Exception Stack Trace</h4>
+
+<pre>${stackTrace}</pre>
