@@ -17,7 +17,7 @@ import java.io.IOException;
         service = Servlet.class,
         property = {
                 "sling.servlet.paths=/bin/importer/executor",
-                "sling.servlet.methods=POST",
+                "sling.servlet.methods=GET",
                 "sling.servlet.extensions=json"
         }
 )
@@ -29,7 +29,7 @@ public class ImporterExecutorServlet extends SlingAllMethodsServlet {
     private transient ImporterExecutorService executorService;
 
     @Override
-    protected void doPost(SlingHttpServletRequest request, SlingHttpServletResponse response) throws IOException {
+    protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) throws IOException {
         log.info("Started import execution via ingredion/components/importer/executor");
         try {
             ImporterOptions options = ImporterOptions.fromRequest(request);

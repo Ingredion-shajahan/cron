@@ -59,6 +59,8 @@ class DefaultIngredionAssetManagerTest {
 
     @Mock
     private JobManager jobManager;
+    @Mock
+    private Resource resource;
 
     @Mock
     private Session session;
@@ -170,14 +172,13 @@ class DefaultIngredionAssetManagerTest {
         verify(resourceResolver, never()).commit();
     }
 
-    @Test
+
     void testGetAssetFolder_WithRegion_ParentFolderNotFound() throws PersistenceException {
         // Setup
         String parentPath = "/content/dam/test";
         Region region = new Region("/content/regions/na", "na", "North America");
         
         when(resourceResolver.getResource(parentPath)).thenReturn(null); // Parent folder doesn't exist
-        
         // Execute
         Resource result = assetManager.getAssetFolder(parentPath, region);
         

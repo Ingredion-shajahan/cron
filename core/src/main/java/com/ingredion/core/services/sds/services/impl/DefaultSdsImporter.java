@@ -1,6 +1,7 @@
 package com.ingredion.core.services.sds.services.impl;
 
 import com.day.cq.commons.jcr.JcrConstants;
+import com.day.cq.commons.jcr.JcrUtil;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.asset.impl.AssetUploadJobConfig;
 import com.ingredion.core.services.enums.ImportStatus;
@@ -10,23 +11,25 @@ import com.ingredion.core.services.sds.models.Sds;
 import com.ingredion.core.services.sds.models.SdsLocale;
 import com.ingredion.core.services.sds.services.SdsDatabaseService;
 import com.ingredion.core.services.sds.services.SdsImporter;
-import org.apache.jackrabbit.commons.JcrUtils;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.apache.sling.event.jobs.JobManager;
 import org.apache.sling.jcr.resource.api.JcrResourceConstants;
-import org.osgi.service.component.annotations.*;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.jcr.Node;
+import javax.jcr.RepositoryException;
 import javax.jcr.Session;
-import java.io.InputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.day.cq.dam.api.DamConstants.NT_DAM_ASSET;
 import static com.ingredion.core.services.constants.IngredionImporterConstants.*;
-import static com.ingredion.core.services.constants.IngredionImporterConstants.LOCALES_PATH;
 
 @Component(
         service = SdsImporter.class,
@@ -34,7 +37,7 @@ import static com.ingredion.core.services.constants.IngredionImporterConstants.L
 )
 public class DefaultSdsImporter implements SdsImporter {
 
-    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(DefaultSdsImporter.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DefaultSdsImporter.class);
     private static final int BATCH_SIZE = 100;
 
     @Reference
@@ -73,13 +76,11 @@ public class DefaultSdsImporter implements SdsImporter {
                 LOG.error("Failed to import SDS (ID={}): {}", sds.getId(), e.getMessage(), e);
             }
         }
-
         try {
-            results.addAll(deleteSdsDocuments(sdsDocuments));
+            results.addAll(deleteSdsDocuments(sdsDocuments,resourceResolver,assetManager));
         } catch (Exception e) {
             LOG.error("Failed to delete obsolete SDS documents: {}", e.getMessage(), e);
         }
-
         try {
             assetManager.commit();
         } catch (Exception e) {
@@ -92,13 +93,7 @@ public class DefaultSdsImporter implements SdsImporter {
     @Override
     public List<ImporterResult> importSdsLocales() {
         List<SdsLocale> sdsLocales;
-        try {
-            sdsLocales = databaseService.getSdsLocales();
-        } catch (Exception e) {
-            LOG.error("Failed to retrieve SDS locales: {}", e.getMessage(), e);
-            return Collections.emptyList();
-        }
-
+        sdsLocales = databaseService.getSdsLocales();
         List<ImporterResult> results = new ArrayList<>();
         try {
             Node localesNode = getLocalesNode();
@@ -106,7 +101,6 @@ public class DefaultSdsImporter implements SdsImporter {
                 results.add(getOrAddLocaleNode(localesNode, locale));
             }
 
-            // remove locales that no longer exist in DB
             Set<String> localeCodes = sdsLocales.stream().map(SdsLocale::getLanguageCode).collect(Collectors.toSet());
             var nodeIter = localesNode.getNodes();
             while (nodeIter.hasNext()) {
@@ -176,7 +170,10 @@ public class DefaultSdsImporter implements SdsImporter {
                 status = ImportStatus.CREATED;
                 LOG.debug("creating asset for SDS = {}", sds);
             }
+            LOG.info("-------fileName {}",sds.getFileName());
+            String sdsFileName=sds.getFileName().replaceAll("[^A-Za-z0-9_\\-() ]", "");
             if (status != ImportStatus.IGNORED) {
+                LOG.info("+++++  METADATA PROPERTIES FOR SDS FILE name is {}  --- SDS ID {} PRODUCT NAME {} PRODUCT LAST MODIFIED {} LAST MODIFIED  {} LANGUAGE CODE {} ",sdsFileName,sds.getId(),sds.getProductName(),sds.getProductNumber(),sds.getLastModified(),sds.getLanguageCode());
                 sdsId = sds.getId();
                 Map<String, Object> properties = new HashMap<>();
                 properties.put(PROPERTY_ID, sds.getId());
@@ -186,104 +183,123 @@ public class DefaultSdsImporter implements SdsImporter {
                 properties.put(PROPERTY_LANGUAGE_CODE, sds.getLanguageCode());
                 properties.put(PROPERTY_DOC_CATEGORY, "sds");
                 if(sdsId != -1) {
-                    assetManager.createOrUpdateAsset(assetFolder, sds.getFileName(), " ", properties, sdsId, "sds");
+                    assetManager.createOrUpdateAsset(assetFolder, sdsFileName, " ", properties, sdsId, "sds");
                 }
             }
-            return new ImporterResult(assetFolder.getPath() + "/" + sds.getFileName(), sds.getFileName(), status);
+            return new ImporterResult(assetFolder.getPath() + "/" + sdsFileName, sdsFileName, status);
         } catch (Exception e) {
             LOG.error("Error importing SDS document {}: {}", sds, e.getMessage(), e);
             return new ImporterResult(null, sds != null ? sds.getFileName() : null, ImportStatus.FAILED);
         }
     }
 
-    private List<ImporterResult> deleteSdsDocuments(List<Sds> sdsList) {
+    private List<ImporterResult> deleteSdsDocuments(List<Sds> sdsList, ResourceResolver resourceResolver, IngredionAssetManager assetManager) throws RepositoryException {
         List<ImporterResult> results = new ArrayList<>();
-        try {
-            Set<String> sdsIds = sdsList.stream()
-                    .map(sds -> sds.getLanguageCode() + "/" + sds.getFileName())
-                    .collect(Collectors.toSet());
-            Session session = resourceResolver.adaptTo(Session.class);
+        Set<String> sdsIds = sdsList.stream()
+                .map(sds -> sds.getLanguageCode() + "/" + sds.getFileName())
+                .collect(Collectors.toSet());
+        LOG.info("---------------sdsIds ------------ {} ",sdsIds.toString());
+        LOG.info("---------------List ------------ {} ",sdsList.toString());
 
-            for (Resource assetResource : assetManager.findAllAssets(PATH_SDS)) {
-                String id = assetResource.getPath().substring((PATH_SDS + "/").length());
-                try {
-                    boolean endsWithPdf = false;
-                    try {
-                        endsWithPdf = session.getNode(assetResource.getPath() + "/jcr:content/metadata")
-                                .getProperty("ingredion:productName")
-                                .getValue()
-                                .getString()
-                                .endsWith(".pdf");
-                    } catch (Exception ignored) {}
-                    if (!sdsIds.contains(id) && !endsWithPdf) {
-                        LOG.info("deleting SDS document from path = {}", assetResource.getPath());
-                        results.add(new ImporterResult(assetResource.getPath(), assetResource.getName(), ImportStatus.DELETED));
-                        assetManager.deleteAsset(assetResource);
-                    }
-                } catch (Exception e) {
-                    LOG.error("Error deleting SDS asset {}: {}", assetResource.getPath(), e.getMessage(), e);
-                }
-            }
 
-            for (Resource folder : assetManager.findAllAssetFolders(PATH_SDS)) {
-                boolean hasAssets = false;
-                for (Resource child : folder.getChildren()) {
-                    if (NT_DAM_ASSET.equals(child.getResourceType())) {
-                        hasAssets = true;
-                        break;
-                    }
-                }
-                if (!hasAssets) {
-                    LOG.info("removing empty asset folder = {}", folder.getPath());
-                    assetManager.deleteAsset(folder);
-                }
+        Session session = resourceResolver.adaptTo(Session.class);
+        List<Resource> assetList = assetManager.findAllAssets(PATH_SDS);
+        for (Resource assetResource : assetList) {
+            String assetPath = assetResource.getPath();
+            String id = assetPath.startsWith(PATH_SDS + "/") ? assetPath.substring(PATH_SDS.length() + 1) : assetPath;
+            LOG.info("----------- id ---------------{} ",id);
+            Node metadataNode = null;
+            try {
+                metadataNode = session.getNode(assetPath + "/jcr:content/metadata");
+            } catch (RepositoryException e) {
+                throw new RuntimeException(e);
             }
-        } catch (Exception e) {
-            LOG.error("Error deleting SDS documents/folders: {}", e.getMessage(), e);
+            String productName = metadataNode.hasProperty("ingredion:productName")
+                    ? metadataNode.getProperty("ingredion:productName").getString()
+                    : "";
+
+            if (!sdsIds.contains(id) && !productName.endsWith(".pdf")) {
+                LOG.info("deleting SDS document from path = {} with sds id {}", assetPath,id);
+                results.add(new ImporterResult(assetPath, assetResource.getName(), ImportStatus.DELETED));
+                assetManager.deleteAsset(assetResource);
+            }
         }
+
         return results;
     }
 
     private void createSdsAssetFolder() {
         try {
             Session session = resourceResolver.adaptTo(Session.class);
-            JcrUtils.getOrCreateByPath(PATH_SDS, JcrResourceConstants.NT_SLING_ORDERED_FOLDER, session);
+            JcrUtil.createPath(PATH_SDS, JcrResourceConstants.NT_SLING_ORDERED_FOLDER, session);
             session.save();
             LOG.info("created asset folder at {}",PATH_SDS);
         } catch (Exception e) {
             LOG.error("Error creating SDS asset folder: {}", e.getMessage(), e);
         }
     }
-
     private ImporterResult getOrAddLocaleNode(Node localesNode, SdsLocale sdsLocale) {
         try {
+            String languageCode ;
+            if(!JcrUtil.isValidName(sdsLocale.getLanguageCode())){
+                languageCode =JcrUtil.createValidName(sdsLocale.getLanguageCode());
+            }else {
+                 languageCode = sdsLocale.getLanguageCode();
+            }
             Node localeNode;
             ImportStatus status;
-            if (localesNode.hasNode(sdsLocale.getLanguageCode())) {
-                localeNode = localesNode.getNode(sdsLocale.getLanguageCode());
+
+            if (localesNode.hasNode(languageCode)) {
+                localeNode = localesNode.getNode(languageCode);
                 status = SdsLocale.fromNode(localeNode).equals(sdsLocale) ? ImportStatus.IGNORED : ImportStatus.UPDATED;
             } else {
-                localeNode = localesNode.addNode(sdsLocale.getLanguageCode(), JcrConstants.NT_UNSTRUCTURED);
+                localeNode = JcrUtil.createPath(
+                        localesNode.getPath() + "/" + languageCode,
+                        JcrConstants.NT_UNSTRUCTURED,
+                        localesNode.getSession()
+                );
                 status = ImportStatus.CREATED;
             }
 
             if (status != ImportStatus.IGNORED) {
-                localeNode.setProperty("region", sdsLocale.getRegion());
-                localeNode.setProperty("language", sdsLocale.getLanguage());
+                JcrUtil.setProperty(localeNode,"region", sdsLocale.getRegion());
+                JcrUtil.setProperty(localeNode,"language", sdsLocale.getLanguage());
             }
+            LOG.info("path {} ,language code {}, status {}", localeNode.getPath(), sdsLocale.getLanguageCode(), status);
+
             return new ImporterResult(localeNode.getPath(), sdsLocale.getLanguageCode(), status);
-        } catch (Exception e) {
+
+        } catch (RepositoryException e) {
             LOG.error("Error creating or updating locale node for {}: {}", sdsLocale, e.getMessage(), e);
             return new ImporterResult(null, sdsLocale != null ? sdsLocale.getLanguageCode() : null, ImportStatus.FAILED);
         }
     }
 
-    private Node getLocalesNode() throws Exception {
-        Session session = resourceResolver.adaptTo(Session.class);
-        return session.getNode(LOCALES_PATH);
-    }
+   private Node getLocalesNode() {
+       Session session = resourceResolver.adaptTo(Session.class);
+       if (session == null) {
+           LOG.error("Cannot adapt ResourceResolver to Session.");
+           return null;
+       }
+       try {
+           if (session.nodeExists(LOCALES_PATH)) {
+               return session.getNode(LOCALES_PATH);
+           } else {
+               Node localesNode = JcrUtil.createPath(
+                       LOCALES_PATH,
+                       "nt:unstructured",
+                       session
+               );
+               session.save();
+               LOG.info("created locale node in var {}",localesNode.getPath());
+               return localesNode;
+           }
+       } catch (RepositoryException e) {
+           LOG.error("Error creating or getting locales node at {}: {}", LOCALES_PATH, e.getMessage(), e);
+       }
+       return null;
+   }
 
-    // logResults should be implemented in your ImporterLoggingTrait or here
     private List<ImporterResult> logResults(List<ImporterResult> results) {
         LOG.info("Imported SDS documents/locales, results count: {}", results.size());
         return results;

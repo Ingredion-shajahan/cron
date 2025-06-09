@@ -62,7 +62,7 @@ class ImporterExecutorServletTest {
         MockSlingHttpServletResponse response = context.response();
         
         // Execute the servlet
-        servlet.doPost(request, response);
+        servlet.doGet(request, response);
         
         // Verify the executor service was called with correct options
         verify(executorService).runImport(optionsCaptor.capture());
@@ -98,7 +98,7 @@ class ImporterExecutorServletTest {
         doThrow(new RuntimeException("I/O error: Network error")).when(executorService).runImport(any(ImporterOptions.class));
         
         // Execute the servlet
-        servlet.doPost(request, response);
+        servlet.doGet(request, response);
         
         // Verify response
         assertEquals(500, response.getStatus());
@@ -115,7 +115,7 @@ class ImporterExecutorServletTest {
     }
     
     @Test
-    void testDoPost_WithIllegalArgumentException() throws Exception {
+    void testdoPost_WithIllegalArgumentException() throws Exception {
         // Setup request
         MockSlingHttpServletRequest request = context.request();
         request.addRequestParameter("options", "technicalDocuments");
@@ -127,7 +127,7 @@ class ImporterExecutorServletTest {
         doThrow(new IllegalArgumentException("Invalid parameter")).when(executorService).runImport(any(ImporterOptions.class));
         
         // Execute the servlet
-        servlet.doPost(request, response);
+        servlet.doGet(request, response);
         
         // Verify response
         assertEquals(500, response.getStatus());
@@ -156,7 +156,7 @@ class ImporterExecutorServletTest {
         doThrow(new RuntimeException("Unexpected error")).when(executorService).runImport(any(ImporterOptions.class));
         
         // Execute the servlet
-        servlet.doPost(request, response);
+        servlet.doGet(request, response);
         
         // Verify response
         assertEquals(500, response.getStatus());
@@ -185,7 +185,7 @@ class ImporterExecutorServletTest {
         doThrow(new RuntimeException("Generic error")).when(executorService).runImport(any(ImporterOptions.class));
         
         // Execute the servlet
-        servlet.doPost(request, response);
+        servlet.doGet(request, response);
         
         // Verify response
         assertEquals(500, response.getStatus());
@@ -211,7 +211,7 @@ class ImporterExecutorServletTest {
         MockSlingHttpServletResponse response = context.response();
         
         // Execute the servlet
-        servlet.doPost(request, response);
+        servlet.doGet(request, response);
         
         // Verify the executor service was still called (with default options)
         verify(executorService).runImport(any(ImporterOptions.class));
@@ -231,7 +231,7 @@ class ImporterExecutorServletTest {
         MockSlingHttpServletResponse response = context.response();
         
         // Execute the servlet
-        servlet.doPost(request, response);
+        servlet.doGet(request, response);
         
         // Verify the executor service was called with default assetLimit
         verify(executorService).runImport(optionsCaptor.capture());
