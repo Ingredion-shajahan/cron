@@ -14,7 +14,7 @@ public @interface ImportSchedulerConfiguration {
     String scheduler_expression() default "0 00 00 * * ?";
 
     @AttributeDefinition(name = "Import Enabled", description = "Enable import")
-    boolean import_enabled() default false;
+    String import_enabled() default "FALSE";
 
     @AttributeDefinition(name = "Import Technical Documents")
     boolean import_technical_documents() default false;
