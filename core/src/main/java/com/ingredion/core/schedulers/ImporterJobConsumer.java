@@ -29,6 +29,8 @@ public class ImporterJobConsumer implements JobConsumer {
     @Reference
     private JobManager jobManager;
     private static final Logger LOG = LoggerFactory.getLogger(ImporterJobConsumer.class);
+    // Job enabled/disabled flag
+    private  boolean enabled = false;
 
     @Override
     public JobResult process(Job job) {
@@ -39,9 +41,13 @@ public class ImporterJobConsumer implements JobConsumer {
             options.setSds((Boolean) job.getProperty("import_sds"));
             options.setForce((Boolean) job.getProperty("import_force"));
             options.setForce((Boolean) job.getProperty("import_replicate"));
-
-            LOG.info("Running Importer job with options: {} ", options);
-            importerExecutorService.runImport(options);
+            enabled = Boolean.parseBoolean(job.getProperty("import_enabled").toString());
+            if (enabled) {
+             LOG.info("Running Importer job with options: {} ", options);
+             importerExecutorService.runImport(options);}
+            else{
+                LOG.info("Importer job is disabled.");
+            }
             return JobResult.OK;
         } catch (RuntimeException e) {
             LOG.error("Runtime error running Importer job", e);
