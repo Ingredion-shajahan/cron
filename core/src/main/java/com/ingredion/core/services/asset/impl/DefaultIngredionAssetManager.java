@@ -30,7 +30,6 @@ import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.sds.models.Sds;
 import com.ingredion.core.services.taxonomy.models.*;
 
-import com.ingredion.core.services.taxonomy.services.TaxonomyManager;
 import org.apache.sling.api.resource.*;
 import org.apache.sling.event.jobs.JobManager;
 import org.apache.sling.jcr.resource.api.JcrResourceConstants;
@@ -61,8 +60,6 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     private ResourceResolver resourceResolver;
     @Reference
     private QueryBuilder queryBuilder;
-    @Reference
-    TaxonomyManager taxonomyManager;
     private SearchResult searchResult;
     @Self
     @Via("resource")
