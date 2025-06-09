@@ -50,7 +50,9 @@ public class Sds {
                 IngredionImporterConstants.NON_VALID_CHARS_BPA_REPORT, " ");
         String safeProductNumber = (productNumber == null) ? "" : productNumber;
         String safeId = (id == null) ? "" : String.valueOf(id);
-        return String.format("%s - %s (%s).pdf", safeProductName, safeProductNumber, safeId);
+        String sdsFileName=String.format("%s - %s (%s).pdf", safeProductName, safeProductNumber, safeId);
+        sdsFileName = sdsFileName.replaceAll("[^A-Za-z0-9_\\-(). ]", "");
+        return sdsFileName;
     }
 
     @Override

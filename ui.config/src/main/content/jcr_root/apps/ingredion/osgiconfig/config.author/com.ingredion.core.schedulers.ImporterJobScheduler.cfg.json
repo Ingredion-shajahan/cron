@@ -1,8 +1,8 @@
 {
-  "import.sds":false,
+  "import.sds":true,
   "import.force":false,
   "scheduler.expression":"0 00 00 * * ?",
   "import.technical.documents":true,
   "import.replicate":true,
-  "import.enabled":true
+  "import.enabled":"$[env:IMPORT_ENABLED;default=TRUE]"
 }
