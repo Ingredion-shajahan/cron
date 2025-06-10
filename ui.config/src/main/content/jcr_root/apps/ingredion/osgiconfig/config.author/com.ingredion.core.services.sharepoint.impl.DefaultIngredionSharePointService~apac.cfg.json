@@ -1,7 +1,7 @@
 {
   "sharepoint.title.attributes":"Attributes",
   "sharepoint.title.technical.documents":"Product",
-  "sharepoint.max.results:Integer":20,
+  "sharepoint.max.results:Integer":5000,
   "socketTimeout:Integer":360000,
   "domain":"ingredion",
   "username":"Sa_o365_mig_03@ingredion.onmicrosoft.com",

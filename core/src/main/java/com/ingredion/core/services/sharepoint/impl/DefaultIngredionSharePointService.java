@@ -1,7 +1,5 @@
 package com.ingredion.core.services.sharepoint.impl;
 
-import com.day.cq.wcm.api.Page;
-import com.day.cq.wcm.api.PageManager;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Charsets;
@@ -24,8 +22,6 @@ import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
-import org.apache.sling.api.resource.LoginException;
-import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.osgi.service.component.annotations.*;
 import org.osgi.service.metatype.annotations.Designate;
@@ -37,7 +33,6 @@ import static java.util.concurrent.TimeUnit.HOURS;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -67,8 +62,8 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     private static final String spdomain = "ingredion";
 
     public static final int DEFAULT_SHAREPOINT_MAX_RESULTS = 10000;
-    private String publicyes = "TaxCatchAll/Term ne null and Public eq 'Yes'";
 
+    private String publicyes = "TaxCatchAll/Term ne null and Public eq 'Yes'";
 
     public static final String DEFAULT_SHAREPOINT_URL = "https://ingredion.sharepoint.com/sites/Product_quality/Thesource";
 
@@ -87,13 +82,17 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     public static final String DEFAULT_DOCUMENT_TYPES_TITLE = "Product Master Document Types";
 
     public static final String DEFAULT_TECHNICAL_DOCUMENTS_TITLE = "Product";
+
     public static final String SELECT_FIELDS_DOCUMENT_TYPES = "ID,Title,Document_x0020_Type,Public,Extranet,DocTypeDisplayName,Modified";
 
     public static final String SELECT_FIELDS_PRODUCTS = "ID,Product_x0020_Name,ApplicationId,Attributes0Id,Extranet,Product,Public,Region,SubApplicationId,Modified,BrandName,ExternalURL,Description,ProductFamily,ProductType,Country,GrowthPlatform";
 
     public static final String SELECT_FIELDS_TECHNICAL_DOCUMENTS = "ID,LinkFilename,Product,DocumentType,Public,Extranet,EncodedAbsUrl,Modified,LanguageCode";
+
     public static final String CONNECT_TIMEOUT = "connect.timeout";
+
     public static final String SOCKET_TIMEOUT = "socket.timeout";
+
     final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private Region region;
     private LoadingCache<String, Object> cache;
@@ -255,8 +254,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         Map<Integer, DocumentType> documentTypesMap = buildDocumentTypeItemMap(dts);
         List<Product> prods = getProducts();
         Map<Integer, Product> productsMap = buildProductsItemMap(prods);
-
-
         List<Map<String, Object>> items = getListFromCache(technicalDocumentsTitle);
         return items.stream()
                 .map(it -> {
@@ -386,22 +383,51 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             LOG.info("Calling SharePoint list with title: {}", title);
             LOG.info("Built URL: {}", url);
 
-            // Convert JsonNode to List<Map<String, Object>> instead of returning the JsonNode directly
             JsonNode valueNode = root.get("value");
             List<Map<String, Object>> resultList = new ArrayList<>();
-            
-            if (valueNode != null && valueNode.isArray()) {
-                for (JsonNode item : valueNode) {
-                    Map<String, Object> itemMap = OBJECT_MAPPER.convertValue(item, Map.class);
-                    resultList.add(itemMap);
-                }
+            extractValueNodeAsProducts(valueNode, resultList);
+
+            if(root.has("odata.nextLink")){
+                fetchTechnicalDocuments(root.get("odata.nextLink").asText(),resultList);
             }
-            
+            LOG.info(" total product  {} ",resultList.size());
             return resultList;
 
         } catch (Exception e) {
             LOG.error("Exception in getListItemsAsJson for SharePoint: {}", title, e);
             return null;
+        }
+    }
+
+    private void extractValueNodeAsProducts(JsonNode valueNode, List<Map<String, Object>> resultList) {
+        if (valueNode != null && valueNode.isArray()) {
+            for (JsonNode item : valueNode) {
+                Map<String, Object> itemMap = OBJECT_MAPPER.convertValue(item, Map.class);
+                resultList.add(itemMap);
+            }
+        }
+    }
+    private void fetchTechnicalDocuments(String url, List<Map<String, Object>> resultList) throws IOException {
+       LOG.info("Inside Fetching next set of technical documents - url is  {} ",url);
+        HttpGet request = new HttpGet(url);
+        request.setHeader("Accept", "application/json");
+
+        CloseableHttpClient httpClient = buildHttpClient(this.config);
+
+        HttpResponse response = httpClient.execute(request);
+        HttpEntity entity = response.getEntity();
+
+        String responseAsString = EntityUtils.toString(entity);
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        JsonNode root = objectMapper.readTree(responseAsString);
+        LOG.info("Built URL -fetchTechnicalDocuments : {}", url);
+
+        JsonNode valueNode = root.get("value");
+        extractValueNodeAsProducts(valueNode, resultList);
+
+        if(root.has("odata.nextLink")){
+            fetchTechnicalDocuments(root.get("odata.nextLink").asText(), resultList);
         }
     }
 
@@ -501,8 +527,15 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         return new String[0];
     }
     private static Map<Integer, Product> buildProductsItemMap(List<Product> items) {
-
-        return items.stream().collect(Collectors.toMap(Product::getTaxonomyId, item -> item));
+        return items.stream().collect(
+        Collectors.toMap(
+                Product::getTaxonomyId,
+                item -> item,
+                (existing, replacement) -> {
+                    LOG.warn("Duplicate taxonomyId found in products: {}", existing.getTaxonomyId());
+                    return existing;
+                }
+        ));
     }
 
     private static <T extends ListItem> Map<Integer, T> buildListItemMap(List<T> items) {
@@ -511,7 +544,16 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     }
 
     private static Map<Integer, DocumentType> buildDocumentTypeItemMap(List<DocumentType> items) {
-        return items.stream().collect(Collectors.toMap(DocumentType::getTaxonomyId, item -> item));
+        return items.stream().collect(
+                Collectors.toMap(
+                        DocumentType::getTaxonomyId,
+                        item -> item,
+                        (existing, replacement) -> {
+                            LOG.warn("Duplicate taxonomyId found: {}", existing.getTaxonomyId());
+                            return existing;
+                        }
+                )
+        );
     }
 
     private static Map<Integer, Product> buildProductItemMap(List<Product> items) {
