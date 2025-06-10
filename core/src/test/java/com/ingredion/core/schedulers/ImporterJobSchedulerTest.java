@@ -42,7 +42,7 @@ class ImporterJobSchedulerTest {
     @Test
     void testActivate() {
         when(configMock.scheduler_expression()).thenReturn("0 0 12 * * ?");
-        when(configMock.import_enabled()).thenReturn(true);
+        when(configMock.import_enabled()).thenReturn("true");
         when(configMock.import_technical_documents()).thenReturn(true);
         when(configMock.import_sds()).thenReturn(true);
         when(configMock.import_force()).thenReturn(true);
