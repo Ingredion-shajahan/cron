@@ -1,33 +1,41 @@
 package com.ingredion.core.servlets;
 
-import org.apache.sling.api.SlingHttpServletRequest;
-import org.apache.sling.api.SlingHttpServletResponse;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 import com.ingredion.core.services.asset.IngredionAssetManager;
+import com.ingredion.core.services.sds.models.SdsLocale;
 import com.ingredion.core.services.sds.services.SdsLocaleService;
 import com.ingredion.core.services.taxonomy.models.SdsAsset;
-import com.ingredion.core.services.sds.models.SdsLocale;
+import org.apache.sling.api.SlingHttpServletRequest;
+import org.apache.sling.api.SlingHttpServletResponse;
+import org.apache.sling.api.servlets.HttpConstants;
+import org.apache.sling.api.servlets.ServletResolverConstants;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.servlet.Servlet;
 import javax.servlet.ServletException;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
-/**
- * Servlet that provides SDS documents data
- */
 @Component(
     service = Servlet.class,
     property = {
-        "sling.servlet.paths=/bin/importer/sds-documents",
-        "sling.servlet.methods=GET"
+        ServletResolverConstants.SLING_SERVLET_PATHS + "=/bin/importer/sds-documents",
+        ServletResolverConstants.SLING_SERVLET_METHODS + "=" + HttpConstants.METHOD_GET
     }
 )
-
 public class ImporterSdsDocumentsServlet extends AbstractJsonResponseServlet {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ImporterSdsDocumentsServlet.class);
+    
+    private static final long serialVersionUID = 1L;
 
     @Reference
     private IngredionAssetManager assetManager;
@@ -36,35 +44,57 @@ public class ImporterSdsDocumentsServlet extends AbstractJsonResponseServlet {
     private SdsLocaleService sdsLocaleService;
 
     @Override
-    protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) throws IOException {
+    protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) 
+            throws ServletException, IOException {
+        
         List<SdsLocale> sdsLocales = sdsLocaleService.getSdsLocales();
-
-        List<Map<String, String>> data = assetManager.getSdsAssets().stream()
-            .sorted((a, b) -> a.getSds().getProductName().compareTo(b.getSds().getProductName()))
-            .map(sds -> {
-                SdsLocale locale = sdsLocales.stream()
-                    .filter(l -> l.getLanguageCode().equals(sds.getSds().getLanguageCode()))
-                    .findFirst()
-                    .orElse(null);
-
-                Map<String, String> item = new HashMap<>();
-                item.put("path", sds.getPath());
-                item.put("productName", sds.getSds().getProductName());
-                item.put("productNumber", sds.getSds().getProductNumber());
-                item.put("region", locale != null ? locale.getRegion() : "");
-                item.put("language", locale != null ? locale.getLanguage() : "");
-                
-                return item;
-            })
-            .collect(java.util.stream.Collectors.toList());
-
-        Map<String, Object> responseMap = new HashMap<>();
-        responseMap.put("data", data);
-
-        try {
-            writeJsonResponse(response, responseMap);
-        } catch (ServletException e) {
-            throw new RuntimeException(e);
+        LOG.debug("Retrieved {} SDS locales", sdsLocales.size());
+        
+        // Log all available locales for debugging
+        if (LOG.isDebugEnabled()) {
+            sdsLocales.forEach(locale -> 
+                LOG.debug("Available locale: region={}, language={}, languageCode={}", 
+                    locale.getRegion(), locale.getLanguage(), locale.getLanguageCode())
+            );
         }
+        
+        List<Map<String, String>> data = assetManager.getSdsAssets().stream()
+            .sorted(Comparator.comparing(sdsAsset -> sdsAsset.getSds().getProductName()))
+            .map(sdsAsset -> {
+                // Find the locale that matches the language code of the current SDS asset
+                String assetLanguageCode = sdsAsset.getSds().getLanguageCode();
+                LOG.debug("Looking for locale with language code: {}", assetLanguageCode);
+                
+                Optional<SdsLocale> localeOpt = sdsLocales.stream()
+                    .filter(locale -> {
+                        String localeLanguageCode = locale.getLanguageCode();
+                        boolean matches = localeLanguageCode != null && assetLanguageCode != null && 
+                                         localeLanguageCode.equalsIgnoreCase(assetLanguageCode);
+                        if (matches) {
+                            LOG.debug("Found matching locale: {} - {}", locale.getRegion(), locale.getLanguage());
+                        }
+                        return matches;
+                    })
+                    .findFirst();
+                
+                if (!localeOpt.isPresent()) {
+                    LOG.debug("No matching locale found for language code: {}", assetLanguageCode);
+                }
+                
+                Map<String, String> assetData = new HashMap<>();
+                assetData.put("path", sdsAsset.getPath());
+                assetData.put("productName", sdsAsset.getSds().getProductName());
+                assetData.put("productNumber", sdsAsset.getSds().getProductNumber());
+                assetData.put("region", localeOpt.map(SdsLocale::getRegion).orElse(""));
+                assetData.put("language", localeOpt.map(SdsLocale::getLanguage).orElse(""));
+                
+                return assetData;
+            })
+            .collect(Collectors.toList());
+        
+        Map<String, List<Map<String, String>>> responseData = new HashMap<>();
+        responseData.put("data", data);
+        
+        writeJsonResponse(response, responseData);
     }
 }

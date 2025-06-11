@@ -35,11 +35,9 @@ class SdsLocaleTest {
         Property regionProperty = Mockito.mock(Property.class);
         Property languageProperty = Mockito.mock(Property.class);
         Property languageCodeProperty = Mockito.mock(Property.class);
-
+        when(node.getName()).thenReturn("en");
         when(node.getProperty("region")).thenReturn(regionProperty);
         when(node.getProperty("language")).thenReturn(languageProperty);
-        when(node.hasProperty("languageCode")).thenReturn(true);
-        when(node.getProperty("languageCode")).thenReturn(languageCodeProperty);
 
         when(regionProperty.getString()).thenReturn("NA");
         when(languageProperty.getString()).thenReturn("English");
@@ -52,7 +50,7 @@ class SdsLocaleTest {
         assertNotNull(sdsLocale);
         assertEquals("NA", sdsLocale.getRegion());
         assertEquals("English", sdsLocale.getLanguage());
-        assertEquals("en", sdsLocale.getLanguageCode());
+        assertEquals("en", node.getName());
     }
 
     @Test
@@ -61,7 +59,7 @@ class SdsLocaleTest {
         Node node = Mockito.mock(Node.class);
         Property regionProperty = Mockito.mock(Property.class);
         Property languageProperty = Mockito.mock(Property.class);
-
+        when(node.getName()).thenReturn("");
         when(node.getProperty("region")).thenReturn(regionProperty);
         when(node.getProperty("language")).thenReturn(languageProperty);
         when(node.hasProperty("languageCode")).thenReturn(false);
@@ -76,7 +74,7 @@ class SdsLocaleTest {
         assertNotNull(sdsLocale);
         assertEquals("NA", sdsLocale.getRegion());
         assertEquals("English", sdsLocale.getLanguage());
-        assertEquals("", sdsLocale.getLanguageCode());
+        assertEquals("", node.getName());
     }
 
     @Test

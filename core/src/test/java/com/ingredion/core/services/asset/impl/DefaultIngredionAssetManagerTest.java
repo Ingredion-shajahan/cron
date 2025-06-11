@@ -364,7 +364,7 @@ class DefaultIngredionAssetManagerTest {
     void testGetTechnicalDocumentAssets_RegionFolderNotFound() {
         // Setup
         Region region = new Region("/content/regions/na", "na", "North America");
-        when(resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName())).thenReturn(null);
+        lenient().when(resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName())).thenReturn(null);
         
         // Execute
         List<TechnicalDocumentAsset> result = assetManager.getTechnicalDocumentAssets(region);
