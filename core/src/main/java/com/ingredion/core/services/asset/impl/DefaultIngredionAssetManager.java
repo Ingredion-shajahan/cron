@@ -28,6 +28,7 @@ import static org.apache.sling.jcr.resource.api.JcrResourceConstants.NT_SLING_OR
 
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.sds.models.Sds;
+import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.*;
 
 import org.apache.sling.api.resource.*;
@@ -35,16 +36,14 @@ import org.apache.sling.event.jobs.JobManager;
 import org.apache.sling.jcr.resource.api.JcrResourceConstants;
 import org.apache.sling.models.annotations.Via;
 import org.apache.sling.models.annotations.injectorspecific.Self;
-import org.osgi.service.component.annotations.Activate;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.component.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 
@@ -52,6 +51,8 @@ import java.util.stream.Collectors;
 public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultIngredionAssetManager.class);
     public static final String JOB_TOPIC = "com/ingredion/aem/asset-upload";
+    @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
+    private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
 
     @Reference
     JobManager jobManager;
@@ -167,17 +168,32 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     @Override
     public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region) {
         resourceResolver.refresh();
-
+        IngredionSharePointService regionSharePointServices = null;
+        for (IngredionSharePointService sharePointService : sharePointServices) {
+            LOG.info("Region name {}", sharePointService.getRegion().getName());
+            if(region.getName().equals(sharePointService.getRegion().getName())){
+                regionSharePointServices = sharePointService;
+                break;
+            }
+        }
+        
+        List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
+        
+        // Check if we found a matching SharePoint service
+        if (regionSharePointServices == null) {
+            LOG.warn("No SharePoint service found for region: {}", region.getName());
+            return technicalDocumentAssets;
+        }
+        
+        List<Product> products = regionSharePointServices.getProducts();
+        List<DocumentType> documentTypes = regionSharePointServices.getDocumentTypes();
         Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
 
-        List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
-
         if (regionFolder != null) {
-            List<Product> products = new ArrayList<>();
             Iterator<Asset> assets = DamUtil.getAssets(regionFolder);
             while (assets.hasNext()) {
                 Asset asset = assets.next();
-                technicalDocumentAssets.add(getTechnicalDocumentAsset(region, asset, products));
+                technicalDocumentAssets.add(getTechnicalDocumentAsset(region, asset, products, documentTypes));
             }
         }
 
@@ -188,7 +204,23 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         resourceResolver.refresh();
         Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
         List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
-
+        IngredionSharePointService regionSharePointServices = null;
+        for (IngredionSharePointService sharePointService : sharePointServices) {
+            LOG.info("Region name {}", sharePointService.getRegion().getName());
+            if(region.getName().equals(sharePointService.getRegion().getName())){
+                regionSharePointServices = sharePointService;
+                break;
+            }
+        }
+        
+        // Check if we found a matching SharePoint service
+        if (regionSharePointServices == null) {
+            LOG.warn("No SharePoint service found for region: {}", region.getName());
+            return technicalDocumentAssets;
+        }
+        
+        List<Product> products = regionSharePointServices.getProducts();
+        List<DocumentType> documentTypes = regionSharePointServices.getDocumentTypes();
         if (regionFolder != null) {
             String PROPERTY_PRODUCTIDS = "jcr:content/metadata/ingredion:productIds";
             String PATH_TECHDOC = regionFolder.getPath();
@@ -216,7 +248,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
                     if (rs != null) {
                         Asset asset = rs.adaptTo(Asset.class);
                         if (asset != null) {
-                            technicalDocumentAssets.add(getTechnicalDocumentAsset(region, asset, Collections.emptyList()));
+                            technicalDocumentAssets.add(getTechnicalDocumentAsset(region, asset, products, documentTypes));
                         }
                     }
                 } catch (Exception e) {
@@ -391,7 +423,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         return new SdsAsset(asset, sds);
     }
     private TechnicalDocumentAsset getTechnicalDocumentAsset(
-            Region region, Asset asset, List<Product> products) {
+            Region region, Asset asset, List<Product> products, List<DocumentType> documentTypes) {
 
         Map<String, Object> metadataProperties = getMetadataProperties(asset);
 
@@ -415,11 +447,12 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
             Object docTypeObj = metadataProperties.getOrDefault(PROPERTY_DOCUMENT_TYPE_ID, "");
             docType = docTypeObj != null ? docTypeObj.toString() : "";
-
-         //   documentType = (!docType.isEmpty())
-          //          ? taxonomyManager.getDocumentType(region, docType)
-            //        : null;
-
+            for (DocumentType doc : documentTypes) {
+                if (doc.getDisplayName().equals(docType)){
+                    documentType = doc;
+                    break;
+                }
+            }
             Object languageObj = metadataProperties.getOrDefault(PROPERTY_LANGUAGE_CODE, "");
             languageCode = languageObj != null ? languageObj.toString() : "";
 
@@ -441,20 +474,11 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
         // productIds and filtering
         Set<Integer> productIds = new HashSet<>();
-        Object productIdsObj = metadataProperties.getOrDefault(PROPERTY_PRODUCT_IDS, new Integer[0]);
-        if (productIdsObj instanceof Integer[]) {
-            productIds.addAll(Arrays.asList((Integer[]) productIdsObj));
-        } else if (productIdsObj instanceof Collection) {
-            for (Object o : (Collection<?>) productIdsObj) {
-                if (o instanceof Integer) {
-                    productIds.add((Integer) o);
-                } else if (o != null) {
-                    try {
-                        productIds.add(Integer.valueOf(o.toString()));
-                    } catch (NumberFormatException ignore) {}
-                }
+        String[] productIdsObj = (String[]) metadataProperties.getOrDefault(PROPERTY_PRODUCT_IDS, new String[0]);
+            for(String pIdObj : productIdsObj){
+                productIds.add(Integer.valueOf(pIdObj));
             }
-        }
+
         List<Product> productsForTechnicalDocument = new ArrayList<>();
         for (Product product : products) {
             if (productIds.contains(product.getId())) {
