@@ -21,7 +21,8 @@ public final class SdsLocale {
         try {
             String region = node.getProperty("region").getString();
             String language = node.getProperty("language").getString();
-            String languageCode = node.hasProperty("languageCode") ? node.getProperty("languageCode").getString() : "";
+            String languageCode = node.getName();
+
             return new SdsLocale(region, language, languageCode);
         } catch (RepositoryException e) {
             LOG.error("Error reading SdsLocale from node: {}", e.getMessage(), e);
