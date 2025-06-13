@@ -1,0 +1,73 @@
+kind: "CDN"
+version: "1"
+metadata:
+  envTypes: ["dev", "stage", "prod"]
+data:
+  # Origin Selectors for routing traffic
+  originSelectors:
+    rules:
+      - name: eds-origin-rule
+        when:
+          reqProperty: path
+          matches: ^/na/en-us/.*
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+      
+      - name: aem65-origin-rule
+        when: "*"
+        action:
+          type: selectOrigin
+          originName: aem65-origin
+          skipCache: false
+    
+    origins:
+      - name: eds-origin
+        domain: main--ingredion--aemsites.aem.live
+        forwardHost: true
+        forwardCookie: true
+        forwardAuthorization: true
+        timeout: 60
+      
+      - name: aem65-origin
+        domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
+        forwardHost: true
+        forwardCookie: true
+        forwardAuthorization: true
+        timeout: 60
+
+  # Request Transformations
+  requestTransformations:
+    removeMarketingParams: true
+    rules:
+      - name: cache-query-params
+        when:
+          reqProperty: path
+          matches: ^/na/en-us/.*
+        actions:
+          - type: set
+            var: cache_key
+            value:
+              reqProperty: queryString
+          - type: transform
+            var: cache_key
+            op: replace
+            match: ^(.*)$
+            replacement: "eds-cache-\1"
+
+  # Response Transformations
+  responseTransformations:
+    rules:
+      - name: set-eds-cache-control
+        when:
+          reqProperty: path
+          matches: ^/na/en-us/.*
+        actions:
+          - type: set
+            respHeader: Cache-Control
+            value: "public, max-age=3600, s-maxage=3600"
+          - type: set
+            respHeader: Vary
+            value: "Accept-Encoding, Cookie, Query-String"    
+            
