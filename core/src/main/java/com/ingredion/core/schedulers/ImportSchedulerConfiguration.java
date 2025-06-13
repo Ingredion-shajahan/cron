@@ -14,17 +14,17 @@ public @interface ImportSchedulerConfiguration {
     String scheduler_expression() default "0 00 00 * * ?";
 
     @AttributeDefinition(name = "Import Enabled", description = "Enable import")
-    String import_enabled() default "FALSE";
+    String import_enabled() default "TRUE";
 
     @AttributeDefinition(name = "Import Technical Documents")
-    boolean import_technical_documents() default false;
+    String import_technical_documents() default "TRUE";
 
     @AttributeDefinition(name = "Import SDS")
-    boolean import_sds() default false;
+    String import_sds() default "TRUE";
 
     @AttributeDefinition(name = "Import Force")
-    boolean import_force() default false;
+    String import_force() default "FALSE";
 
     @AttributeDefinition(name = "Replicate")
-    boolean import_replicate() default false;
+    String import_replicate() default "TRUE";
 }

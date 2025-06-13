@@ -1,4 +1,3 @@
 {
-  "datasource.name": "sds-database",
-  "jdbc.driver.class": "com.mysql.jdbc.Driver"  
+  "datasource.name": "sds-database"
 }
