@@ -1,7 +1,7 @@
 kind: "CDN"
 version: "1"
 metadata:
-  envTypes: ["dev", "stage", "prod"]
+  envTypes: ["stage", "prod"]
 data:
   # Origin Selectors for routing traffic
   originSelectors:
@@ -54,7 +54,7 @@ data:
             var: cache_key
             op: replace
             match: ^(.*)$
-            replacement: "eds-cache-\1"
+            replacement: "eds-cache-\\1"
 
   # Response Transformations
   responseTransformations:
@@ -70,5 +70,53 @@ data:
           - type: set
             respHeader: Vary
             value: "Accept-Encoding, Cookie, Query-String"
+
+  # Server-side Redirects
+  redirects:
+    rules:
+      - name: uppercase-to-lowercase-redirect
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["www.ingredion.com", "ingredion.com", "www.ingredion.us", "ingredion.us"]
+            - reqProperty: path
+              matches: ^(?!/(fonts|blocks|adobe)(?:/|$)).*[A-Z].*
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: tolower
+
+      - name: remove-html-extension
+        when:
+          reqProperty: path
+          matches: \.html$
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: replace
+                match: \.html(?=\?|$)
+                replacement: ""
       
-            
+      - name: www-redirect-com
+        when:
+          reqProperty: domain
+          equals: "ingredion.com"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.ingredion.com{reqProperty: path}"
+
+      - name: www-redirect-us
+        when:
+          reqProperty: domain
+          equals: "ingredion.us"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.ingredion.us{reqProperty: path}" 
