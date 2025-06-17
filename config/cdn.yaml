@@ -69,5 +69,6 @@ data:
             value: "public, max-age=3600, s-maxage=3600"
           - type: set
             respHeader: Vary
-            value: "Accept-Encoding, Cookie, Query-String"    
+            value: "Accept-Encoding, Cookie, Query-String"
+      
             
