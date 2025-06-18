@@ -1,7 +1,7 @@
 kind: "CDN"
 version: "1"
 metadata:
-  envTypes: ["stage", "prod"]
+  envTypes: ["prod"]
 data:
   # Origin Selectors for routing traffic
   originSelectors:
