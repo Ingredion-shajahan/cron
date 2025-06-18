@@ -6,15 +6,6 @@ data:
   # Origin Selectors for routing traffic
   originSelectors:
     rules:
-      - name: test-cdn-redirect
-        when:
-          reqProperty: path
-          matches: ^/test-cdn$
-        action:
-          type: redirect
-          status: 302
-          location: /na/en-us/
-
       - name: eds-origin-rule
         when:
           reqProperty: path
@@ -83,6 +74,15 @@ data:
   # Server-side Redirects
   redirects:
     rules:
+      - name: test-cdn-redirect
+        when:
+          reqProperty: path
+          matches: ^/test-cdn$
+        action:
+          type: redirect
+          status: 302
+          location: /na/en-us/
+
       - name: remove-html-extension
         when:
           reqProperty: path
