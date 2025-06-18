@@ -1,7 +1,7 @@
 kind: "CDN"
 version: "1"
 metadata:
-  envTypes: ["prod"]
+  envTypes: ["stage", "prod"]
 data:
   originSelectors:
     rules:
