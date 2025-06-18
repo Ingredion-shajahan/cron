@@ -3,60 +3,23 @@ version: "1"
 metadata:
   envTypes: ["prod"]
 data:
-  # Origin Selectors for routing traffic
   originSelectors:
     rules:
-      - name: eds-origin-rule
-        when:
-          reqProperty: path
-          matches: ^/na/en-us/.*
-        action:
-          type: selectOrigin
-          originName: eds-origin
-          skipCache: false
-
-      - name: aem65-origin-rule
+      - name: default-origin
         when: "*"
         action:
           type: selectOrigin
-          originName: aem65-origin
+          originName: default-origin
           skipCache: false
 
     origins:
-      - name: eds-origin
+      - name: default-origin
         domain: main--ingredion--aemsites.aem.live
         forwardHost: true
         forwardCookie: true
         forwardAuthorization: true
         timeout: 60
 
-      - name: aem65-origin
-        domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
-        forwardHost: true
-        forwardCookie: true
-        forwardAuthorization: true
-        timeout: 60
-
-  # Request Transformations
-  requestTransformations:
-    removeMarketingParams: true
-    rules:
-      - name: cache-query-params
-        when:
-          reqProperty: path
-          matches: ^/na/en-us/.*
-        actions:
-          - type: set
-            var: cache_key
-            value:
-              reqProperty: queryString
-          - type: transform
-            var: cache_key
-            op: replace
-            match: ^(.*)$
-            replacement: "eds-cache-\\1"
-
-  # Response Transformations
   responseTransformations:
     rules:
       - name: debug-header
@@ -67,74 +30,3 @@ data:
           - type: set
             respHeader: X-CDN-Active
             value: "true"
-
-      - name: set-eds-cache-control
-        when:
-          reqProperty: path
-          matches: ^/na/en-us/.*
-        actions:
-          - type: set
-            respHeader: Cache-Control
-            value: "public, max-age=3600, s-maxage=3600"
-          - type: set
-            respHeader: Vary
-            value: "Accept-Encoding, Cookie, Query-String"
-
-  # Server-side Redirects
-  redirects:
-    rules:
-      - name: debug-test-redirect
-        when:
-          reqProperty: path
-          matches: ^/test-cdn$
-        action:
-          type: redirect
-          status: 302
-          location: /na/en-us/
-
-      - name: remove-html-extension
-        when:
-          reqProperty: path
-          matches: ^/na/en-us/.+\.html$
-        action:
-          type: redirect
-          status: 301
-          location:
-            reqProperty: url
-            transform:
-              - op: replace
-                match: \.html(?=\?|$)
-                replacement: ""
-
-      - name: uppercase-to-lowercase-redirect
-        when:
-          allOf:
-            - reqProperty: domain
-              in: ["www.ingredion.com", "ingredion.com", "www.ingredion.us", "ingredion.us"]
-            - reqProperty: path
-              matches: ^(?!/(fonts|blocks|adobe)(?:/|$)).*[A-Z].*
-        action:
-          type: redirect
-          status: 301
-          location:
-            reqProperty: path
-            transform:
-              - op: tolower
-
-      - name: www-redirect-com
-        when:
-          reqProperty: domain
-          equals: "ingredion.com"
-        action:
-          type: redirect
-          status: 301
-          location: "https://www.ingredion.com{reqProperty: path}"
-
-      - name: www-redirect-us
-        when:
-          reqProperty: domain
-          equals: "ingredion.us"
-        action:
-          type: redirect
-          status: 301
-          location: "https://www.ingredion.us{reqProperty: path}"
