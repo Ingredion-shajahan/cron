@@ -74,7 +74,16 @@ data:
   # Server-side Redirects
   redirects:
     rules:
-      - name: test-cdn-redirect
+      - name: debug-header
+        when:
+          reqProperty: path
+          matches: .*
+        action:
+          type: setResponseHeader
+          name: X-CDN-Active
+          value: true
+
+      - name: debug-test-redirect
         when:
           reqProperty: path
           matches: ^/test-cdn$
