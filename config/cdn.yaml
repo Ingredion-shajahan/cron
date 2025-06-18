@@ -14,14 +14,14 @@ data:
           type: selectOrigin
           originName: eds-origin
           skipCache: false
-      
+
       - name: aem65-origin-rule
         when: "*"
         action:
           type: selectOrigin
           originName: aem65-origin
           skipCache: false
-    
+
     origins:
       - name: eds-origin
         domain: main--ingredion--aemsites.aem.live
@@ -29,7 +29,7 @@ data:
         forwardCookie: true
         forwardAuthorization: true
         timeout: 60
-      
+
       - name: aem65-origin
         domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
         forwardHost: true
@@ -92,7 +92,7 @@ data:
       - name: remove-html-extension
         when:
           reqProperty: path
-          matches: \.html$
+          matches: ^/na/en-us/.+\.html$
         action:
           type: redirect
           status: 301
@@ -102,7 +102,7 @@ data:
               - op: replace
                 match: \.html(?=\?|$)
                 replacement: ""
-      
+
       - name: www-redirect-com
         when:
           reqProperty: domain
@@ -119,4 +119,4 @@ data:
         action:
           type: redirect
           status: 301
-          location: "https://www.ingredion.us{reqProperty: path}" 
+          location: "https://www.ingredion.us{reqProperty: path}"
