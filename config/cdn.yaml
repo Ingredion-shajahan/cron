@@ -74,6 +74,20 @@ data:
   # Server-side Redirects
   redirects:
     rules:
+      - name: remove-html-extension
+        when:
+          reqProperty: path
+          matches: ^/na/en-us/.+\.html$
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: replace
+                match: \.html(?=\?|$)
+                replacement: ""
+
       - name: uppercase-to-lowercase-redirect
         when:
           allOf:
@@ -88,20 +102,6 @@ data:
             reqProperty: path
             transform:
               - op: tolower
-
-      - name: remove-html-extension
-        when:
-          reqProperty: path
-          matches: ^/na/en-us/.+\.html$
-        action:
-          type: redirect
-          status: 301
-          location:
-            reqProperty: url
-            transform:
-              - op: replace
-                match: \.html(?=\?|$)
-                replacement: ""
 
       - name: www-redirect-com
         when:
