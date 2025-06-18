@@ -63,10 +63,10 @@ data:
         when:
           reqProperty: path
           matches: .*
-        action:
-          type: setResponseHeader
-          name: X-CDN-Active
-          value: true
+        actions:
+          - type: set
+            respHeader: X-CDN-Active
+            value: "true"
 
       - name: set-eds-cache-control
         when:
