@@ -141,21 +141,25 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                     .stream()
                     .map(Application::getTitle)
                     .collect(Collectors.toList());
-            map.put("applicationsId", applicationIds);
+            map.put("applicationIds", applicationIds);
+            LOG.info("APPLICATION IDS --{}---product name is {}- ",applicationIds,product.getTitle());
 
             // Extract SubApplication IDs
             List<String> subApplicationIds = product.getSubApplications()
                     .stream()
                     .map(SubApplication::getTitle)
                     .collect(Collectors.toList());
-            map.put("subApplicationsId", subApplicationIds);
+            LOG.info("SUB-APPLICATION IDS ----- {} ",subApplicationIds);
+
+            map.put("subApplicationIds", subApplicationIds);
 
             // Extract Attribute IDs
             List<String> attributeIds = product.getAttributes()
                     .stream()
                     .map(Attribute::getTitle)
                     .collect(Collectors.toList());
-            map.put("attributesId", attributeIds);
+            LOG.info("ATTRIBUTES IDS ----- {} ",attributeIds);
+            map.put("attributeIds", attributeIds);
 
             map.put("brand", product.getBrand());
             map.put("externalUrl", product.getExternalUrl());
@@ -166,6 +170,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             map.put("growthPlatform", product.getGrowthPlatform());
             return map;
         }).collect(Collectors.toList());
+
         return productMap;
     }
     /**
