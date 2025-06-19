@@ -8,6 +8,7 @@ import com.ingredion.core.services.pdp.ContentFragmentService;
 import com.ingredion.core.services.pdp.IngredionProductsService;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.sharepoint.impl.SharePointConfig;
+import com.ingredion.core.services.constants.IngredionImporterConstants;
 import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.resource.LoginException;
@@ -33,15 +34,12 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
     private ResourceResolver resourceResolver;
-    String parentFolderPath = "/content/dam/content-fragments/";
     @Reference
     private ContentFragmentService contentFragmentService;
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
     private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
     private Region region;
     private LoadingCache<String, Object> cache;
-    private volatile String sharePointUrl;
-    private volatile int sharePointMaxResults;
     private volatile String regionName, regionTitle;
 
     @Override
@@ -55,21 +53,11 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
     @Override
     public void importProductData() {
         LOG.info("inside importProductData");
-
         List<Application> applications = null;
         List<SubApplication> subApplications = null;
         List<Attribute> attributes = null;
         List<DocumentType> documentType = null;
         List<Product> products = null;
-
-
-        String applicationsCfmPath = "/conf/ingredion/pdp/settings/dam/cfm/models/applications";
-        String subApplicationsCfmPath = "/conf/ingredion/pdp/settings/dam/cfm/models/subapplications";
-        String attributesCfmPath = "/conf/ingredion/pdp/settings/dam/cfm/models/attributes";
-        String docTypeCfmPath = "/conf/ingredion/pdp/settings/dam/cfm/models/document-types";
-        String productsCfmPath = "/conf/ingredion/pdp/settings/dam/cfm/models/products";
-
-
 
         String region = StringUtils.EMPTY;
         List<Map<String, Object>> applicationsMaps = null;
@@ -90,26 +78,21 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 LOG.error("Failed to get items from cache : {}",  e.getMessage(), e);
             }
             try {
-                LOG.info("Creating Applications Content Fragment.");
 
                 applicationsMaps = getApplicationsAsMap(applications);
-                doCreateContentFragments(applicationsMaps, applicationsCfmPath, region, parentFolderPath + "applications");
+                doCreateContentFragments(applicationsMaps, IngredionImporterConstants.APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "applications");
 
-                LOG.info("Creating Sub Applications Content Fragment.");
                 subApplicationsMaps = getSubApplicationsAsMap(subApplications);
-                doCreateContentFragments(subApplicationsMaps, subApplicationsCfmPath, region, parentFolderPath + "sub-applications");
+                doCreateContentFragments(subApplicationsMaps, IngredionImporterConstants.SUB_APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications");
 
-                LOG.info("Creating Attributes Content Fragment.");
                 attributesMaps = getAttributesAsMap(attributes);
-                doCreateContentFragments(attributesMaps, attributesCfmPath, region, parentFolderPath + "attributes");
+                doCreateContentFragments(attributesMaps, IngredionImporterConstants.ATTRIBUTES_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "attributes");
 
-                LOG.info("Creating Document Types Content Fragment.");
                 documentTypeMaps = getDocTypeAsMap(documentType);
-                doCreateContentFragments(documentTypeMaps, docTypeCfmPath, region, parentFolderPath + "document-type");
+                doCreateContentFragments(documentTypeMaps, IngredionImporterConstants.DOCTYPE_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "document-type");
 
-                LOG.info("Creating Products Content Fragment.");
                 productMaps = getProductsAsMap(products);
-                doCreateContentFragments(productMaps, productsCfmPath, region, parentFolderPath + "products");
+                doCreateContentFragments(productMaps, IngredionImporterConstants.PRODUCTS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "products");
                 
             } catch (ContentFragmentException e) {
                 LOG.error("Error creating content fragment: {}", e.getMessage(), e);
@@ -126,9 +109,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             LOG.error("Error committing the changes: {}", e.getMessage(), e);
             resourceResolver.revert();
         }
-
     }
-
     public List<Map<String, Object>> getProductsAsMap(List<Product> products) {
         List<Map<String, Object>> productMap = products.stream().map(product -> {
             Map<String, Object> map = new HashMap<>();
@@ -232,10 +213,8 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             }).collect(Collectors.toList());
         return documentTypeMap;
     }
-
     public void doCreateContentFragments(List<Map<String, Object>> applicationsMaps, String cfModelPath, String region, String parentCfPath) throws ContentFragmentException {
-        LOG.info("inside doCreateContentFragments");
-
+        LOG.info("Creating content fragment using content fragment model {}",cfModelPath);
         FragmentTemplate fragmentTemplate = contentFragmentService.getFragmentTpl(resourceResolver, cfModelPath);
         if (fragmentTemplate == null) {
             throw new IllegalStateException("CF Model not found at " + cfModelPath);
@@ -255,7 +234,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             }
 
             contentFragmentService.populateContentFragment(resourceResolver, fragment, fragmentTemplate, appMap);
-            LOG.info("Fragment created: {}", fragment.getName());
+            LOG.info("Content Fragment {} created at {} ", fragment.getName(),parentCfPath + "/" + region);
         }
     }
 

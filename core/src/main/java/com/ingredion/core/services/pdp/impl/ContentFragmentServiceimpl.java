@@ -1,4 +1,5 @@
 package com.ingredion.core.services.pdp.impl;
+
 import com.adobe.cq.dam.cfm.*;
 import com.ingredion.core.services.pdp.ContentFragmentService;
 import org.apache.sling.api.resource.*;
@@ -8,8 +9,6 @@ import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 
@@ -17,16 +16,12 @@ import java.util.*;
 public class ContentFragmentServiceimpl implements ContentFragmentService {
     private static final Logger LOGGER = LoggerFactory.getLogger(ContentFragmentServiceimpl.class);
 
-
     @Reference
     private ResourceResolverFactory resolverFactory;
 
-    @Reference
-    private ContentFragmentManager fragmentManager;
-
     @Override
     public FragmentTemplate getFragmentTpl(final ResourceResolver resolver, final String cfModel) {
-        LOGGER.info("inside getFragmentTpl");
+        LOGGER.info("GETTNG FRAGMENT TEMPLATE.");
 
         FragmentTemplate fragmentTpl = null;
         final Resource cfmResource = resolver.getResource(cfModel);
@@ -58,7 +53,6 @@ public class ContentFragmentServiceimpl implements ContentFragmentService {
                 LOGGER.error("Exception while creating content fragment {}",e.getMessage(), e);
             }
         }
-        LOGGER.info("cf created {}",cfResult.getName());
 
         return cfResult;
     }
