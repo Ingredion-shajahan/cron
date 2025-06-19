@@ -50,7 +50,6 @@ data:
 
   responseTransformations:
     rules:
-      # set header version for debugging
       - name: debug-header
         when:
           reqProperty: path
@@ -58,4 +57,10 @@ data:
         actions:
           - type: set
             respHeader: X-CDN-version
-            value: "3"
+            value: "4"
+
+      - name: remove-forwarded-host
+        when: "*"
+        actions:
+          - type: remove
+            reqHeader: X-Forwarded-Host
