@@ -4,7 +4,7 @@
     allowedPaths="[/content/entities(/.*)?]"
     ranking="{Long}100">
     <jcr:content
-        cq:lastModified="{Date}2025-06-18T18:14:24.156+05:30"
+        cq:lastModified="{Date}2025-06-19T22:36:02.750+05:30"
         cq:lastModifiedBy="admin"
         cq:scaffolding="/conf/ingredion/pdp/settings/dam/cfm/models/document-types/jcr:content/model"
         cq:templateType="/libs/settings/dam/cfm/model-types/fragment"
@@ -24,7 +24,7 @@
                 jcr:primaryType="nt:unstructured"
                 sling:resourceType="cq/gui/components/authoring/dialog">
                 <content
-                    jcr:lastModified="{Date}2025-06-18T18:14:24.156+05:30"
+                    jcr:lastModified="{Date}2025-06-19T22:36:02.750+05:30"
                     jcr:lastModifiedBy="admin"
                     jcr:primaryType="nt:unstructured"
                     sling:resourceType="granite/ui/components/coral/foundation/fixedcolumns">
@@ -53,8 +53,9 @@
                             name="id"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
-                            step="any"
-                            valueType="double">
+                            step="1"
+                            typeHint="long"
+                            valueType="long">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750243095113>
                         <_x0031_750229530413
@@ -84,8 +85,9 @@
                             name="document_x0020_type"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
-                            step="any"
-                            valueType="double">
+                            step="1"
+                            typeHint="long"
+                            valueType="long">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750229574310>
                         <_x0031_750229592593

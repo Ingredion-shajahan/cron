@@ -4,7 +4,7 @@
     allowedPaths="[/content/entities(/.*)?]"
     ranking="{Long}100">
     <jcr:content
-        cq:lastModified="{Date}2025-06-18T18:12:29.723+05:30"
+        cq:lastModified="{Date}2025-06-19T22:36:15.984+05:30"
         cq:lastModifiedBy="admin"
         cq:scaffolding="/conf/ingredion/pdp/settings/dam/cfm/models/attributes/jcr:content/model"
         cq:templateType="/libs/settings/dam/cfm/model-types/fragment"
@@ -24,13 +24,13 @@
                 jcr:primaryType="nt:unstructured"
                 sling:resourceType="cq/gui/components/authoring/dialog">
                 <content
-                    jcr:lastModified="{Date}2025-06-18T18:12:29.723+05:30"
+                    jcr:lastModified="{Date}2025-06-19T22:36:15.984+05:30"
                     jcr:lastModifiedBy="admin"
                     jcr:primaryType="nt:unstructured"
                     sling:resourceType="granite/ui/components/coral/foundation/fixedcolumns">
                     <items
                         jcr:primaryType="nt:unstructured"
-                        maxGeneratedOrder="21">
+                        maxGeneratedOrder="20">
                         <_x0031_750225659526
                             jcr:primaryType="nt:unstructured"
                             sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
@@ -53,15 +53,16 @@
                             name="id"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
-                            step="any"
-                            valueType="double">
+                            step="1"
+                            typeHint="long"
+                            valueType="long">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750243068574>
                         <_x0031_750250503776
                             jcr:primaryType="nt:unstructured"
                             sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
                             fieldLabel="Sub Applications Id"
-                            listOrder="21"
+                            listOrder="1"
                             maxlength="255"
                             metaType="text-single"
                             name="subApplicationsId"
