@@ -39,6 +39,7 @@ data:
 
   responseTransformations:
     rules:
+      # set header version for debugging
       - name: debug-header
         when:
           reqProperty: path
