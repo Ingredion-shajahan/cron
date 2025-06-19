@@ -25,7 +25,7 @@ data:
     origins:
       - name: eds-origin
         domain: main--ingredion--aemsites.aem.live
-        forwardHost: true
+        forwardHost: false
         forwardCookie: true
         forwardAuthorization: true
         timeout: 60
