@@ -1,9 +1,8 @@
 kind: "CDN"
-version: "1"
+version: "2"
 metadata:
   envTypes: ["stage", "prod"]
 data:
-  # Origin Selectors for routing traffic
   originSelectors:
     rules:
       - name: eds-origin-rule
@@ -25,26 +24,40 @@ data:
     origins:
       - name: eds-origin
         domain: main--ingredion--aemsites.aem.live
-        forwardHost: true
+        forwardHost: false
+        hostHeader: main--ingredion--aemsites.aem.live
         forwardCookie: true
         forwardAuthorization: true
         timeout: 60
 
       - name: aem65-origin
         domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
-        forwardHost: true
+        forwardHost: false
+        hostHeader: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
         forwardCookie: true
         forwardAuthorization: true
         timeout: 60
 
   responseTransformations:
     rules:
-      # set header version for debugging
       - name: debug-header
         when:
           reqProperty: path
-          matches: .*
+          matches: ^/na/en-us/.*
+        actions:
+          - type: set
+            respHeader: X-CDN-version
+            value: "2"
+          - type: set
+            respHeader: X-Origin-Used
+            value: "EDS"
+
+      - name: debug-header-aem65
+        when: "*"
         actions:
           - type: set
             respHeader: X-CDN-v2
             value: "true"
+          - type: set
+            respHeader: X-Origin-Used
+            value: "AEM65"
