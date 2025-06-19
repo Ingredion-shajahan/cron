@@ -25,16 +25,14 @@ data:
     origins:
       - name: eds-origin
         domain: main--ingredion--aemsites.aem.live
-        forwardHost: false
-        hostHeader: main--ingredion--aemsites.aem.live
+        forwardHost: true
         forwardCookie: true
         forwardAuthorization: true
         timeout: 60
 
       - name: aem65-origin
         domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
-        forwardHost: false
-        hostHeader: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
+        forwardHost: true
         forwardCookie: true
         forwardAuthorization: true
         timeout: 60
