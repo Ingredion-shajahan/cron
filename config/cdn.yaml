@@ -10,7 +10,7 @@ data:
         when:
           reqProperty: path
           # match all paths used for EDS site
-          matches: ^(/na/en-us/.*|/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\.ico|/translations\.json)
+          matches: ^(/na/en-us/.*|/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\.ico|/translations\.json|/icons.*|/img.*)
         action:
           type: selectOrigin
           originName: eds-origin
