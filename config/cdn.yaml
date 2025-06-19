@@ -1,8 +1,9 @@
 kind: "CDN"
-version: "2"
+version: "1"
 metadata:
   envTypes: ["stage", "prod"]
 data:
+  # Origin Selectors for routing traffic
   originSelectors:
     rules:
       - name: eds-origin-rule
@@ -40,24 +41,12 @@ data:
 
   responseTransformations:
     rules:
+      # set header version for debugging
       - name: debug-header
         when:
           reqProperty: path
-          matches: ^/na/en-us/.*
+          matches: .*
         actions:
           - type: set
             respHeader: X-CDN-version
             value: "2"
-          - type: set
-            respHeader: X-Origin-Used
-            value: "EDS"
-
-      - name: debug-header-aem65
-        when: "*"
-        actions:
-          - type: set
-            respHeader: X-CDN-v2
-            value: "true"
-          - type: set
-            respHeader: X-Origin-Used
-            value: "AEM65"
