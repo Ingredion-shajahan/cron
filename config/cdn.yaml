@@ -62,5 +62,5 @@ data:
       - name: remove-forwarded-host
         when: "*"
         actions:
-          - type: remove
+          - type: unset
             reqHeader: X-Forwarded-Host
