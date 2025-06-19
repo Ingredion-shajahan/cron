@@ -3,23 +3,6 @@ version: "1"
 metadata:
   envTypes: ["stage", "prod"]
 data:
-  originSelectors:
-    rules:
-      - name: default-origin
-        when: "*"
-        action:
-          type: selectOrigin
-          originName: default-origin
-          skipCache: false
-
-    origins:
-      - name: default-origin
-        domain: main--ingredion--aemsites.aem.live
-        forwardHost: true
-        forwardCookie: true
-        forwardAuthorization: true
-        timeout: 60
-
   responseTransformations:
     rules:
       - name: debug-header
