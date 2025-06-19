@@ -11,7 +11,10 @@ import org.slf4j.LoggerFactory;
 
 import java.util.*;
 
-
+/**
+ * Implementation of ContentFragmentService providing utilities
+ * for creating  Content Fragments.
+ */
 @Component(service = ContentFragmentService.class, immediate = true)
 public class ContentFragmentServiceimpl implements ContentFragmentService {
     private static final Logger LOGGER = LoggerFactory.getLogger(ContentFragmentServiceimpl.class);
@@ -19,10 +22,15 @@ public class ContentFragmentServiceimpl implements ContentFragmentService {
     @Reference
     private ResourceResolverFactory resolverFactory;
 
+    /**
+     * Returns the FragmentTemplate for a given content fragment model path.
+     *
+     * @param resolver ResourceResolver to access resources
+     * @param cfModel Path to the content fragment model
+     * @return FragmentTemplate if found, null otherwise
+     */
     @Override
     public FragmentTemplate getFragmentTpl(final ResourceResolver resolver, final String cfModel) {
-        LOGGER.info("GETTNG FRAGMENT TEMPLATE.");
-
         FragmentTemplate fragmentTpl = null;
         final Resource cfmResource = resolver.getResource(cfModel);
         if (null != cfmResource) {
@@ -31,10 +39,19 @@ public class ContentFragmentServiceimpl implements ContentFragmentService {
         return fragmentTpl;
     }
 
+    /**
+     * Returns an existing content fragment or creates a new one under the given parent.
+     *
+     * @param resolver ResourceResolver to access resources
+     * @param fragmentParent Path to the parent resource where fragment should exist
+     * @param fragmentName Name for the content fragment
+     * @param fragmentTemplate Template used to create the fragment if not existing
+     * @return ContentFragment instance or null if creation/fetch fails
+     */
+
     @Override
     public ContentFragment getOrCreateFragment(final ResourceResolver resolver, final String fragmentParent, final String fragmentName, final FragmentTemplate fragmentTemplate) {
         ContentFragment cfResult = null;
-        LOGGER.info("inside getOrCreateFragment");
 
         if (!fragmentName.isBlank()) {
             try {
@@ -57,39 +74,60 @@ public class ContentFragmentServiceimpl implements ContentFragmentService {
         return cfResult;
     }
 
+    /**
+     * Sets the content of a ContentFragment element based on the value type.
+     *
+     * @param contentFragment The target ContentFragment
+     * @param fieldName Name of the field/element to set
+     * @param value Value to set; supports Calendar, Integer, Boolean, String, String[], List<String>
+     */
 
     @Override
     public void setContent(final ContentFragment contentFragment, final String fieldName, final Object value) {
-
         final ContentElement contentElement = contentFragment.getElement(fieldName);
         FragmentData fragmentData = contentFragment.getElement(fieldName).getValue();
-try {
-    if (value instanceof Calendar) {
-        fragmentData.setValue((Calendar) value);
-        contentElement.setValue(fragmentData);
-    } else if (value instanceof Integer) {
-        fragmentData.setValue((Integer) value);
-        contentElement.setValue(fragmentData);
-    } else if (value instanceof Boolean) {
-        fragmentData.setValue((Boolean) value);
-        contentElement.setValue(fragmentData);
-    } else if (value instanceof String) {
-        contentElement.setContent(value.toString(), contentElement.getContentType());
-    }  else if (value instanceof String[]) {
-        fragmentData.setValue(Arrays.asList((String[]) value));
-        contentElement.setValue(fragmentData);
-    } else if (value instanceof List<?> && !((List<?>) value).isEmpty() && ((List<?>) value).get(0) instanceof String) {
-        fragmentData.setValue((List<String>) value);
-        contentElement.setValue(fragmentData);
-    } else if (value != null) {
-        contentElement.setContent(value.toString(), contentElement.getContentType());
-    }
+        try {
+            if (value instanceof Calendar) {
+                fragmentData.setValue((Calendar) value);
+                contentElement.setValue(fragmentData);
+            } else if (value instanceof Integer) {
+                fragmentData.setValue((Integer) value);
+                contentElement.setValue(fragmentData);
+            } else if (value instanceof Boolean) {
+                fragmentData.setValue((Boolean) value);
+                contentElement.setValue(fragmentData);
+            } else if (value instanceof String) {
+                contentElement.setContent(value.toString(), contentElement.getContentType());
+            } else if (value instanceof String[]) {
+                fragmentData.setValue((String[]) value);
+                contentElement.setValue(fragmentData);
+            } else if (value instanceof List<?>) {
+                List<?> list = (List<?>) value;
+                if (!list.isEmpty()) {
+                    if (list.get(0) instanceof String) {
+                        fragmentData.setValue(list.toArray(new String[0]));
+                    } else if (list.get(0) instanceof Integer) {
+                        fragmentData.setValue(list.toArray(new Integer[0]));
+                    }
+                }
+                contentElement.setValue(fragmentData);
+            } else {
+                contentElement.setContent(value.toString(), contentElement.getContentType());
+            }
 
-}catch ( ContentFragmentException e) {
-    LOGGER.error("Exception while creating content fragment {}",e.getMessage(), e);
-}
+        } catch (ContentFragmentException e) {
+            LOGGER.error("Exception while creating content fragment {}", e.getMessage(), e);
+        }
     }
-
+    /**
+     * Populates a ContentFragment with values for fields defined by the template.
+     *
+     * @param resolver ResourceResolver to access resources
+     * @param contentFragment The target ContentFragment to populate
+     * @param cfTemplate Template defining the fragment structure
+     * @param fields Map of element names to values for population
+     * @throws ContentFragmentException if population fails
+     */
     @Override
     public void populateContentFragment(final ResourceResolver resolver, final ContentFragment contentFragment, final FragmentTemplate cfTemplate,
                                         Map<String, Object> fields) throws ContentFragmentException {

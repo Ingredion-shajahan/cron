@@ -24,7 +24,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
-
+/**
+ * Implements IngredionProductsService to support product data import from SharePoint
+ * to AEM Content Fragments.
+ */
 @Component(
         service = IngredionProductsService.class,
         immediate = true
@@ -41,15 +44,21 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
     private Region region;
     private LoadingCache<String, Object> cache;
     private volatile String regionName, regionTitle;
-
+    /**
+     * Returns the Region object with current region name and title.
+     * @return Region object representing region config
+     */
     @Override
     public Region getRegion() {
         region = new Region(regionName, regionName, regionTitle);
         LOG.info("regionName {}, regionName {}, regionTitle {}", regionName, regionName, regionTitle);
         return region;
     }
-
-
+    /**
+     * Orchestrates the import of product and configuration data from SharePoint
+     * into corresponding AEM Content Fragments.
+     * Handles mapping, fragment creation, and commits changes with error handling.
+     */
     @Override
     public void importProductData() {
         LOG.info("inside importProductData");
@@ -89,7 +98,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 doCreateContentFragments(attributesMaps, IngredionImporterConstants.ATTRIBUTES_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "attributes");
 
                 documentTypeMaps = getDocTypeAsMap(documentType);
-                doCreateContentFragments(documentTypeMaps, IngredionImporterConstants.DOCTYPE_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "document-type");
+               doCreateContentFragments(documentTypeMaps, IngredionImporterConstants.DOCTYPE_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "document-type");
 
                 productMaps = getProductsAsMap(products);
                 doCreateContentFragments(productMaps, IngredionImporterConstants.PRODUCTS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "products");
@@ -110,6 +119,13 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             resourceResolver.revert();
         }
     }
+
+    /**
+     * Converts a list of Product objects to a list of attribute maps suitable for content fragments.
+     * @param products List of Product instances
+     * @return List of attribute maps for products
+     */
+
     public List<Map<String, Object>> getProductsAsMap(List<Product> products) {
         List<Map<String, Object>> productMap = products.stream().map(product -> {
             Map<String, Object> map = new HashMap<>();
@@ -121,7 +137,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             map.put("product_x0020_name", product.getTitle());
             map.put("document_x0020_type", product.getTaxonomyId());
             //Extract Application IDs
-            /*List<String> applicationIds = product.getApplications()
+            List<String> applicationIds = product.getApplications()
                     .stream()
                     .map(Application::getTitle)
                     .collect(Collectors.toList());
@@ -139,7 +155,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                     .stream()
                     .map(Attribute::getTitle)
                     .collect(Collectors.toList());
-            map.put("attributesId", attributeIds);*/
+            map.put("attributesId", attributeIds);
 
             map.put("brand", product.getBrand());
             map.put("externalUrl", product.getExternalUrl());
@@ -152,7 +168,11 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
         }).collect(Collectors.toList());
         return productMap;
     }
-
+    /**
+     * Converts a list of Attribute objects to a list of attribute maps.
+     * @param attributes List of Attribute instances
+     * @return List of attribute maps for attributes
+     */
     public List<Map<String, Object>> getAttributesAsMap(List<Attribute> attributes) {
         List<Map<String, Object>> attributesMap =  attributes.stream()
                 .map(attr -> {
@@ -170,6 +190,11 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
         return attributesMap;
     }
 
+    /**
+     * Converts a list of Application objects to a list of attribute maps.
+     * @param applications List of Application instances
+     * @return List of attribute maps for applications
+     */
     public List<Map<String, Object>> getApplicationsAsMap(List<Application> applications) {
         List<Map<String, Object>> applicationsMap = applications.stream()
                 .map(app -> {
@@ -182,7 +207,11 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 .collect(Collectors.toList());
         return applicationsMap;
     }
-
+    /**
+     * Converts a list of SubApplication objects to a list of attribute maps.
+     * @param subApplications List of SubApplication instances
+     * @return List of attribute maps for sub-applications
+     */
     public List<Map<String, Object>> getSubApplicationsAsMap(List<SubApplication> subApplications) {
         List<Map<String, Object>> subApplicationsMap = subApplications.stream()
                 .map(sa -> {
@@ -199,6 +228,11 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 .collect(Collectors.toList());
         return subApplicationsMap;
     }
+    /**
+     * Converts a list of DocumentType objects to a list of attribute maps.
+     * @param documentTypes List of DocumentType instances
+     * @return List of attribute maps for document types
+     */
     public List<Map<String, Object>> getDocTypeAsMap(List<DocumentType> documentTypes) {
         List<Map<String, Object>> documentTypeMap =  documentTypes.stream().map(dt -> {
                 Map<String, Object> map = new HashMap<>();
@@ -213,6 +247,17 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             }).collect(Collectors.toList());
         return documentTypeMap;
     }
+
+    /**
+     * Creates or updates AEM Content Fragments for each map in the given list
+     * using provided fragment model, region, and parent path.
+     * @param applicationsMaps List of attribute maps for fragment data
+     * @param cfModelPath Path to Content Fragment model
+     * @param region Region name for content placement
+     * @param parentCfPath Parent path where fragments are created
+     * @throws ContentFragmentException If population or creation fails
+     */
+
     public void doCreateContentFragments(List<Map<String, Object>> applicationsMaps, String cfModelPath, String region, String parentCfPath) throws ContentFragmentException {
         LOG.info("Creating content fragment using content fragment model {}",cfModelPath);
         FragmentTemplate fragmentTemplate = contentFragmentService.getFragmentTpl(resourceResolver, cfModelPath);
@@ -237,14 +282,23 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             LOG.info("Content Fragment {} created at {} ", fragment.getName(),parentCfPath + "/" + region);
         }
     }
-
+    /**
+     * OSGi activation hook that initializes the resource resolver using taxonomyManager subservice.
+     * @param config SharePoint configuration object
+     * @throws LoginException If cannot get a service resource resolver
+     */
     @Activate
     public synchronized void activate(SharePointConfig config) throws LoginException {
         Map<String, Object> param = new HashMap<>();
         param.put(ResourceResolverFactory.SUBSERVICE, "taxonomyManager");
         resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
-        LOG.info("Activation Completed ");
+        LOG.info("Activation Completed for IngredionProductsService ");
     }
+    /**
+     * OSGi activation hook that initializes the resource resolver using taxonomyManager subservice.
+     * @param configuration SharePoint configuration object
+     * @throws LoginException If cannot get a service resource resolver
+     */
 
     @Modified
     public synchronized void modified(SharePointConfig configuration) {
@@ -257,10 +311,14 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
         }
     }
 
+    /**
+     * OSGi deactivation hook which clears out cached data.
+     */
+
     @Deactivate
     public void deactivate() {
         cache = null;
-        LOG.info("SharePoint service deactivated.");
+        LOG.info("IngredionProductsService service deactivated.");
     }
 
 
