@@ -1,26 +1,8 @@
-kind: CDN
-version: '1'
+kind: "CDN"
+version: "1"
 metadata:
   envTypes: ["stage", "prod"]
 data:
-  originSelectors:
-    rules:
-      - name: forward-to-eds
-        when:
-          allOf:
-            # - reqProperty: tier
-            #   equals: publish
-            - reqProperty: domain
-              in: ["www.ingredion.com", "www.ingredion.us"]
-            - reqProperty: path
-              doesNotMatch: "^(/bogus/.*)"
-        action:
-          type: selectOrigin
-          originName: eds-sites
-    origins:
-      - name: eds-sites
-        domain: main--ingredion--aemsites.aem.live
-
   responseTransformations:
     rules:
       - name: debug-header
