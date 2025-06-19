@@ -6,11 +6,21 @@ data:
   # Origin Selectors for routing traffic
   originSelectors:
     rules:
-      - name: eds-origin-rule
+      - name: eds-sites
         when:
           reqProperty: path
-          # match all paths used for EDS site
-          matches: "^(/na/en-us/.*|/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*)"
+          # match regional sites
+          matches: ^/na/en-us/.*
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+
+      - name: eds-assets
+        when:
+          reqProperty: path
+          # match all static asset paths
+          matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*)"
         action:
           type: selectOrigin
           originName: eds-origin
