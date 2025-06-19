@@ -1,0 +1,29 @@
+{
+  "supportedmethods":[
+    "GET",
+    "HEAD",
+    "POST",
+    "DELETE",
+    "PUT"
+  ],
+  "alloworigin":[
+    "https://author-ingredion-stage65.adobecqms.net"
+  ],
+  "alloworiginregexp":[
+    "https://author-ingredion-stage65.adobecqms.net"
+  ],
+  "allowedpaths":[
+    ".*",
+    "/content"
+  ],
+  "supportedheaders":[
+    "Origin",
+    "Accept",
+    "X-Requested-With",
+    "Content-Type",
+    "Access-Control-Request-Method",
+    "Access-Control-Request-Headers",
+    "Authorization",
+    "CSRF-Token"
+  ]
+}
