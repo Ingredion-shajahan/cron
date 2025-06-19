@@ -9,7 +9,7 @@ data:
       - name: eds-origin-rule
         when:
           reqProperty: path
-          matches: ^(/na/en-us/.*|/scripts.*)
+          matches: ^(/na/en-us/.*|/scripts.*|/blocks.*|/fonts.*)
         action:
           type: selectOrigin
           originName: eds-origin
