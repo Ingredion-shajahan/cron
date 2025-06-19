@@ -32,7 +32,7 @@ data:
 
       - name: aem65-origin
         domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
-        forwardHost: true
+        forwardHost: false
         forwardCookie: true
         forwardAuthorization: true
         timeout: 60
@@ -47,4 +47,4 @@ data:
         actions:
           - type: set
             respHeader: X-CDN-version
-            value: "2"
+            value: "3"
