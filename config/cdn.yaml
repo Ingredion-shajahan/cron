@@ -54,9 +54,12 @@ data:
     rules:
       - name: redirect-to-www-ingredion-com
         when:
-          reqProperty: domain
-          # match all ingredient.com, ingredient.us, and www.ingredion.us (no action for www.ingrion.com)
-          matches: "^(ingredion\\.com|ingredion\\.us|www\\.ingredion\\.us)$"
+          allOf:
+            - reqProperty: domain
+              in: ["ingredion.com", "ingredion.us", "www.ingredion.us"]
+            - reqProperty: path
+              # Make sure the path is not the root, as that's handled by the next rule.
+              matches: "^/.+"
         action:
           type: redirect
           status: 301
@@ -64,6 +67,18 @@ data:
             join:
               args: [ { reqProperty: path } ]
               format: "https://www.ingredion.com%s"
+
+      - name: redirect-root-to-default-lang
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us"]
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.ingredion.com/na/en-us/"
 
       - name: normalize-eds-urls
         when:
