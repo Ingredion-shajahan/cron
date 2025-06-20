@@ -10,13 +10,13 @@ data:
         when:
           reqProperty: path
           # match regional sites
-          matches: ^/na/en-us/.*
+          matches: ^/na/en-us($|/.*|\.html$)
         action:
           type: selectOrigin
           originName: eds-origin
           skipCache: false
 
-      - name: eds-assets
+      - name: eds-static-assets
         when:
           reqProperty: path
           # match all static EDS asset paths
