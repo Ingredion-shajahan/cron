@@ -48,20 +48,22 @@ data:
         forwardAuthorization: true
         timeout: 60
 
-  responseTransformations:
+  requestTransformations:
     rules:
-      - name: debug-header
-        when:
-          reqProperty: path
-          matches: .*
-        actions:
-          - type: set
-            respHeader: X-CDN-version
-            value: "4"
-
       - name: remove-forwarded-host
         when: "*"
         actions:
           - type: set
             reqHeader: X-Forwarded-Host
             value: ""
+
+    responseTransformations:
+      rules:
+        - name: debug-header
+          when:
+            reqProperty: path
+            matches: .*
+          actions:
+            - type: set
+              respHeader: X-CDN-version
+              value: "5"
