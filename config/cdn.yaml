@@ -55,7 +55,7 @@ data:
       - name: remove-html-extension
         when:
           reqProperty: path
-            # match all HTML pages except header.plain.html and footer.plain.html
+            # match all /na/en-us*.html pages (except header.plain.html and footer.plain.html)
           matches: "^/na/en-us/(?!footer/footer\\.plain\\.html$|header/header\\.plain\\.html$).+\\.html$"
         action:
           type: redirect
