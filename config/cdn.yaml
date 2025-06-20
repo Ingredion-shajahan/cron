@@ -54,7 +54,7 @@ data:
     rules:
       - name: redirect-to-www-ingredion-com
         when:
-          reqProperty: host
+          reqProperty: domain
           # match all ingredient.com, ingredient.us, and www.ingredion.us (no action for www.ingrion.com)
           matches: "^(ingredion\\.com|ingredion\\.us|www\\.ingredion\\.us)$"
         action:
