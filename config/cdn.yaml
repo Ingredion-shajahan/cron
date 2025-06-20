@@ -9,7 +9,7 @@ data:
       - name: eds-sites
         when:
           reqProperty: path
-          # match regional sites
+          # match regional sites - add others when ready
           matches: "^/na/en-us(?:$|/.*|\\.html$)"
         action:
           type: selectOrigin
@@ -52,6 +52,20 @@ data:
   # Redirects
   redirects:
     rules:
+      - name: add-www-prefix
+        when:
+          reqProperty: host
+          matches: "^(?!www\\.).*"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: replace
+                match: "^https?://"
+                replacement: "https://www."
+
       - name: remove-html-extension
         when:
           reqProperty: path
