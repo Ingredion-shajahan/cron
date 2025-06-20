@@ -10,7 +10,7 @@ data:
         when:
           reqProperty: path
           # match regional sites
-          matches: ^/na/en-us($|/.*|\.html$)
+          matches: "^/na/en-us(?:$|/.*|\\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
