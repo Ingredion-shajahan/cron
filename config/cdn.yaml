@@ -111,3 +111,23 @@ data:
                 match: "\\.html(?=\\?|$)"
                 replacement: ""
 
+  # Request Transformations
+  requestTransformations:
+    removeMarketingParams: true
+    rules:
+      - name: cache-query-params
+        when:
+          # Match any request that has a non-empty query string.
+          reqProperty: queryString
+          matches: ".+"
+        actions:
+          - type: set
+            var: cache_key
+            value:
+              reqProperty: queryString
+          - type: transform
+            var: cache_key
+            op: replace
+            match: ^(.*)$
+            replacement: "eds-cache-\\1"
+
