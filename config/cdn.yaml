@@ -78,7 +78,7 @@ data:
           location:
             reqProperty: url
             transform:
-              - op: lowercase
+              - op: tolower
 
       - name: remove-html-extension
         when:
