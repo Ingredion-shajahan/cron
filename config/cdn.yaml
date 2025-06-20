@@ -65,6 +65,21 @@ data:
               args: [ { reqProperty: path } ]
               format: "https://www.ingredion.com%s"
 
+      - name: force-lowercase-url
+        when:
+          reqProperty: path
+          # This regex matches only if BOTH of the following are true:
+          # 1. The path contains at least one uppercase letter (A-Z).
+          # 2. The path starts with /na/en-us.
+          matches: "^(?=.*[A-Z])\\/na\\/en-us(?:$|\\/.*|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: lowercase
+
       - name: remove-html-extension
         when:
           reqProperty: path
@@ -80,15 +95,3 @@ data:
                 match: "\\.html(?=\\?|$)"
                 replacement: ""
 
-  # Response transformations
-  responseTransformations:
-    rules:
-      # set header version for debugging
-      - name: debug-header
-        when:
-          reqProperty: path
-          matches: .*
-        actions:
-          - type: set
-            respHeader: X-CDN-version
-            value: "3"
