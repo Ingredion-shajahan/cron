@@ -84,35 +84,51 @@ public class ContentFragmentServiceimpl implements ContentFragmentService {
 
     @Override
     public void setContent(final ContentFragment contentFragment, final String fieldName, final Object value) {
+        if (contentFragment == null) {
+            LOGGER.error("ContentFragment is null.");
+            return;
+        }
+        if (fieldName == null || fieldName.trim().isEmpty()) {
+            LOGGER.error("Field name is  null or empty");
+            return;
+        }
+
         final ContentElement contentElement = contentFragment.getElement(fieldName);
-        FragmentData fragmentData = contentFragment.getElement(fieldName).getValue();
+        if (contentElement == null) {
+            LOGGER.error("ContentElement for field '{}' not found.", fieldName);
+            return;
+        }
+        FragmentData fragmentData = contentElement.getValue();
+
         try {
-            if (value instanceof Calendar) {
-                fragmentData.setValue((Calendar) value);
-                contentElement.setValue(fragmentData);
-            } else if (value instanceof Integer) {
-                fragmentData.setValue((Integer) value);
-                contentElement.setValue(fragmentData);
-            } else if (value instanceof Boolean) {
-                fragmentData.setValue((Boolean) value);
-                contentElement.setValue(fragmentData);
-            } else if (value instanceof String) {
-                contentElement.setContent(value.toString(), contentElement.getContentType());
-            } else if (value instanceof String[]) {
-                fragmentData.setValue((String[]) value);
-                contentElement.setValue(fragmentData);
-            } else if (value instanceof List<?>) {
-                List<?> list = (List<?>) value;
-                if (!list.isEmpty()) {
-                    if (list.get(0) instanceof String) {
-                        fragmentData.setValue(list.toArray(new String[0]));
-                    } else if (list.get(0) instanceof Integer) {
-                        fragmentData.setValue(list.toArray(new Integer[0]));
+            if(value != null) {
+                if (value instanceof Calendar) {
+                    fragmentData.setValue((Calendar) value);
+                    contentElement.setValue(fragmentData);
+                } else if (value instanceof Integer) {
+                    fragmentData.setValue((Integer) value);
+                    contentElement.setValue(fragmentData);
+                } else if (value instanceof Boolean) {
+                    fragmentData.setValue((Boolean) value);
+                    contentElement.setValue(fragmentData);
+                } else if (value instanceof String) {
+                    contentElement.setContent(value.toString(), contentElement.getContentType());
+                } else if (value instanceof String[]) {
+                    fragmentData.setValue((String[]) value);
+                    contentElement.setValue(fragmentData);
+                } else if (value instanceof List<?>) {
+                    List<?> list = (List<?>) value;
+                    if (!list.isEmpty()) {
+                        if (list.get(0) instanceof String) {
+                            fragmentData.setValue(list.toArray(new String[0]));
+                        } else if (list.get(0) instanceof Integer) {
+                            fragmentData.setValue(list.toArray(new Integer[0]));
+                        }
                     }
+                    contentElement.setValue(fragmentData);
+                } else {
+                    contentElement.setContent(value.toString(), contentElement.getContentType());
                 }
-                contentElement.setValue(fragmentData);
-            } else {
-                contentElement.setContent(value.toString(), contentElement.getContentType());
             }
 
         } catch (ContentFragmentException e) {

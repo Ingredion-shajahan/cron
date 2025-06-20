@@ -41,6 +41,7 @@ public class ImporterJobScheduler {
         props.put("import_sds", config.import_sds());
         props.put("import_force", config.import_force());
         props.put("import_replicate", config.import_replicate());
+        props.put("import_products", config.import_products());
 
         // Unschedule old jobs if any (using the same topic)
         Collection<ScheduledJobInfo> jobs = jobManager.getScheduledJobs(IMPORTER_JOB_TOPIC, 0, null);

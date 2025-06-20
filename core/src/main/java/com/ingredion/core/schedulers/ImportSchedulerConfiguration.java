@@ -27,4 +27,7 @@ public @interface ImportSchedulerConfiguration {
 
     @AttributeDefinition(name = "Replicate")
     String import_replicate() default "TRUE";
+
+    @AttributeDefinition(name = "Product")
+    String import_products() default "TRUE";
 }
