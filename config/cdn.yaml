@@ -33,23 +33,25 @@ data:
           originName: aem65-origin
           skipCache: false
 
-    origins:
-      - name: eds-origin
-        domain: main--ingredion--aemsites.aem.live
-        forwardHost: false
-        forwardCookie: true
-        forwardAuthorization: true
-        timeout: 60
+  # Origins
+  origins:
+    - name: eds-origin
+      domain: main--ingredion--aemsites.aem.live
+      forwardHost: false
+      forwardCookie: true
+      forwardAuthorization: true
+      timeout: 60
 
-      - name: aem65-origin
-        domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
-        forwardHost: true
-        forwardCookie: true
-        forwardAuthorization: true
-        timeout: 60
+    - name: aem65-origin
+      domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
+      forwardHost: true
+      forwardCookie: true
+      forwardAuthorization: true
+      timeout: 60
 
   # Redirects
   redirects:
+    rules:
       - name: remove-html-extension
         when:
           reqProperty: path
@@ -64,6 +66,7 @@ data:
                 match: \.html(?=\?|$)
                 replacement: ""
 
+  # Response transformations
   responseTransformations:
     rules:
       # set header version for debugging
