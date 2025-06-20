@@ -43,7 +43,8 @@ data:
         timeout: 60
 
       - name: aem65-origin
-        domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
+        #domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
+        domain: https://publish1uswest1-b80.prod.ingredion.adobecqms.net
         forwardHost: true
         forwardCookie: true
         forwardAuthorization: true
