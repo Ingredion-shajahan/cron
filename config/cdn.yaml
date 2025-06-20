@@ -10,7 +10,7 @@ data:
         when:
           reqProperty: path
           # match regional sites
-          matches: "^/na/en-us(?:$|/.*|\\.html$)"
+          matches: "^/na/en-us($|/.*|\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
@@ -55,7 +55,7 @@ data:
       - name: remove-html-extension
         when:
           reqProperty: path
-          matches: "^/na/en-us/.+\.html$"
+          matches: ^/na/en-us/.+\.html$
         action:
           type: redirect
           status: 301
@@ -63,7 +63,7 @@ data:
             reqProperty: url
             transform:
               - op: replace
-                match: "\.html(?=\?|$)"
+                match: \.html(?=\?|$)
                 replacement: ""
 
   # Response transformations
