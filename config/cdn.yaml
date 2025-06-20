@@ -65,13 +65,11 @@ data:
               args: [ { reqProperty: path } ]
               format: "https://www.ingredion.com%s"
 
-      - name: force-lowercase-url
+      - name: normalize-eds-urls
         when:
           reqProperty: path
-          # This regex matches only if BOTH of the following are true:
-          # 1. The path contains at least one uppercase letter (A-Z).
-          # 2. The path starts with /na/en-us.
-          matches: "^(?=.*[A-Z])\\/na\\/en-us(?:$|\\/.*|\\.html$)"
+          # Match if the path is under /na/en-us and contains an uppercase letter OR an underscore
+          matches: "^/na/en-us/.*([A-Z]|_).*"
         action:
           type: redirect
           status: 301
@@ -79,11 +77,14 @@ data:
             reqProperty: url
             transform:
               - op: tolower
+              - op: replace
+                match: "_"
+                replacement: "-"
 
       - name: remove-html-extension
         when:
           reqProperty: path
-            # match all /na/en-us*.html pages and ignore anything ".plain.html"
+            # Match all /na/en-us*.html pages and ignore anything ".plain.html"
           matches: "^/na/en-us/(?!.*\\.plain\\.html$).+\\.html$"
         action:
           type: redirect
