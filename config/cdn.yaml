@@ -33,21 +33,23 @@ data:
           originName: aem65-origin
           skipCache: false
 
-    origins:
-      - name: eds-origin
-        domain: main--ingredion--aemsites.aem.live
-        forwardHost: false
-        forwardCookie: true
-        forwardAuthorization: true
-        timeout: 60
+  # Origin definitions
+  origins:
+    - name: eds-origin
+      domain: main--ingredion--aemsites.aem.live
+      forwardHost: false
+      forwardCookie: true
+      forwardAuthorization: true
+      timeout: 60
 
-      - name: aem65-origin
-        domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
-        forwardHost: true
-        forwardCookie: true
-        forwardAuthorization: true
-        timeout: 60
+    - name: aem65-origin
+      domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
+      forwardHost: true
+      forwardCookie: true
+      forwardAuthorization: true
+      timeout: 60
 
+  # Remove forwarded host from requests
   requestTransformations:
     rules:
       - name: remove-forwarded-host
@@ -57,13 +59,14 @@ data:
             reqHeader: X-Forwarded-Host
             value: ""
 
-    responseTransformations:
-      rules:
-        - name: debug-header
-          when:
-            reqProperty: path
-            matches: .*
-          actions:
-            - type: set
-              respHeader: X-CDN-version
-              value: "5"
+# Use to debug CDN version in response headers
+#  responseTransformations:
+#    rules:
+#      - name: debug-header
+#        when:
+#          reqProperty: path
+#          matches: .*
+#        actions:
+#          - type: set
+#            respHeader: X-CDN-version
+#            value: "5"
