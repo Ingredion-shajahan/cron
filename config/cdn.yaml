@@ -59,14 +59,3 @@ data:
             reqHeader: X-Forwarded-Host
             value: ""
 
-# Use to debug CDN version in response headers
-#  responseTransformations:
-#    rules:
-#      - name: debug-header
-#        when:
-#          reqProperty: path
-#          matches: .*
-#        actions:
-#          - type: set
-#            respHeader: X-CDN-version
-#            value: "5"
