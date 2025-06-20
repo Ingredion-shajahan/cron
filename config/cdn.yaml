@@ -16,7 +16,7 @@ data:
           originName: eds-origin
           skipCache: false
 
-      - name: eds-static-assets
+      - name: eds-assets
         when:
           reqProperty: path
           # match all static EDS asset paths
@@ -33,29 +33,29 @@ data:
           originName: aem65-origin
           skipCache: false
 
-  # Origin definitions
-  origins:
-    - name: eds-origin
-      domain: main--ingredion--aemsites.aem.live
-      forwardHost: false
-      forwardCookie: true
-      forwardAuthorization: true
-      timeout: 60
+    origins:
+      - name: eds-origin
+        domain: main--ingredion--aemsites.aem.live
+        forwardHost: false
+        forwardCookie: true
+        forwardAuthorization: true
+        timeout: 60
 
-    - name: aem65-origin
-      domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
-      forwardHost: true
-      forwardCookie: true
-      forwardAuthorization: true
-      timeout: 60
+      - name: aem65-origin
+        domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
+        forwardHost: true
+        forwardCookie: true
+        forwardAuthorization: true
+        timeout: 60
 
-  # Remove forwarded host from requests
-  requestTransformations:
+  responseTransformations:
     rules:
-      - name: remove-forwarded-host
-        when: "*"
+      # set header version for debugging
+      - name: debug-header
+        when:
+          reqProperty: path
+          matches: .*
         actions:
           - type: set
-            reqHeader: X-Forwarded-Host
-            value: ""
-
+            respHeader: X-CDN-version
+            value: "3"
