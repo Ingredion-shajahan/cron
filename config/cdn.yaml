@@ -48,6 +48,22 @@ data:
         forwardAuthorization: true
         timeout: 60
 
+  # Redirects
+  redirects:
+      - name: remove-html-extension
+        when:
+          reqProperty: path
+          matches: ^/na/en-us/.+\.html$
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: replace
+                match: \.html(?=\?|$)
+                replacement: ""
+
   responseTransformations:
     rules:
       # set header version for debugging
