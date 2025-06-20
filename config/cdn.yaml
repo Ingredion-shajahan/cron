@@ -52,19 +52,18 @@ data:
   # Redirects
   redirects:
     rules:
-      - name: add-www-prefix
+      - name: redirect-to-www-ingredion-com
         when:
           reqProperty: host
-          matches: "^(?!www\\.).*"
+          # match all ingredient.com, ingredient.us, and www.ingredion.us (no action for www.ingrion.com)
+          matches: "^(ingredion\\.com|ingredion\\.us|www\\.ingredion\\.us)$"
         action:
           type: redirect
           status: 301
           location:
-            reqProperty: url
-            transform:
-              - op: replace
-                match: "^https?://"
-                replacement: "https://www."
+            join:
+              args: [ { reqProperty: path } ]
+              format: "https://www.ingredion.com%s"
 
       - name: remove-html-extension
         when:
