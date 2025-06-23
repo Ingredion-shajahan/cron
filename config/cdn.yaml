@@ -145,11 +145,11 @@ data:
   # Response Transformations
   responseTransformations:
     rules:
-      - name: cache-json-responses
+      - name: set-cache-control-json
         when:
-          reqProperty: path like: "/content/*.json"
+          reqProperty: path
+          matches: "^/content/.*\\.json($|\\?)"
         actions:
           - type: set
             respHeader: Surrogate-Control
-            value: max-age=600
-
+            value: "public, max-age=600"
