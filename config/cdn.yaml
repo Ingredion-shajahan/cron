@@ -43,9 +43,8 @@ data:
         timeout: 60
 
       - name: aem65-origin
-        #domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
-        # temp - bypass dispatcer for testing
-        domain: ingredion-stage65.adobecqms.net
+        # stage - domain: ingredion-stage65.adobecqms.net
+        domain: ingredion65prod.adobecqms.net
         forwardHost: false
         forwardCookie: true
         forwardAuthorization: true
