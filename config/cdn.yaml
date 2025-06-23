@@ -9,8 +9,8 @@ data:
       - name: eds-sites
         when:
           reqProperty: path
-          # Match anything under /na/en-us, including .html and files like footer.plain.html
-          matches: "^/na/en-us(?:$|/.*)"
+          # match regional sites - add others when ready
+          matches: "^/na/en-us(?:$|/.*|\\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
@@ -85,9 +85,9 @@ data:
       - name: normalize-eds-urls
         when:
           reqProperty: path
-          # Match if the path is under /na/en-us and contains an uppercase letter OR an underscore
-          # todo add regex for special charaters
-          matches: "^/na/en-us/.*([A-Z]|_).*"
+          # matches any path under /na/en-us/ that contains an uppercase letter or underscore,
+          # EXCEPT if the path contains "media_"
+          matches: "^/na/en-us/(?!.*media_).*([A-Z]|_).*"
         action:
           type: redirect
           status: 301
