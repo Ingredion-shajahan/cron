@@ -9,8 +9,9 @@ data:
       - name: eds-sites
         when:
           reqProperty: path
-          # match regional sites - add others when ready
-          matches: "^/na/en-us(?:$|/.*|\\.html$)"
+          # Match clean URLs and .html pages under /na/en-us
+          # This does NOT include static assets like /media-*.jpg — those are handled in the eds-assets rule
+          matches: "^/na/en-us(?:$|/[^.]*$|/[^.]*\\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
@@ -114,5 +115,23 @@ data:
                 match: "\\.html(?=\\?|$)"
                 replacement: ""
 
-
+  # Request Transformations
+  requestTransformations:
+    removeMarketingParams: true
+    rules:
+      - name: cache-query-params
+        when:
+          # Match any request that has a non-empty query string.
+          reqProperty: queryString
+          matches: ".+"
+        actions:
+          - type: set
+            var: cache_key
+            value:
+              reqProperty: queryString
+          - type: transform
+            var: cache_key
+            op: replace
+            match: ^(.*)$
+            replacement: "eds-cache-\\1"
 
