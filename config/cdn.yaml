@@ -45,7 +45,7 @@ data:
       - name: aem65-origin
         #domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
         # temp - bypass dispatcer for testing
-        domain: publish1uswest1-b80.prod.ingredion.adobecqms.net
+        domain: ingredion-stage65-1336846465.us-west-1.elb.amazonaws.com
         forwardHost: false
         forwardCookie: true
         forwardAuthorization: true
@@ -86,6 +86,7 @@ data:
         when:
           reqProperty: path
           # Match if the path is under /na/en-us and contains an uppercase letter OR an underscore
+          # todo add regex for special charaters
           matches: "^/na/en-us/.*([A-Z]|_).*"
         action:
           type: redirect
