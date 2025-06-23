@@ -9,9 +9,8 @@ data:
       - name: eds-sites
         when:
           reqProperty: path
-          # Match clean URLs and .html pages under /na/en-us
-          # This does NOT include static assets like /media-*.jpg — those are handled in the eds-assets rule
-          matches: "^/na/en-us(?:$|/[^.]*$|/[^.]*\\.html$)"
+          # Match anything under /na/en-us, including .html and files like footer.plain.html
+          matches: "^/na/en-us(?:$|/.*)"
         action:
           type: selectOrigin
           originName: eds-origin
