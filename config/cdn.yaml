@@ -152,4 +152,5 @@ data:
         actions:
           - type: set
             respHeader: Surrogate-Control
-            value: "public, max-age=600"
+            # cache for 10 minutes
+            value: "max-age=600"
