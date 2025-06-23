@@ -39,7 +39,7 @@ data:
         domain: main--ingredion--aemsites.aem.live
         forwardHost: false
         forwardCookie: true
-        forwardAuthorization: true
+        forwardAuthorization: false
         timeout: 60
 
       - name: aem65-origin
@@ -47,7 +47,7 @@ data:
         domain: ingredion65prod.adobecqms.net
         forwardHost: false
         forwardCookie: true
-        forwardAuthorization: true
+        forwardAuthorization: false
         timeout: 60
 
   # Redirects
@@ -148,9 +148,9 @@ data:
       - name: set-cache-control-json
         when:
           reqProperty: path
-          matches: "^/content/.*\\.json($|\\?)"
+          matches: "^/content/ingredion-com.*\\.json($|\\?)"
         actions:
           - type: set
             respHeader: Surrogate-Control
             # cache for 10 minutes
-            value: "max-age=600"
+            value: "public,max-age=600"
