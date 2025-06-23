@@ -142,3 +142,15 @@ data:
             match: ^(.*)$
             replacement: "eds-cache-\\1"
 
+  # Response Transformations
+  responseTransformations:
+    rules:
+      - name: set-cache-control-json
+        when:
+          reqProperty: path
+          matches: "\\.json$"
+        actions:
+          - type: set
+            respHeader: Cache-Control
+            value: "public, max-age=600"
+
