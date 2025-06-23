@@ -163,7 +163,11 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
         } else {
             // Technical Document Handling
+
+            assetResource = regionFolder.getChild(name);
+
             if (assetResource != null) {
+                LOG.info("Asset resource in tech doc: {}", assetResource.getPath());
                 if (force) {
                     status = ImportStatus.UPDATED;
                     LOG.info("Force updating existing technical document: {}", assetResource.getPath());
