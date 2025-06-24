@@ -59,6 +59,7 @@ public class DefaultImporterReplicationService implements ImporterReplicationSer
     public void replicate(List<ImporterResult> results) {
         Map<String, Object> param = new HashMap<>();
         param.put(ResourceResolverFactory.SUBSERVICE, "importerReplicationService");
+        LOG.info("Replicating {} importer results out", results.size());
         try(ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(param)){
             LOG.info("Replicating {} importer results", results.size());
             Session session = resourceResolver.adaptTo(Session.class);

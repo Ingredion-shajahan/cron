@@ -163,7 +163,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
-
+            LOG.info("Inside replication - {} ", options.isReplicate());
             replicationService.replicate(results);
         }
 
