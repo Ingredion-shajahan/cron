@@ -10,7 +10,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              equals: "www.ingredion.com"
+              in: ["www.ingredion.com"]
             - reqProperty: path
               matches: "^/na/en-us(?:$|/.*|\\.html$)"
         action:
@@ -22,7 +22,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              equals: "www.ingredion.com"
+              in: ["www.ingredion.com"]
             - reqProperty: path
               matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*)"
         action:
@@ -34,9 +34,9 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              equals: "www.ingredion.com"
+              in: ["www.ingredion.com"]
             - reqProperty: path
-              matches: "*" 
+              matches: "*"
         action:
           type: selectOrigin
           originName: aem65-origin
