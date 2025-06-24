@@ -2,6 +2,7 @@ package com.ingredion.core.helpers;
 
 import com.day.cq.i18n.I18n;
 import com.ingredion.core.bean.CategoryType;
+import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.Application;
 import com.ingredion.core.services.taxonomy.models.Attribute;
 import com.ingredion.core.services.taxonomy.models.Region;
@@ -199,11 +200,11 @@ public class SearchHelper {
         return dictionary;
     }
 
-    public List<CategoryType> getApplications(Region region, TaxonomyManager taxonomyManager) {
+    public List<CategoryType> getApplications(Region region, IngredionSharePointService sharepointService) {
         if (log.isTraceEnabled()) {
             log.trace("Getting Applications from region {}", region.getName());
         }
-        List<Application> applications = taxonomyManager.getApplications(region);
+        List<Application> applications = sharepointService.getApplications();
         List<CategoryType> applicationList = null;
         if (null != applications) {
             applicationList = applications.stream().map(app -> {
@@ -211,9 +212,9 @@ public class SearchHelper {
                 return type;
             }).collect(Collectors.toList());
             for (CategoryType application : applicationList) {
-                List<CategoryType> subApplications = getSubApplications(region, application.getKey(), taxonomyManager);
+                List<CategoryType> subApplications = getSubApplications(region, application.getKey(), sharepointService);
                 for (CategoryType subApplication : subApplications) {
-                    List<CategoryType> productTypes = getAttributes(region, subApplication.getKey(), taxonomyManager);
+                    List<CategoryType> productTypes = getAttributes(region, subApplication.getKey(), sharepointService);
                     subApplication.setChildren(productTypes);
                 }
                 application.setChildren(subApplications);
@@ -230,11 +231,11 @@ public class SearchHelper {
         return applicationList;
     }
 
-    public List<CategoryType> getSubApplications(Region region, int applicationId, TaxonomyManager taxonomyManager) {
+    public List<CategoryType> getSubApplications(Region region, int applicationId, IngredionSharePointService sharepointService) {
         if (log.isTraceEnabled()) {
             log.trace("Getting SubApplications from region {} and application {}.", region.getName(), applicationId);
         }
-        List<SubApplication> subApplications = taxonomyManager.getSubApplications(region);
+        List<SubApplication> subApplications = sharepointService.getSubApplications();
         List<SubApplication> cleanedSubApplications = new ArrayList<SubApplication>();
         List<CategoryType> subApplicationList = null;
         if (null != subApplications) {
@@ -275,11 +276,12 @@ public class SearchHelper {
         return subApplicationList;
     }
 
-    public List<CategoryType> getAttributes(Region region, int subApplicationID, TaxonomyManager taxonomyManager) {
+    public List<CategoryType> getAttributes(Region region, int subApplicationID,
+                                            IngredionSharePointService taxonomyManager) {
         if (log.isTraceEnabled()) {
             log.trace("Getting Attributes from region {} and subapplication {}.", region.getName(), subApplicationID);
         }
-        List<Attribute> attributes = taxonomyManager.getAttributes(region);
+        List<Attribute> attributes = taxonomyManager.getAttributes();
         List<CategoryType> attributeList = null;
         if (null != attributes) {
             attributeList = new ArrayList<>();

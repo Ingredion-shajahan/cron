@@ -2,7 +2,9 @@ package com.ingredion.core.servlets;
 
 import com.day.cq.wcm.api.NameConstants;
 import com.ingredion.core.models.basePageProperties.impl.Locale;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.region.RegionPageService;
+import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
 import com.ingredion.core.util.GlobalUtil;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.product.ProductPageManager;
@@ -30,14 +32,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-@Component(service = {Servlet.class})
-@SlingServletResourceTypes(
-        resourceTypes = NameConstants.NT_PAGE,
-        methods = HttpConstants.METHOD_GET,
-        selectors = IngredionConstants.INGREDIENT_SEARCH_TYPEAHEAD_SELECTOR,
-        extensions = IngredionConstants.JSON_EXTENSION)
-@ServiceDescription("Ingredion Search Typeahead ")
-
+@Component(service = {Servlet.class},
+        property = {
+                "sling.servlet.paths=/bin/typeahead",
+                "sling.servlet.selectors=" +IngredionConstants.INGREDIENT_SEARCH_TYPEAHEAD_SELECTOR,
+                "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION,
+                "sling.servlet.methods=" + HttpConstants.METHOD_GET
+        }
+)
+@ServiceDescription("Ingredion Search Typeahead")
 public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
 
     private static final long serialVersionUID = 1L;
@@ -48,11 +51,13 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
     RegionPageService regionPageService;
 
     @Reference
-    ProductPageManager productPageManager;
+    ProductManager productPageManager;
 
     @Override
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {
+        String[] selectors = req.getRequestPathInfo().getSelectors();
+        Region region = null;
         try {
             String requestPath = req.getPathInfo();
             requestPath = requestPath.substring(0, requestPath.indexOf("."));
@@ -62,19 +67,23 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
                 req.setAttribute(Locale.LOCALE_REQUEST_ATTRIBUTE_NAME, locale);
             }
 
-            List<ProductPage> results = new ArrayList<>();
+            List<ProductContentFragment> results = new ArrayList<>();
             final Resource resource = req.getResource();
-            Region region = regionPageService.getRegion(req);
+
+            if (selectors.length == 2 && "typeahead".equals(selectors[1])) {
+                String regionName = selectors[0];
+                region = new Region(regionName,regionName,regionName);
+            }
             results = productPageManager.getProductPages(region);
 
-            Collections.sort(results, (p1, p2) -> p1.getPage().getTitle().compareTo(p2.getPage().getTitle()));
+            Collections.sort(results, (p1, p2) -> p1.getProduct().getTitle().compareTo(p2.getProduct().getTitle()));
             JSONArray productDetailsJsonArray = new JSONArray();
-            for (ProductPage productPage : results) {
+            for (ProductContentFragment  productPage : results) {
                 JSONObject productDetailsJson = new JSONObject();
-                productDetailsJson.put("path", productPage.getPage().getPath());
+               productDetailsJson.put("path", productPage.getCfResource().getPath());
                 productDetailsJson.put("name", productPage.getProduct().getTitle());
                 productDetailsJson.put("id", productPage.getProduct().getId());
-                productDetailsJson.put("href", GlobalUtil.linkify(requestPath, resource.getResourceResolver(), productPage.getPage().getPath()));
+                productDetailsJson.put("href", GlobalUtil.linkify(requestPath, resource.getResourceResolver(), productPage.getCfResource().getPath()));
                 productDetailsJsonArray.put(productDetailsJson);
             }
             resp.setContentType("application/json");
