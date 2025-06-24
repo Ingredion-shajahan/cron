@@ -36,7 +36,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/*"
+              matches: ".*"
         action:
           type: selectOrigin
           originName: aem65-origin
