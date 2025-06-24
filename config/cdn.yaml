@@ -9,8 +9,10 @@ data:
       - name: eds-sites
         when:
           allOf:
-            - { reqProperty: domain, equals: "www.ingredion.com" }
-            - { reqProperty: path, matches: "^/na/en-us(?:$|/.*|\\.html$)" }
+            - reqProperty: domain
+              equals: "www.ingredion.com"
+            - reqProperty: path
+              matches: "^/na/en-us(?:$|/.*|\\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
@@ -19,8 +21,10 @@ data:
       - name: eds-assets
         when:
           allOf:
-            - { reqProperty: domain, equals: "www.ingredion.com" }
-            - { reqProperty: path, matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*)" }
+            - reqProperty: domain
+              equals: "www.ingredion.com"
+            - reqProperty: path
+              matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*)"
         action:
           type: selectOrigin
           originName: eds-origin
@@ -29,8 +33,10 @@ data:
       - name: aem65-origin-rule
         when:
           allOf:
-            - { reqProperty: domain, equals: "www.ingredion.com" }
-            - { reqProperty: path, matches: "*" }
+            - reqProperty: domain
+              equals: "www.ingredion.com"
+            - reqProperty: path
+              matches: "*" 
         action:
           type: selectOrigin
           originName: aem65-origin
