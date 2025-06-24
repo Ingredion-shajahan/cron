@@ -9,8 +9,8 @@ data:
       - name: eds-sites
         when:
           allOf:
-            - reqProperty: domain
-              in: ["www.ingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
             - reqProperty: path
               matches: "^/na/en-us(?:$|/.*|\\.html$)"
         action:
@@ -21,8 +21,8 @@ data:
       - name: eds-assets
         when:
           allOf:
-            - reqProperty: domain
-              in: ["www.ingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
             - reqProperty: path
               matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*)"
         action:
@@ -33,10 +33,10 @@ data:
       - name: aem65-origin-rule
         when:
           allOf:
-            - reqProperty: domain
-              in: ["www.ingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
             - reqProperty: path
-              matches: "*"
+              matches: "^/*"
         action:
           type: selectOrigin
           originName: aem65-origin
@@ -67,6 +67,8 @@ data:
           allOf:
             - reqProperty: domain
               in: ["ingredion.com", "ingredion.us", "www.ingredion.us"]
+            - reqProperty: tier
+              matches: "publish"
             - reqProperty: path
               # Make sure the path is not the root, as that's handled by the next rule.
               matches: "^/.+"
@@ -83,6 +85,8 @@ data:
           allOf:
             - reqProperty: domain
               in: ["www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us"]
+            - reqProperty: tier
+              matches: "publish"
             - reqProperty: path
               matches: "^/$"
         action:
@@ -92,10 +96,13 @@ data:
 
       - name: normalize-eds-urls
         when:
-          reqProperty: path
-          # matches any path under /na/en-us/ that contains an uppercase letter or underscore,
-          # EXCEPT if the path contains "media_"
-          matches: "^/na/en-us/(?!.*media_).*([A-Z]|_).*"
+          - allOf:
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/en-us/ that contains an uppercase letter or underscore,
+              # EXCEPT if the path contains "media_"
+              matches: "^/na/en-us/(?!.*media_).*([A-Z]|_).*"
         action:
           type: redirect
           status: 301
@@ -109,9 +116,12 @@ data:
 
       - name: remove-html-extension
         when:
-          reqProperty: path
-          # Match all /na/en-us*.html pages and ignore anything ".plain.html"
-          matches: "^/na/en-us/(?!.*\\.plain\\.html$).+\\.html$"
+          - allOf:
+              - reqProperty: tier
+                matches: "publish"
+              - reqProperty: path
+                # Match all /na/en-us*.html pages and ignore anything ".plain.html"
+                matches: "^/na/en-us/(?!.*\\.plain\\.html$).+\\.html$"
         action:
           type: redirect
           status: 301
@@ -124,8 +134,11 @@ data:
 
       - name: redirect-en-us-html-to-folder
         when:
-          reqProperty: path
-          matches: "^/na/en-us\\.html$"
+          - allOf:
+              - reqProperty: tier
+                matches: "publish"
+              - reqProperty: path
+                matches: "^/na/en-us\\.html$"
         action:
           type: redirect
           status: 301
