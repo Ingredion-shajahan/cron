@@ -162,7 +162,7 @@ data:
             var: cache_key
             op: replace
             match: ^(.*)$
-            replacement: "eds-cache-\1"
+            replacement: "eds-cache-\\1"
           - type: set
             reqHeader: X-Cache-Key
             value:
