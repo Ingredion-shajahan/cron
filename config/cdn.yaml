@@ -42,16 +42,15 @@ data:
         domain: main--ingredion--aemsites.aem.live
         forwardHost: false
         forwardCookie: true
-        forwardAuthorization: true
+        forwardAuthorization: false
         timeout: 60
 
       - name: aem65-origin
-        #domain: ingredion65prod-1760388735.us-west-1.elb.amazonaws.com
-        # temp - bypass dispatcer for testing
-        domain: ingredion-stage65-1336846465.us-west-1.elb.amazonaws.com
+        # stage - domain: ingredion-stage65.adobecqms.net
+        domain: ingredion65prod.adobecqms.net
         forwardHost: false
         forwardCookie: true
-        forwardAuthorization: true
+        forwardAuthorization: false
         timeout: 60
 
   # Redirects
@@ -88,9 +87,9 @@ data:
       - name: normalize-eds-urls
         when:
           reqProperty: path
-          # Match if the path is under /na/en-us and contains an uppercase letter OR an underscore
-          # todo add regex for special charaters
-          matches: "^/na/en-us/.*([A-Z]|_).*"
+          # matches any path under /na/en-us/ that contains an uppercase letter or underscore,
+          # EXCEPT if the path contains "media_"
+          matches: "^/na/en-us/(?!.*media_).*([A-Z]|_).*"
         action:
           type: redirect
           status: 301
@@ -105,7 +104,7 @@ data:
       - name: remove-html-extension
         when:
           reqProperty: path
-            # Match all /na/en-us*.html pages and ignore anything ".plain.html"
+          # Match all /na/en-us*.html pages and ignore anything ".plain.html"
           matches: "^/na/en-us/(?!.*\\.plain\\.html$).+\\.html$"
         action:
           type: redirect
@@ -116,6 +115,15 @@ data:
               - op: replace
                 match: "\\.html(?=\\?|$)"
                 replacement: ""
+
+      - name: redirect-en-us-html-to-folder
+        when:
+          reqProperty: path
+          matches: "^/na/en-us\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/en-us/"
 
   # Request Transformations
   requestTransformations:
@@ -137,3 +145,15 @@ data:
             match: ^(.*)$
             replacement: "eds-cache-\\1"
 
+  # Response Transformations
+  responseTransformations:
+    rules:
+      - name: set-cache-control-json
+        when:
+          reqProperty: path
+          matches: "^/content/ingredion-com.*\\.json($|\\?)"
+        actions:
+          - type: set
+            respHeader: Surrogate-Control
+            # cache for 10 minutes
+            value: "public,max-age=600"
