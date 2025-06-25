@@ -2,6 +2,7 @@ package com.ingredion.core.servlets;
 
 import com.day.cq.wcm.api.Page;
 import com.day.cq.wcm.api.PageManager;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.region.RegionPageService;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -31,22 +32,23 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-@Component(service = Servlet.class,
-        property = {Constants.SERVICE_DESCRIPTION + "=Ingredient Technical Documents Download",
-                "sling.servlet.methods=" + HttpConstants.METHOD_GET,
-                "sling.servlet.selectors=" + "download",
-                "sling.servlet.resourceTypes=" + IngredionConstants.RESOURCE_TYPE_SDS_DOCUMENTS_LIST,
-                "sling.servlet.extensions=" + "zip"}
-
+@Component(
+        service = Servlet.class,
+        property = {
+                "sling.servlet.paths=/bin/sdsAssets",
+                "sling.servlet.methods=GET",
+                "sling.servlet.selectors=download",
+                "sling.servlet.extensions=zip",
+                "service.description=Ingredient SDS Documents Download"
+        }
 )
+
 public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
     protected final Logger log = LoggerFactory.getLogger(this.getClass());
-    @Reference
-    RegionPageService regionPageService;
 
     @Reference
-    ProductPageManager productPageManager;
+    ProductManager productPageManager;
 
     @Reference
     IngredionAssetManager assetManager;
@@ -57,18 +59,18 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) throws ServletException, IOException {
         try {
-            final Resource resource = req.getResource();
-            Region region = regionPageService.getRegion(req);
-            PageManager pageManager = resource.getResourceResolver().adaptTo(PageManager.class);
-            Page currentPage = pageManager.getContainingPage(resource);
+            String[] selectors = req.getRequestPathInfo().getSelectors();
+            Region region = null;
+            if (selectors.length == 2 && "download".equals(selectors[1])) {
+                String regionName = selectors[0];
+                region = new Region(regionName,regionName,regionName);
+            }
             List<SdsAsset> sdsDocumentAssets = null;
             String productId = req.getParameter("productId");
-            if (productId == null) {
-                productId = currentPage.getProperties().get(IngredionConstants.PROPERTY_ID).toString();
-            }
+
             if (!productId.isEmpty()) {
                 int productIdInInt = Integer.parseInt(productId);
-                List<ProductPage> productPageList = productPageManager.getProductPages(region);
+                List<ProductContentFragment> productPageList = productPageManager.getProductPages(region);
                 product = productPageList.stream()
                         .filter(product -> product.getProduct().getId().equals(productIdInInt))
                         .findAny()

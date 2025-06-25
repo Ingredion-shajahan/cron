@@ -7,6 +7,7 @@ import com.day.cq.wcm.api.PageManager;
 import com.google.gson.JsonObject;
 import com.ingredion.core.helpers.SearchRepository;
 import com.ingredion.core.models.basePageProperties.impl.Locale;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.region.RegionPageService;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -47,7 +48,7 @@ public class SearchListingIngredientFinderServlet extends SlingSafeMethodsServle
     RegionPageService regionPageService;
 
     @Reference
-    ProductPageManager productPageManager;
+    ProductManager productPageManager;
 
     @Reference
     IngredionAssetManager assetManager;

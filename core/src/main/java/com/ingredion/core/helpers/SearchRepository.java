@@ -1,5 +1,6 @@
 package com.ingredion.core.helpers;
 
+import com.adobe.cq.wcm.core.components.models.contentfragment.ContentFragment;
 import com.day.cq.dam.api.Asset;
 import com.day.cq.i18n.I18n;
 import com.day.cq.search.PredicateGroup;
@@ -23,7 +24,9 @@ import com.ingredion.core.helpers.builders.ContentSearchBuilder;
 import com.ingredion.core.helpers.builders.DocumentSearchBuilder;
 import com.ingredion.core.helpers.builders.EventSearchBuilder;
 import com.ingredion.core.helpers.builders.IngredientSearchBuilder;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.region.RegionPageService;
+import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
 import com.ingredion.core.util.GlobalUtil;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -59,16 +62,17 @@ import static com.day.cq.search.Predicate.SORT_ASCENDING;
 import static com.day.cq.search.Predicate.SORT_DESCENDING;
 
 public class SearchRepository {
+
     private final Logger log = LoggerFactory.getLogger(this.getClass());
     Gson gson = new Gson();
 
-    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductPageManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req, I18n i18n) throws RepositoryException {
+    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req, I18n i18n) throws RepositoryException {
         return GetIngredientListingItems(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, req, i18n, false);
     }
 
-    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductPageManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req, I18n i18n, boolean allowEmptySearch) throws RepositoryException {
+    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req, I18n i18n, boolean allowEmptySearch) throws RepositoryException {
         JsonObject ingredientListingJsonObject = new JsonObject();
-        Region region = regionPageService.getRegion(req);
+        Region region = new Region("na","na","na");
 
         IngredientSearchBuilder ingredientSearchBuilder = createIngredientSearchBuilder(req, region);
         SearchResult result = executeIngredientSearch(queryBuilder, req, ingredientSearchBuilder, false, allowEmptySearch);
@@ -101,8 +105,8 @@ public class SearchRepository {
         ingredientListingJsonObject.addProperty("paginationCount", numberOfPages);
         ingredientListingJsonObject.add("facets", gson.toJsonTree(facetsJsonObject));
         ingredientListingJsonObject.add("appliedFacets", gson.toJsonTree(ingredientSearchBuilder.getAppliedFacetsJsonList()));
-        ingredientListingJsonObject.add("results", gson.toJsonTree(resultJsonObject));
-        ingredientListingJsonObject.add("textDictionary", gson.toJsonTree(searchHelper.listingPageDictionary(i18n, noResultMessage)));
+       ingredientListingJsonObject.add("results", gson.toJsonTree(resultJsonObject));
+       // ingredientListingJsonObject.add("textDictionary", gson.toJsonTree(searchHelper.listingPageDictionary(i18n, noResultMessage)));
         return ingredientListingJsonObject;
     }
 
@@ -120,8 +124,8 @@ public class SearchRepository {
         if (req.getParameter("perPage") != null) {
             pageSize = Integer.parseInt(req.getParameter("perPage"));
         }
-        String ingredientSearchPath = IngredionConstants.INGREDIENT_PATH + IngredionConstants.SLASH + region.getName();
-
+       // String ingredientSearchPath = IngredionConstants.INGREDIENT_PATH + IngredionConstants.SLASH + region.getName();
+        String ingredientSearchPath = "/content/dam/content-fragments/products/na";
         List<String> applicationIdList = new ArrayList<String>();
         List<AppliedFacets> appliedFacetsJsonList = new ArrayList<>();
         if (applicationId != null && !StringUtils.isEmpty(applicationId)) {
@@ -166,65 +170,67 @@ public class SearchRepository {
             // No longer allow for empty query searches.
             return null;
         }
-        predicate.put("path", ingredientSearchBuilder.getIngredientSearchPath());
-        predicate.put("type", "cq:Page");
-        predicate.put("property", "jcr:content/cq:template");
-        predicate.put("property.value", "/conf/ingredion-com/settings/wcm/templates/product-detail-page-template");
+        //predicate.put("path", ingredientSearchBuilder.getIngredientSearchPath());
+        predicate.put("path", "/content/dam/content-fragments/products/na");
+        predicate.put("type", "dam:Asset");
+        predicate.put("contentfragment", "true");
+        predicate.put("property", "jcr:content/data/cq:model");
+        predicate.put("property.value", "/conf/ingredion/pdp/settings/dam/cfm/models/products");
+
         if (countOnly) {
             predicate.put("p.limit", "1");
         }
-
         predicate.put("fulltext", ingredientSearchBuilder.getSearchText());
 
         if (ingredientSearchBuilder.getApplicationIdList() != null && ingredientSearchBuilder.getApplicationIdList().size() > 0) {
             int i = 1;
             for (String appId : ingredientSearchBuilder.getApplicationIdList()) {
                 if (ingredientSearchBuilder.getApplicationIdList().size() == 1) {
-                    predicate.put("1_property", "jcr:content/ingredion:applicationIds");
+                    predicate.put("1_property", "jcr:content/data/master/applicationIds");
                     predicate.put("1_property.value", appId);
                 } else {
-                    predicate.put("1_group." + i + "_property", "jcr:content/ingredion:applicationIds");
+                    predicate.put("1_group." + i + "_property", "jcr:content/data/master/applicationIds");
                     predicate.put("1_group." + i + "_property.value", appId);
                     predicate.put("1_group.p.or", "true");
                 }
                 i = i + 1;
             }
         } else {
-            predicate.put("1_property", "jcr:content/ingredion:applicationIds");
+            predicate.put("1_property", "jcr:content/data/master/applicationIds");
         }
 
         if (ingredientSearchBuilder.getSubApplicationIdList() != null && ingredientSearchBuilder.getSubApplicationIdList().size() > 0) {
             int i = 1;
             for (String subAppId : ingredientSearchBuilder.getSubApplicationIdList()) {
                 if (ingredientSearchBuilder.getSubApplicationIdList().size() == 1) {
-                    predicate.put("2_property", "jcr:content/ingredion:subApplicationIds");
+                    predicate.put("2_property", "jcr:content/data/master/subApplicationIds");
                     predicate.put("2_property.value", subAppId);
                 } else {
-                    predicate.put("2_group." + i + "_property", "jcr:content/ingredion:subApplicationIds");
+                    predicate.put("2_group." + i + "_property", "jcr:content/data/master/subApplicationIds");
                     predicate.put("2_group." + i + "_property.value", subAppId);
                     predicate.put("2_group.p.or", "true");
                 }
                 i = i + 1;
             }
         } else {
-            predicate.put("2_property", "jcr:content/ingredion:subApplicationIds");
+            predicate.put("2_property", "jcr:content/data/master/subApplicationIds");
         }
 
         if (ingredientSearchBuilder.getProductTypeList() != null && ingredientSearchBuilder.getProductTypeList().size() > 0) {
             int i = 1;
             for (String prodType : ingredientSearchBuilder.getProductTypeList()) {
                 if (ingredientSearchBuilder.getProductTypeList().size() == 1) {
-                    predicate.put("3_property", "jcr:content/ingredion:productType");
+                    predicate.put("3_property", "jcr:content/data/master/productType");
                     predicate.put("3_property.value", prodType);
                 } else {
-                    predicate.put("3_group." + i + "_property", "jcr:content/ingredion:productType");
+                    predicate.put("3_group." + i + "_property", "jcr:content/data/master/productType");
                     predicate.put("3_group." + i + "_property.value", prodType);
                     predicate.put("3_group.p.or", "true");
                 }
                 i = i + 1;
             }
         } else {
-            predicate.put("3_property", "jcr:content/ingredion:productType");
+            predicate.put("3_property", "jcr:content/data/master/productType");
         }
 
         if (!StringUtils.isEmpty(ingredientSearchBuilder.getSearchSortBy()) && ingredientSearchBuilder.getSearchSortBy().equalsIgnoreCase("atoZ")) {
@@ -237,9 +243,11 @@ public class SearchRepository {
             predicate.put("orderby", "@jcr:score");
             predicate.put("orderby.sort", SORT_ASCENDING);
         }
+        log.info("Query generated --- {}", Collections.singletonList(predicate));
 
         Session session = req.getResourceResolver().adaptTo(Session.class);
         Query query = queryBuilder.createQuery(PredicateGroup.create(predicate), session);
+
         if (ingredientSearchBuilder.getPageNumber() > 0 && ingredientSearchBuilder.getPageSize() > 0) {
             query.setStart((ingredientSearchBuilder.getPageNumber() - 1) * ingredientSearchBuilder.getPageSize());
             query.setHitsPerPage(ingredientSearchBuilder.getPageSize());
@@ -248,99 +256,99 @@ public class SearchRepository {
         return query.getResult();
     }
 
-    private List<JsonObject> getIngredientResults(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductPageManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, SearchResult result, SlingHttpServletRequest req, I18n i18n, Region region) {
-        List<JsonObject> resultJsonObject = new ArrayList<>();
+    private List<JsonObject> getIngredientResults(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, SearchResult result, SlingHttpServletRequest req, I18n i18n, Region region) {
+            List<JsonObject> resultJsonObject = new ArrayList<>();
         if (null == result) {
             return resultJsonObject;
         }
-        List<ProductPage> productPageList = productPageManager.getProductPages(region);
-        try {
-            Iterator<Resource> resources = result.getResources();
-            while(resources.hasNext()) {
-                Resource resource = resources.next();
-                Page page = resource.adaptTo(Page.class);
-            /*for (Hit hit : result.getHits()) {
-                Page page = hit.getResource().adaptTo(Page.class);*/
-                if (page != null) {
-                    ValueMap valueMap = page.getProperties();
+        List<ProductContentFragment> productPageList = productPageManager.getProductPages(region);
+        Iterator<Resource> resources = result.getResources();
+        while(resources.hasNext()) {
+            Resource resource = resources.next();
+           // ContentFragment cf = resource.adaptTo(ContentFragment.class);
+        /*for (Hit hit : result.getHits()) {
+            Page page = hit.getResource().adaptTo(Page.class);*/
+            if (resource != null) {
+                Resource masterDataResource = resource.getChild("jcr:content/data/master");
+                if (masterDataResource == null) {
+                    return resultJsonObject;
+                }
+                    ValueMap valueMap = masterDataResource.getValueMap();
                     JsonObject resultObject = new JsonObject();
-                    String title = "";
-                    if (valueMap.get("jcr:title", String.class) != null) {
-                        resultObject.addProperty("heading", valueMap.get("jcr:title", String.class));
-                    }
-                    if (valueMap.get("ingredion:description", String.class) != null) {
-                        String description = "<p>" + valueMap.get("ingredion:description", String.class).replaceAll("\\<.*?\\>", "").replaceAll("&#160;", " ") + "</p>";
-                        resultObject.addProperty("description", description);
-                    }
-                    if (valueMap.get("ingredion:id", String.class) != null) {
-                        resultObject.addProperty("productId", valueMap.get("ingredion:id", String.class));
-                    }
-                    if (valueMap.get("ingredion:productType", String.class) != null) {
-                        resultObject.addProperty("productType", valueMap.get("ingredion:productType", String.class));
-                        resultObject.addProperty("productTypeLabel", i18n.get("Product Type"));
-                    }
-                    resultObject.addProperty("primaryCtaLabel", i18n.get("Add Sample"));
-                    resultObject.addProperty("secondaryCtaLabel", i18n.get("Learn More"));
-                    resultObject.addProperty("secondaryCtaUrl", GlobalUtil.linkify(req.getPathInfo(), req.getResourceResolver(), page.getPath()));
-                    resultObject.addProperty("baseUrl", req.getResource().getPath() + ".download.zip");
-                    resultObject.addProperty("documentsUrl", req.getResource().getPath() + ".view.json");
+                String title = "";
+                if (valueMap.get("id", String.class) != null) {
+                    resultObject.addProperty("heading", valueMap.get("id", String.class));
+                }
+                if (valueMap.get("description", String.class) != null) {
+                    String description = "<p>" + valueMap.get("description", String.class).replaceAll("\\<.*?\\>", "").replaceAll("&#160;", " ") + "</p>";
+                    resultObject.addProperty("description", description);
+                }
+                if (valueMap.get("id", String.class) != null) {
+                    resultObject.addProperty("productId", valueMap.get("id", String.class));
+                }
+                if (valueMap.get("productType", String.class) != null) {
+                    resultObject.addProperty("productType", valueMap.get("productType", String.class));
+                    resultObject.addProperty("productTypeLabel", "Product Type");
+                }
+                resultObject.addProperty("primaryCtaLabel", "Add Sample");
+                resultObject.addProperty("secondaryCtaLabel", "Learn More");
+                resultObject.addProperty("secondaryCtaUrl", GlobalUtil.linkify(req.getPathInfo(), req.getResourceResolver(), resource.getPath()));
+                resultObject.addProperty("baseUrl", resource.getPath() + ".download.zip");
+                resultObject.addProperty("documentsUrl", masterDataResource.getPath() + ".json");
 
-                    if (req.getResourceResolver() != null && !StringUtils.isEmpty(page.getPath())) {
-                        Resource childResource = req.getResourceResolver().getResource(page.getPath());
-                        Node childNode = null;
-                        if (childResource != null) {
-                            childNode = childResource.adaptTo(Node.class);
-                        }
-                        Node jcrContent = null;
-                        if (childNode != null) {
-                            jcrContent = childNode.getNode("jcr:content");
-                            NodeIterator childrenNodes = jcrContent.getNodes();
-                            while (childrenNodes.hasNext()) {
-                                Node next = childrenNodes.nextNode();
-                                if (next.hasProperty("sling:resourceType")) {
-                                    String resourceType = next.getProperty("sling:resourceType").getString();
-                                    if (resourceType.equalsIgnoreCase("ingredion-com/components/content/productDetailHeader")) {
-                                        if (next.hasProperty("solvesFor")) {
-                                            resultObject.addProperty("solvesFor", next.getProperty("solvesFor").getString());
-                                            resultObject.addProperty("solvesForLabel", i18n.get("Solves For"));
-                                        }
-                                        if (next.hasProperty("heading")) {
-                                            title = next.getProperty("heading").getString();
-                                            resultObject.addProperty("heading", title);
-                                        }
-                                        if (next.hasProperty("description")) {
-                                            resultObject.addProperty("description", next.getProperty("description").getString());
-                                        }
+             /*   if (req.getResourceResolver() != null && !StringUtils.isEmpty(cf.getPath())) {
+                    Resource childResource = req.getResourceResolver().getResource(page.getPath());
+                    Node childNode = null;
+                    if (childResource != null) {
+                        childNode = childResource.adaptTo(Node.class);
+                    }
+                    Node jcrContent = null;
+                    if (childNode != null) {
+                        jcrContent = childNode.getNode("jcr:content");
+                        NodeIterator childrenNodes = jcrContent.getNodes();
+                        while (childrenNodes.hasNext()) {
+                            Node next = childrenNodes.nextNode();
+                            if (next.hasProperty("sling:resourceType")) {
+                                String resourceType = next.getProperty("sling:resourceType").getString();
+                                if (resourceType.equalsIgnoreCase("ingredion-com/components/content/productDetailHeader")) {
+                                    if (next.hasProperty("solvesFor")) {
+                                        resultObject.addProperty("solvesFor", next.getProperty("solvesFor").getString());
+                                        resultObject.addProperty("solvesForLabel", i18n.get("Solves For"));
+                                    }
+                                    if (next.hasProperty("heading")) {
+                                        title = next.getProperty("heading").getString();
+                                        resultObject.addProperty("heading", title);
+                                    }
+                                    if (next.hasProperty("description")) {
+                                        resultObject.addProperty("description", next.getProperty("description").getString());
                                     }
                                 }
                             }
                         }
                     }
+                }*/
 
-                    if (StringUtils.isNotEmpty(valueMap.get(IngredionConstants.PROPERTY_ID, String.class))) {
-                        String productId = valueMap.get(IngredionConstants.PROPERTY_ID, String.class);
-                        List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
-                        List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
-                        int productIdInInt = Integer.parseInt(productId);
-                        Product thisProduct = productPageList.stream()
-                                .filter(product -> product.getProduct().getId().equals(productIdInInt))
-                                .findAny()
-                                .orElse(null).getProduct();
-                        IngredientAssets ingredientAssets = new IngredientAssets();
-                        technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, thisProduct);
-                        sdsAssetsViewList = ingredientAssets.getSdsAssetsViewList(assetManager, thisProduct, sdsLocaleService);
-                        resultObject.addProperty("numberOfDocuments", technicalDocumentAssetsViewList.size() + sdsAssetsViewList.size());
-                    }
+                if (StringUtils.isNotEmpty(valueMap.get("id", String.class))) {
+                    String productId = valueMap.get("id", String.class);
+                    List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
+                    List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
+                    int productIdInInt = Integer.parseInt(productId);
+                    Product thisProduct = productPageList.stream()
+                            .filter(product -> product.getProduct().getId().equals(productIdInInt))
+                            .findAny()
+                            .orElse(null).getProduct();
+                    IngredientAssets ingredientAssets = new IngredientAssets();
+                    technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, thisProduct);
+                    sdsAssetsViewList = ingredientAssets.getSdsAssetsViewList(assetManager, thisProduct, sdsLocaleService);
+                    resultObject.addProperty("numberOfDocuments", technicalDocumentAssetsViewList.size() + sdsAssetsViewList.size());
+                }
 
-                    resultJsonObject.add(resultObject);
-                }
-                if (!resources.hasNext()) {
-                    resource.getResourceResolver().close();
-                    log.debug(" -- resource resolve is closed in getIngredientResults method - {}", resource);
-                }
+                resultJsonObject.add(resultObject);
             }
-        } catch (RepositoryException e) {
-            log.error("Repository exception" + e.getMessage());
+            if (!resources.hasNext()) {
+                resource.getResourceResolver().close();
+                log.debug(" -- resource resolver is closed in getIngredientResults method - {}", resource);
+            }
         }
         return resultJsonObject;
     }
@@ -362,10 +370,10 @@ public class SearchRepository {
                         String encodedBucketValue = getEncodedString(bucket.getValue());
                         SearchFacet searchFacet = new SearchFacet(bucket.getValue(), encodedBucketValue, bucket.getCount());
                         if (params != null && params.containsKey("property")) {
-                            if (params.get("property").contains("ingredion:applicationIds")
-                                    || params.get("property").contains("ingredion:subApplicationIds")
-                                    || params.get("property").contains("ingredion:productType")
-                                    || params.get("property").contains("ingredion:productFamily")) {
+                            if (params.get("property").contains("applicationIds")
+                                    || params.get("property").contains("subApplicationIds")
+                                    || params.get("property").contains("productType")
+                                    || params.get("property").contains("productFamily")) {
                                 facetList.add(searchFacet);
                             }
                         }

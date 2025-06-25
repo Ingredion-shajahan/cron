@@ -34,15 +34,13 @@ import javax.servlet.Servlet;
 import java.io.IOException;
 import java.util.*;
 
-@Component(service = Servlet.class,
-        property = {Constants.SERVICE_DESCRIPTION + "=Ingredient View Documents",
-                "sling.servlet.methods=" + HttpConstants.METHOD_GET,
-                "sling.servlet.selectors=" + "view",
-                "sling.servlet.resourceTypes=" + IngredionConstants.RESOURCE_TYPE_INGREDIENT_FINDER,
-                "sling.servlet.resourceTypes=" + IngredionConstants.RESOURCE_TYPE_PRODUCT_DETAIL_PAGE,
-                "sling.servlet.resourceTypes=" + IngredionConstants.RESOURCE_TYPE_SEARCH_RESULTS,
-                "sling.servlet.extensions=" + "json"}
-
+@Component(
+        service = Servlet.class,
+        property = {
+                Constants.SERVICE_DESCRIPTION + "=Ingredient View Documents",
+                "sling.servlet.methods=GET",
+                "sling.servlet.paths=/bin/ingredion-com/documentsView"
+        }
 )
 public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
 
@@ -123,5 +121,4 @@ public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
         dictionary.put("downloadDocuments", i18n.get("Download Documents"));
         return dictionary;
     }
-
 }

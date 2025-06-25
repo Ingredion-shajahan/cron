@@ -6,6 +6,7 @@ import com.day.cq.wcm.api.Page;
 import com.day.cq.wcm.api.PageManager;
 import com.google.gson.JsonObject;
 import com.ingredion.core.helpers.SearchRepository;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.region.RegionPageService;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -33,12 +34,13 @@ import java.util.Locale;
 import java.util.ResourceBundle;
 
 @Component(service = Servlet.class,
-        property = {Constants.SERVICE_DESCRIPTION + "=Ingredient Search Listing",
+        property = {
+                Constants.SERVICE_DESCRIPTION + "=Ingredient Search Listing",
                 "sling.servlet.methods=" + HttpConstants.METHOD_GET,
+                "sling.servlet.paths=" + "/bin/ingredion-finder",
                 "sling.servlet.selectors=" + IngredionConstants.SEARCH_SELECTOR,
-                "sling.servlet.resourceTypes=" + IngredionConstants.RESOURCE_TYPE_INGREDIENT_FINDER,
-                "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION}
-
+                "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION
+        }
 )
 public class IngredientListingServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
@@ -48,7 +50,7 @@ public class IngredientListingServlet extends SlingSafeMethodsServlet {
     RegionPageService regionPageService;
 
     @Reference
-    ProductPageManager productPageManager;
+    ProductManager productPageManager;
 
     @Reference
     IngredionAssetManager assetManager;
@@ -64,16 +66,10 @@ public class IngredientListingServlet extends SlingSafeMethodsServlet {
                          final SlingHttpServletResponse resp) {
         try {
             ResourceResolver resourceResolver = req.getResourceResolver();
-            com.ingredion.core.models.basePageProperties.impl.Locale locale;
             String requestPath = req.getPathInfo();
-            requestPath = requestPath.substring(0, requestPath.indexOf("."));
-            locale = new com.ingredion.core.models.basePageProperties.impl.Locale(requestPath, resourceResolver);
-            req.setAttribute(com.ingredion.core.models.basePageProperties.impl.Locale.LOCALE_REQUEST_ATTRIBUTE_NAME, locale);
             List<ProductPage> results = new ArrayList<>();
             final Resource resource = req.getResource();
-            PageManager pageManager = resource.getResourceResolver().adaptTo(PageManager.class);
-            Page currentPage = pageManager.getContainingPage(resource);
-            Locale pageLang = currentPage.getLanguage(false);
+            Locale pageLang =  new Locale("en", "US");
             ResourceBundle resourceBundle = req.getResourceBundle(pageLang);
             I18n i18n = new I18n(resourceBundle);
             JsonObject ingredientListingJsonObject = new JsonObject();

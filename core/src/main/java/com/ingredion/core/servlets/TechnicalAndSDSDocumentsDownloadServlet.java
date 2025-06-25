@@ -2,6 +2,7 @@ package com.ingredion.core.servlets;
 
 import com.day.cq.wcm.api.Page;
 import com.day.cq.wcm.api.PageManager;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.product.ProductPageManager;
 import com.ingredion.core.services.region.RegionPageService;
 import com.ingredion.core.util.IngredionConstants;
@@ -31,22 +32,22 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-@Component(service = Servlet.class,
-        property = {Constants.SERVICE_DESCRIPTION + "=Ingredient Technical Documents Download",
+@Component(
+        service = Servlet.class,
+        property = {
+                Constants.SERVICE_DESCRIPTION + "=Ingredient Technical Documents Download",
                 "sling.servlet.methods=" + HttpConstants.METHOD_GET,
-                "sling.servlet.selectors=" + "download",
-                "sling.servlet.resourceTypes=" + IngredionConstants.RESOURCE_TYPE_ALL_DOCUMENTS_LIST,
-                "sling.servlet.extensions=" + "zip"}
-
+                "sling.servlet.paths=/bin/techDoc",
+                "sling.servlet.selectors=download",
+                "sling.servlet.extensions=zip"
+        }
 )
 public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
     protected final Logger log = LoggerFactory.getLogger(this.getClass());
-    @Reference
-    RegionPageService regionPageService;
 
    @Reference
-   ProductPageManager productPageManager;
+   ProductManager productPageManager;
 
     @Reference
     IngredionAssetManager assetManager;
@@ -57,8 +58,13 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) throws ServletException, IOException {
         try {
+            String[] selectors = req.getRequestPathInfo().getSelectors();
+            Region region = null;
+            if (selectors.length == 2 && "download".equals(selectors[1])) {
+                String regionName = selectors[0];
+                region = new Region(regionName,regionName,regionName);
+            }
             final Resource resource = req.getResource();
-            Region region = regionPageService.getRegion(req);
             PageManager pageManager = resource.getResourceResolver().adaptTo(PageManager.class);
             Page currentPage = pageManager.getContainingPage(resource);
             List<TechnicalDocumentAsset> technicalDocumentAssets = null;
@@ -69,7 +75,7 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
             }
             if (!productId.isEmpty()) {
                 int productIdInInt = Integer.parseInt(productId);
-                List<ProductPage> productPageList = productPageManager.getProductPages(region);
+                List<ProductContentFragment> productPageList = productPageManager.getProductPages(region);
                 product = productPageList.stream()
                         .filter(product -> product.getProduct().getId().equals(productIdInInt))
                         .findAny()
