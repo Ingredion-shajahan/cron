@@ -195,7 +195,7 @@ data:
         actions:
           - type: set
             respHeader: X-CDN-Version
-            value: "v5"
+            value: "host-forward-true"
       - name: set-cache-control-json
         when:
           allOf:
