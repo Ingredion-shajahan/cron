@@ -72,7 +72,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+              in: ["ingredion.com", "ingredion.us", "www.ingredion.us"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -195,7 +195,7 @@ data:
         actions:
           - type: set
             respHeader: X-CDN-Version
-            value: "v3"
+            value: "v5"
       - name: set-cache-control-json
         when:
           allOf:
