@@ -9,6 +9,8 @@ data:
       - name: eds-sites
         when:
           allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -171,6 +173,14 @@ data:
   # Response Transformations
   responseTransformations:
     rules:
+      - name: set-cdn-version
+        when:
+          reqProperty: path
+          matches: ".*"
+        actions:
+          - type: set
+            respHeader: X-CDN-Version
+            value: "v1"
       - name: set-cache-control-json
         when:
           reqProperty: path
