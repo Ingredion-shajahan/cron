@@ -60,7 +60,7 @@ data:
       - name: aem65-origin
         # stage - domain: ingredion-stage65.adobecqms.net
         domain: ingredion65prod.adobecqms.net
-        forwardHost: false
+        forwardHost: true
         forwardCookie: true
         forwardAuthorization: false
         timeout: 60
@@ -76,7 +76,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              # Make sure the path is not the root, as that's handled by the next rule.
+              # Make sure the path is not the root, which is handled by redirect-en-us-html-to-folder
               matches: "^/.+"
         action:
           type: redirect
