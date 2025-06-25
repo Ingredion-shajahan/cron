@@ -28,7 +28,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*|/forms.*)"
+              matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*|/forms.*|/author.*)"
         action:
           type: selectOrigin
           originName: eds-origin
