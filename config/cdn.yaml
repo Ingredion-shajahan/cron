@@ -9,6 +9,8 @@ data:
       - name: eds-sites
         when:
           allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -21,6 +23,8 @@ data:
       - name: eds-assets
         when:
           allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -33,6 +37,8 @@ data:
       - name: aem65-origin-rule
         when:
           allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -66,7 +72,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: ["ingredion.com", "ingredion.us", "www.ingredion.us"]
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -97,6 +103,8 @@ data:
       - name: normalize-eds-urls
         when:
           allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -117,6 +125,8 @@ data:
       - name: remove-html-extension
         when:
           allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -135,6 +145,8 @@ data:
       - name: redirect-en-us-html-to-folder
         when:
           allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -150,9 +162,14 @@ data:
     rules:
       - name: cache-query-params
         when:
-          # Match any request that has a non-empty query string.
-          reqProperty: queryString
-          matches: ".+"
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            # Match any request that has a non-empty query string.
+            - reqProperty: queryString
+              matches: ".+"
         actions:
           - type: set
             var: cache_key
@@ -173,8 +190,13 @@ data:
     rules:
       - name: set-cache-control-json
         when:
-          reqProperty: path
-          matches: "^/content/ingredion-com.*\\.json($|\\?)"
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/content/ingredion-com.*\\.json($|\\?)"
         actions:
           - type: set
             respHeader: Surrogate-Control
