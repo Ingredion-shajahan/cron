@@ -11,6 +11,7 @@ import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.result.ImporterResult;
 import org.apache.sling.api.resource.LoginException;
 import org.apache.sling.api.resource.ResourceResolver;
+import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -109,6 +110,8 @@ class DefaultImporterReplicationServiceTest {
         List<ImporterResult> results = new ArrayList<>();
         results.add(new ImporterResult("/path/created", "Created Item", ImportStatus.CREATED));
 
+        when(resourceResolver.getResource("/path/created")).thenReturn(mock(Resource.class));
+
         // When
         replicationService.replicate(results);
 
@@ -123,6 +126,8 @@ class DefaultImporterReplicationServiceTest {
         List<ImporterResult> results = new ArrayList<>();
         results.add(new ImporterResult("/path/updated", "Updated Item", ImportStatus.UPDATED));
 
+        when(resourceResolver.getResource("/path/updated")).thenReturn(mock(Resource.class));
+
         // When
         replicationService.replicate(results);
 
@@ -136,6 +141,8 @@ class DefaultImporterReplicationServiceTest {
         // Given
         List<ImporterResult> results = new ArrayList<>();
         results.add(new ImporterResult("/path/deleted", "Deleted Item", ImportStatus.DELETED));
+
+        when(resourceResolver.getResource("/path/deleted")).thenReturn(mock(Resource.class));
 
         // When
         replicationService.replicate(results);
@@ -183,6 +190,10 @@ class DefaultImporterReplicationServiceTest {
         results.add(new ImporterResult("/path/ignored", "Ignored Item", ImportStatus.IGNORED));
         results.add(new ImporterResult("/path/failed", "Failed Item", ImportStatus.FAILED));
 
+        when(resourceResolver.getResource("/path/created")).thenReturn(mock(Resource.class));
+        when(resourceResolver.getResource("/path/updated")).thenReturn(mock(Resource.class));
+        when(resourceResolver.getResource("/path/deleted")).thenReturn(mock(Resource.class));
+
         // When
         replicationService.replicate(results);
 
@@ -200,7 +211,9 @@ class DefaultImporterReplicationServiceTest {
         // Given
         List<ImporterResult> results = new ArrayList<>();
         results.add(new ImporterResult("/path/created", "Created Item", ImportStatus.CREATED));
-        
+
+        when(resourceResolver.getResource("/path/created")).thenReturn(mock(Resource.class));
+
         doThrow(new ReplicationException("Test replication exception"))
             .when(replicator).replicate(any(Session.class), any(ReplicationActionType.class), anyString());
 

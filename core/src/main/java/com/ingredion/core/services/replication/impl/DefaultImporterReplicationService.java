@@ -12,6 +12,7 @@ import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.replication.ImporterReplicationService;
 import com.ingredion.core.services.result.ImporterResult;
 import org.apache.sling.api.resource.LoginException;
+import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.osgi.service.component.annotations.*;
@@ -67,6 +68,14 @@ public class DefaultImporterReplicationService implements ImporterReplicationSer
             for (ImporterResult result : results) {
                 ImportStatus status = result.getStatus();
                 String path = result.getPath();
+
+                // Check if resource exists before replicating
+                Resource resource = resourceResolver.getResource(path);
+                if (resource == null) {
+                    LOG.info("Skipping replication: Resource not found at path = {}", path);
+                    continue;
+                }
+
                 if (status == ImportStatus.CREATED || status == ImportStatus.UPDATED) {
                     LOG.info("Sending activate request for path = {}", path);
                     replicator.replicate(session, ReplicationActionType.ACTIVATE, path);
