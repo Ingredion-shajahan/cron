@@ -72,7 +72,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: ["ingredion.com", "ingredion.us", "www.ingredion.us"]
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
