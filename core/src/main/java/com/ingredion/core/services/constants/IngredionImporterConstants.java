@@ -45,4 +45,12 @@ public final class IngredionImporterConstants  {
     public static final String PROPERTY_DURATION = "ingredion:duration";
     public static final String PATH_AUDIT_RECORD = "/record";
 
+    public static final String APPLICATIONS_CFM_PATH = "/conf/ingredion/pdp/settings/dam/cfm/models/applications";
+    public static final String SUB_APPLICATIONS_CFM_PATH = "/conf/ingredion/pdp/settings/dam/cfm/models/subapplications";
+    public static final String ATTRIBUTES_CFM_PATH = "/conf/ingredion/pdp/settings/dam/cfm/models/attributes";
+    public static final String DOCTYPE_CFM_PATH = "/conf/ingredion/pdp/settings/dam/cfm/models/document-types";
+    public static final String PRODUCTS_CFM_PATH = "/conf/ingredion/pdp/settings/dam/cfm/models/products";
+    public static final  String CF_PARENT_FOLDER = "/content/dam/content-fragments/";
+
+
 }

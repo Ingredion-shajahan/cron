@@ -46,6 +46,8 @@ public class ImporterOptions {
             importerOptions.setSds(options.contains("sds"));
             importerOptions.setForce(options.contains("force"));
             importerOptions.setReplicate(options.contains("replicate"));
+            importerOptions.setProducts(options.contains("products"));
+
 
             int assetLimit = -1;
             String assetLimitParam = request.getParameter("assetLimit");
@@ -112,4 +114,13 @@ public class ImporterOptions {
         propOwner.setAssetLimit(assetLimit);
         return assetLimit;
     }
+
+    public boolean isProducts() {
+        return products;
+    }
+
+    public void setProducts(boolean products) {
+        this.products = products;
+    }
+
 }

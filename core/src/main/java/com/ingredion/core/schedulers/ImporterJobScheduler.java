@@ -33,13 +33,15 @@ public class ImporterJobScheduler {
         LOG.info("ImporterJobScheduler activated ");
 
         String cronExpr = config.scheduler_expression();
-        LOG.info(" Is import enabled? {} Is import_technical_documents enabled? {} Is import_sds enabled {} Is import_force enabled? {} " ,config.import_enabled(),config.import_technical_documents(),config.import_sds(),config.import_force());
+
+        LOG.info(" Cron experession is {} Is import enabled? {} Is import_technical_documents enabled? {} Is import_sds enabled {} Is import_force enabled? {} " ,cronExpr,config.import_enabled(),config.import_technical_documents(),config.import_sds(),config.import_force());
         Map<String, Object> props = new HashMap<>();
         props.put("import_enabled", config.import_enabled());
         props.put("import_technical_documents", config.import_technical_documents());
         props.put("import_sds", config.import_sds());
         props.put("import_force", config.import_force());
         props.put("import_replicate", config.import_replicate());
+        props.put("import_products", config.import_products());
 
         // Unschedule old jobs if any (using the same topic)
         Collection<ScheduledJobInfo> jobs = jobManager.getScheduledJobs(IMPORTER_JOB_TOPIC, 0, null);
