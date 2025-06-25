@@ -23,6 +23,8 @@ data:
       - name: eds-assets
         when:
           allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -35,6 +37,8 @@ data:
       - name: aem65-origin-rule
         when:
           allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -180,7 +184,7 @@ data:
         actions:
           - type: set
             respHeader: X-CDN-Version
-            value: "v1"
+            value: "v2"
       - name: set-cache-control-json
         when:
           reqProperty: path
