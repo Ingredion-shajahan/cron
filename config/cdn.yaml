@@ -28,7 +28,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*)"
+              matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*|/forms.*)"
         action:
           type: selectOrigin
           originName: eds-origin
@@ -188,14 +188,6 @@ data:
   # Response Transformations
   responseTransformations:
     rules:
-      - name: set-cdn-version
-        when:
-          reqProperty: path
-          matches: ".*"
-        actions:
-          - type: set
-            respHeader: X-CDN-Version
-            value: "host-forward-true"
       - name: set-cache-control-json
         when:
           allOf:
