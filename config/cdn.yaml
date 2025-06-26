@@ -113,6 +113,25 @@ data:
           status: 301
           location: "/na/en-us/"
 
+      - name: redirect-ingredient-paths
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/en-us/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/na/en-us/ingredient/([^/]+)\\.html$"
+                replacement: "/na/en-us/ingredient?name=$1"          
+
       - name: normalize-eds-urls
         when:
           allOf:
@@ -151,25 +170,6 @@ data:
           type: redirect
           status: 301
           location: "/na/en-us/"
-
-      - name: redirect-ingredient-paths
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/na/en-us/ingredient/([^/]+)\\.html$"
-        action:
-          type: redirect
-          status: 301
-          location:
-            reqProperty: path
-            transform:
-              - op: replace
-                match: "^/na/en-us/ingredient/([^/]+)\\.html$"
-                replacement: "/na/en-us/ingredient?name=$1"
 
   # Request Transformations
   requestTransformations:
