@@ -8,7 +8,7 @@ public final class IngredionImporterConstants  {
     public static final String LOCALES_PATH = "/var/ingredion/locales";
     public static final String DEFAULT_REGION_NAME = "na";
     public static final String DEFAULT_REGION_TITLE = "North America";
-    public static final String NON_VALID_CHARS = "[/:*\\[\\]|]";
+    public static final String NON_VALID_CHARS = "[/:*\\[\\]|®]";
     public static final String NON_VALID_CHARS_BPA_REPORT = "[/:*\\[\\]|#%{}?&]";
     public static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss'Z'";
     public static final String PATH_DAM = "/content/dam/ingredion";
