@@ -132,31 +132,6 @@ data:
                 match: "^/na/en-us/ingredient/([^/]+)\\.html$"
                 replacement: "/na/en-us/ingredient?name=$1"          
 
-      - name: normalize-eds-urls
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
-              # EXCEPT if the path contains "media_" or ".plain.html"
-              matches: "^/na/en-us/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
-        action:
-          type: redirect
-          status: 301
-          location:
-            reqProperty: url
-            transform:
-              - op: tolower
-              - op: replace
-                match: "_"
-                replacement: "-"
-              - op: replace
-                match: "\\.html(?=\\?|$)"
-                replacement: ""
-
       - name: redirect-en-us-html-to-folder
         when:
           allOf:
