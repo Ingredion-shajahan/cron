@@ -129,8 +129,11 @@ data:
             reqProperty: path
             transform:
               - op: replace
-                match: "^/na/en-us/ingredient/([^/]+)\\.html$"
-                replacement: "/na/en-us/ingredient?name=$1"          
+                match: "^/na/en-us/ingredient/"
+                replacement: "/na/en-us/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
 
       - name: redirect-en-us-html-to-folder
         when:
