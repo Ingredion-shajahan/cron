@@ -3,7 +3,6 @@ version: "1"
 metadata:
   envTypes: ["stage", "prod"]
 data:
-  # Origin Selectors for routing traffic
   originSelectors:
     rules:
       - name: eds-sites
@@ -48,7 +47,6 @@ data:
           originName: aem65-origin
           skipCache: false
 
-    # Origins
     origins:
       - name: eds-origin
         domain: main--ingredion--aemsites.aem.live
@@ -58,14 +56,12 @@ data:
         timeout: 60
 
       - name: aem65-origin
-        # stage - domain: ingredion-stage65.adobecqms.net
         domain: ingredion65prod.adobecqms.net
-        forwardHost: true
+        forwardHost: false
         forwardCookie: true
         forwardAuthorization: false
         timeout: 60
 
-  # Redirects
   redirects:
     rules:
       - name: redirect-to-www-ingredion-com
@@ -174,7 +170,6 @@ data:
           status: 301
           location: "/na/en-us/"
 
-  # Request Transformations
   requestTransformations:
     removeMarketingParams: true
     rules:
@@ -185,7 +180,6 @@ data:
               in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
-            # Match any request that has a non-empty query string.
             - reqProperty: queryString
               matches: ".+"
         actions:
@@ -203,7 +197,6 @@ data:
             value:
               var: cache_key
 
-  # Response Transformations
   responseTransformations:
     rules:
       - name: set-cache-control-json
@@ -218,5 +211,5 @@ data:
         actions:
           - type: set
             respHeader: Surrogate-Control
-            # cache for 10 minutes
-            value: "public,max-age=600"
+            # cache for 30 minutes
+            value: "public,max-age=1800"
