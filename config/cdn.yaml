@@ -152,6 +152,30 @@ data:
           status: 301
           location: "/na/en-us/"
 
+      - name: redirect-ingredient-paths
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/en-us/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            join:
+              args: [ "/na/en-us/ingredient?name=", { var: "ingredient_name" } ]
+              format: "%s%s"
+          vars:
+            ingredient_name:
+              reqProperty: path
+              transform:
+                - op: replace
+                  match: "^/na/en-us/ingredient/([^/]+)\\.html$"
+                  replacement: "$1"
+
   # Request Transformations
   requestTransformations:
     removeMarketingParams: true
