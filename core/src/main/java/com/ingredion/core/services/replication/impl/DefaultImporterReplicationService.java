@@ -69,6 +69,12 @@ public class DefaultImporterReplicationService implements ImporterReplicationSer
                 ImportStatus status = result.getStatus();
                 String path = result.getPath();
 
+                // Skip non-replicable paths (like /var/*)
+                if (path == null || !path.startsWith("/content/")) {
+                    LOG.info("Skipping replication: Path is null or not under /content: {}", path);
+                    continue;
+                }
+
                 // Check if resource exists before replicating
                 Resource resource = resourceResolver.getResource(path);
                 if (resource == null) {

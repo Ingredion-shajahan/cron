@@ -108,48 +108,48 @@ class DefaultImporterReplicationServiceTest {
     void testReplicate_WithCreatedStatus() throws Exception {
         // Given
         List<ImporterResult> results = new ArrayList<>();
-        results.add(new ImporterResult("/path/created", "Created Item", ImportStatus.CREATED));
+        results.add(new ImporterResult("/content/path/created", "Created Item", ImportStatus.CREATED));
 
-        when(resourceResolver.getResource("/path/created")).thenReturn(mock(Resource.class));
+        when(resourceResolver.getResource("/content/path/created")).thenReturn(mock(Resource.class));
 
         // When
         replicationService.replicate(results);
 
         // Then
         verify(resourceResolverFactory).getServiceResourceResolver(authInfo);
-        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/path/created"));
+        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/content/path/created"));
     }
 
     @Test
     void testReplicate_WithUpdatedStatus() throws Exception {
         // Given
         List<ImporterResult> results = new ArrayList<>();
-        results.add(new ImporterResult("/path/updated", "Updated Item", ImportStatus.UPDATED));
+        results.add(new ImporterResult("/content/path/updated", "Updated Item", ImportStatus.UPDATED));
 
-        when(resourceResolver.getResource("/path/updated")).thenReturn(mock(Resource.class));
+        when(resourceResolver.getResource("/content/path/updated")).thenReturn(mock(Resource.class));
 
         // When
         replicationService.replicate(results);
 
         // Then
         verify(resourceResolverFactory).getServiceResourceResolver(authInfo);
-        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/path/updated"));
+        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/content/path/updated"));
     }
 
     @Test
     void testReplicate_WithDeletedStatus() throws Exception {
         // Given
         List<ImporterResult> results = new ArrayList<>();
-        results.add(new ImporterResult("/path/deleted", "Deleted Item", ImportStatus.DELETED));
+        results.add(new ImporterResult("/content/path/deleted", "Deleted Item", ImportStatus.DELETED));
 
-        when(resourceResolver.getResource("/path/deleted")).thenReturn(mock(Resource.class));
+        when(resourceResolver.getResource("/content/path/deleted")).thenReturn(mock(Resource.class));
 
         // When
         replicationService.replicate(results);
 
         // Then
         verify(resourceResolverFactory).getServiceResourceResolver(authInfo);
-        verify(replicator).replicate(eq(session), eq(ReplicationActionType.DELETE), eq("/path/deleted"));
+        verify(replicator).replicate(eq(session), eq(ReplicationActionType.DELETE), eq("/content/path/deleted"));
     }
 
     @Test
@@ -184,24 +184,24 @@ class DefaultImporterReplicationServiceTest {
     void testReplicate_WithMixedStatuses() throws Exception {
         // Given
         List<ImporterResult> results = new ArrayList<>();
-        results.add(new ImporterResult("/path/created", "Created Item", ImportStatus.CREATED));
-        results.add(new ImporterResult("/path/updated", "Updated Item", ImportStatus.UPDATED));
-        results.add(new ImporterResult("/path/deleted", "Deleted Item", ImportStatus.DELETED));
+        results.add(new ImporterResult("/content/path/created", "Created Item", ImportStatus.CREATED));
+        results.add(new ImporterResult("/content/path/updated", "Updated Item", ImportStatus.UPDATED));
+        results.add(new ImporterResult("/content/path/deleted", "Deleted Item", ImportStatus.DELETED));
         results.add(new ImporterResult("/path/ignored", "Ignored Item", ImportStatus.IGNORED));
         results.add(new ImporterResult("/path/failed", "Failed Item", ImportStatus.FAILED));
 
-        when(resourceResolver.getResource("/path/created")).thenReturn(mock(Resource.class));
-        when(resourceResolver.getResource("/path/updated")).thenReturn(mock(Resource.class));
-        when(resourceResolver.getResource("/path/deleted")).thenReturn(mock(Resource.class));
+        when(resourceResolver.getResource("/content/path/created")).thenReturn(mock(Resource.class));
+        when(resourceResolver.getResource("/content/path/updated")).thenReturn(mock(Resource.class));
+        when(resourceResolver.getResource("/content/path/deleted")).thenReturn(mock(Resource.class));
 
         // When
         replicationService.replicate(results);
 
         // Then
         verify(resourceResolverFactory).getServiceResourceResolver(authInfo);
-        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/path/created"));
-        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/path/updated"));
-        verify(replicator).replicate(eq(session), eq(ReplicationActionType.DELETE), eq("/path/deleted"));
+        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/content/path/created"));
+        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/content/path/updated"));
+        verify(replicator).replicate(eq(session), eq(ReplicationActionType.DELETE), eq("/content/path/deleted"));
         verify(replicator, never()).replicate(eq(session), any(ReplicationActionType.class), eq("/path/ignored"));
         verify(replicator, never()).replicate(eq(session), any(ReplicationActionType.class), eq("/path/failed"));
     }
@@ -210,9 +210,9 @@ class DefaultImporterReplicationServiceTest {
     void testReplicate_WithReplicationException() throws Exception {
         // Given
         List<ImporterResult> results = new ArrayList<>();
-        results.add(new ImporterResult("/path/created", "Created Item", ImportStatus.CREATED));
+        results.add(new ImporterResult("/content/path/created", "Created Item", ImportStatus.CREATED));
 
-        when(resourceResolver.getResource("/path/created")).thenReturn(mock(Resource.class));
+        when(resourceResolver.getResource("/content/path/created")).thenReturn(mock(Resource.class));
 
         doThrow(new ReplicationException("Test replication exception"))
             .when(replicator).replicate(any(Session.class), any(ReplicationActionType.class), anyString());
@@ -222,7 +222,7 @@ class DefaultImporterReplicationServiceTest {
 
         // Then
         verify(resourceResolverFactory).getServiceResourceResolver(authInfo);
-        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/path/created"));
+        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/content/path/created"));
         // No exception should be thrown outside the method
     }
 
