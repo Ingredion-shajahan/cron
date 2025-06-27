@@ -190,10 +190,32 @@ data:
           location: "/na/en-us/"
 
   requestTransformations:
-    # ... your request transformation rules ...
-
-  responseTransformations:
+    removeMarketingParams: true
     rules:
+      - name: cache-query-params
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: queryString
+              matches: ".+"
+        actions:
+          - type: set
+            var: cache_key
+            value:
+              reqProperty: queryString
+          - type: transform
+            var: cache_key
+            op: replace
+            match: ^(.*)$
+            replacement: "eds-cache-\\1"
+          - type: set
+            reqHeader: X-Cache-Key
+            value:
+              var: cache_key
+      
       # set header version for debugging
       - name: debug-header
         when:
@@ -202,5 +224,21 @@ data:
         actions:
           - type: set
             respHeader: X-CDN-version
-            value: "3"            
-  
+            value: "3"                 
+
+  responseTransformations:
+    rules:
+      - name: set-cache-control-json
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/content/ingredion-com.*\\.json($|\\?)"
+        actions:
+          - type: set
+            respHeader: Surrogate-Control
+            # cache for 30 minutes
+            value: "public,max-age=1800" 
