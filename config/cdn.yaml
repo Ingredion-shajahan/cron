@@ -3,6 +3,24 @@ version: "1"
 metadata:
   envTypes: ["stage", "prod"]
 data:
+  authentication: # The main authentication configuration
+    authenticators: # The list of authenticators
+      - name: purge-auth # The name of the authenticator
+        type: purge  # The type of the authenticator, must be purge
+        purgeKey1: ${{CDN_PURGEKEY_081324}} # The first purge key, must be referenced by the Cloud Manager secret-type environment variable name ${{CDN_EDGEKEY_073124}}
+        purgeKey2: ${{CDN_PURGEKEY_111324}} # The second purge key, must be referenced by the Cloud Manager secret-type environment variable name ${{CDN_EDGEKEY_111324}}. It is used for the rotation of secrets without any interruptions.
+    rules: # The list of authentication rules
+      - name: purge-auth-rule # The name of the rule
+         when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+        action: # The action to be taken when the rule is applied
+          type: authenticate # The type of the action, must be authenticate
+          authenticator: purge-auth # The name of the authenticator to be used, must match the name from the above authenticators list
+
   originSelectors:
     rules:
       - name: eds-sites
@@ -171,72 +189,16 @@ data:
           status: 301
           location: "/na/en-us/"
 
-
-requestTransformations:
-    removeMarketingParams: true
-    rules:
-      - name: cache-query-params
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: queryString
-              matches: ".+"
-        actions:
-          - type: set
-            var: cache_key
-            value:
-              reqProperty: queryString
-          - type: transform
-            var: cache_key
-            op: replace
-            match: ^(.*)$
-            replacement: "eds-cache-\\1"
-          - type: set
-            reqHeader: X-Cache-Key
-            value:
-              var: cache_key
-
   responseTransformations:
-    rules:
-      - name: no-cache-forms-json
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/forms.*\\.json($|\\?)"
-        actions:
-          - type: set
-            respHeader: Surrogate-Control
-            value: "no-store"
-      - name: set-cache-control-json
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/content/ingredion-com.*\\.json($|\\?)"
-        actions:
-          - type: set
-            respHeader: Surrogate-Control
-            # cache for 30 minutes
-            value: "public,max-age=1800"
-
-      # set header version for debugging
-      - name: debug-header
-        when:
-          reqProperty: path
-          matches: .*
-        actions:
-          - type: set
-            respHeader: X-CDN-version
-            value: "4" 
+      rules:
+        # set header version for debugging
+        - name: debug-header
+          when:
+            reqProperty: path
+            matches: .*
+          actions:
+            - type: set
+              respHeader: X-CDN-version
+              value: "3"            
 
   
