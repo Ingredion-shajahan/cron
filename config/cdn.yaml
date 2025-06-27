@@ -8,7 +8,7 @@ data:
       - name: purge-auth
         type: purge
         purgeKey1: ${{CDN_PURGEKEY_062725}}
-        purgeKey2: ${{CDN_PURGEKEY_062825}}
+        purgeKey2: ${{CDN_PURGEKEY_070825}}
     rules:
       - name: purge-auth-rule
         when:
