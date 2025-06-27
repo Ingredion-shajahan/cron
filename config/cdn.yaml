@@ -184,5 +184,6 @@ data:
         actions:
           - type: set
             reqHeader: CDN-X-Version
-            value: "test-cache
+            value: "test-cache"
+
   
