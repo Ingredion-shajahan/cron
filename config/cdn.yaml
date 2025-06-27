@@ -216,16 +216,6 @@ data:
             value:
               var: cache_key
       
-      # set header version for debugging
-      - name: debug-header
-        when:
-          reqProperty: path
-          matches: .*
-        actions:
-          - type: set
-            respHeader: X-CDN-version
-            value: "3"                 
-
   responseTransformations:
     rules:
       - name: set-cache-control-json
@@ -241,4 +231,12 @@ data:
           - type: set
             respHeader: Surrogate-Control
             # cache for 30 minutes
-            value: "public,max-age=1800" 
+            value: "public,max-age=1800"
+      - name: debug-header
+        when:
+          reqProperty: path
+          matches: .*
+        actions:
+          - type: set
+            respHeader: X-CDN-version
+            value: "3"                 
