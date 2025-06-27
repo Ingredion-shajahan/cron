@@ -183,7 +183,7 @@ data:
               matches: "publish"
         actions:
           - type: set
-            reqHeader: CDN-X-Version
+            reqHeader: X-CDN-Version
             value: "test-cache"
 
   
