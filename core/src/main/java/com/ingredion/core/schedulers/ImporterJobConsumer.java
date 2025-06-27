@@ -35,19 +35,12 @@ public class ImporterJobConsumer implements JobConsumer {
         try {
             LOG.info("ImporterJobConsumer process started ");
             ImporterOptions options = new ImporterOptions();
-<<<<<<< HEAD
             options.setTechnicalDocuments((Boolean) Boolean.parseBoolean(job.getProperty("import_technical_documents").toString()));
             options.setSds((Boolean) Boolean.parseBoolean(job.getProperty("import_sds").toString()));
             options.setForce((Boolean) Boolean.parseBoolean(job.getProperty("import_force").toString()));
-            options.setForce((Boolean) Boolean.parseBoolean(job.getProperty("import_replicate").toString()));
+            options.setReplicate((Boolean) Boolean.parseBoolean(job.getProperty("import_replicate").toString()));
             options.setProducts((Boolean) Boolean.parseBoolean(job.getProperty("import_products").toString()));
             LOG.info("-----------tech doc {} sds {} force {} replicate {} ", Boolean.parseBoolean(job.getProperty("import_technical_documents").toString()),Boolean.parseBoolean(job.getProperty("import_sds").toString()),Boolean.parseBoolean(job.getProperty("import_force").toString()),Boolean.parseBoolean(job.getProperty("import_replicate").toString()));
-=======
-            options.setTechnicalDocuments((Boolean) job.getProperty("import_technical_documents"));
-            options.setSds((Boolean) job.getProperty("import_sds"));
-            options.setForce((Boolean) job.getProperty("import_force"));
-            options.setReplicate((Boolean) job.getProperty("import_replicate"));
->>>>>>> 04e5617 (Fixing path exception error for sds)
             enabled = Boolean.parseBoolean(job.getProperty("import_enabled").toString());
             if (enabled) {
                 LOG.info("Running Importer job with options: {} ", options);
