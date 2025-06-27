@@ -3,23 +3,23 @@ version: "1"
 metadata:
   envTypes: ["stage", "prod"]
 data:
-  authentication: # The main authentication configuration
-    authenticators: # The list of authenticators
-      - name: purge-auth # The name of the authenticator
-        type: purge  # The type of the authenticator, must be purge
-        purgeKey1: ${{CDN_PURGEKEY_081324}} # The first purge key, must be referenced by the Cloud Manager secret-type environment variable name ${{CDN_EDGEKEY_073124}}
-        purgeKey2: ${{CDN_PURGEKEY_111324}} # The second purge key, must be referenced by the Cloud Manager secret-type environment variable name ${{CDN_EDGEKEY_111324}}. It is used for the rotation of secrets without any interruptions.
-    rules: # The list of authentication rules
-      - name: purge-auth-rule # The name of the rule
-         when:
+  authentication:
+    authenticators:
+      - name: purge-auth
+        type: purge
+        purgeKey1: ${{CDN_PURGEKEY_081324}}
+        purgeKey2: ${{CDN_PURGEKEY_111324}}
+    rules:
+      - name: purge-auth-rule
+        when:
           allOf:
             - reqProperty: domain
               in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
             - reqProperty: tier
               matches: "publish"
-        action: # The action to be taken when the rule is applied
-          type: authenticate # The type of the action, must be authenticate
-          authenticator: purge-auth # The name of the authenticator to be used, must match the name from the above authenticators list
+        action:
+          type: authenticate
+          authenticator: purge-auth
 
   originSelectors:
     rules:
@@ -189,16 +189,18 @@ data:
           status: 301
           location: "/na/en-us/"
 
-  responseTransformations:
-      rules:
-        # set header version for debugging
-        - name: debug-header
-          when:
-            reqProperty: path
-            matches: .*
-          actions:
-            - type: set
-              respHeader: X-CDN-version
-              value: "3"            
+  requestTransformations:
+    # ... your request transformation rules ...
 
+  responseTransformations:
+    rules:
+      # set header version for debugging
+      - name: debug-header
+        when:
+          reqProperty: path
+          matches: .*
+        actions:
+          - type: set
+            respHeader: X-CDN-version
+            value: "3"            
   
