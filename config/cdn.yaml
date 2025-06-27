@@ -50,7 +50,7 @@ data:
     origins:
       - name: eds-origin
         domain: main--ingredion--aemsites.aem.live
-        forwardHost: true
+        forwardHost: false
         forwardCookie: true
         forwardAuthorization: false
         timeout: 60
@@ -58,7 +58,7 @@ data:
       - name: aem65-origin
         domain: ingredion65prod.adobecqms.net
         # todo: this should be true - resolve https://www.ingredion.com/content/ingredion-com/na/en-us/jcr:content/header.search.json?initialTab=
-        forwardHost: false
+        forwardHost: true
         forwardCookie: true
         forwardAuthorization: false
         timeout: 60
