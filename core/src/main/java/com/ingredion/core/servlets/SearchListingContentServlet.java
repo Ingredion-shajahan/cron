@@ -7,6 +7,7 @@ import com.day.cq.wcm.api.PageManager;
 import com.google.gson.JsonObject;
 import com.ingredion.core.helpers.SearchRepository;
 import com.ingredion.core.services.region.RegionPageService;
+import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.util.IngredionConstants;
 
 import org.apache.commons.lang3.BooleanUtils;
@@ -55,14 +56,14 @@ public class SearchListingContentServlet extends SlingSafeMethodsServlet {
             Locale pageLang = currentPage.getLanguage(false);
             ResourceBundle resourceBundle = req.getResourceBundle(pageLang);
             I18n i18n = new I18n(resourceBundle);
-
+Region region = null;
             SearchRepository searchRepository = new SearchRepository();
             JsonObject resourceListingJsonObject = searchRepository.GetSearchListingByContentAndResource(queryBuilder, req, i18n, currentPage);
             if (null != req.getParameter("returnTabCounts")) {
                 String returnTabCountsParam = req.getParameter("returnTabCounts");
                 Boolean returnTabCounts = BooleanUtils.toBoolean(returnTabCountsParam);
                 if (returnTabCounts) {
-                    JsonObject tabCountsJson = searchRepository.GetTabCounts(queryBuilder, regionPageService, req, i18n, currentPage);
+                    JsonObject tabCountsJson = searchRepository.GetTabCounts(queryBuilder, regionPageService, req, region, currentPage);
                     resourceListingJsonObject.add("tabCount", tabCountsJson);
                 }
             }

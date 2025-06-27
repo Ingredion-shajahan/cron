@@ -1,16 +1,10 @@
 package com.ingredion.core.servlets;
 
-import com.day.cq.wcm.api.Page;
-import com.day.cq.wcm.api.PageManager;
-import com.ingredion.core.services.product.ProductManager;
-import com.ingredion.core.services.product.ProductPageManager;
-import com.ingredion.core.services.region.RegionPageService;
-import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
-import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.framework.Constants;
@@ -64,15 +58,11 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
                 String regionName = selectors[0];
                 region = new Region(regionName,regionName,regionName);
             }
-            final Resource resource = req.getResource();
-            PageManager pageManager = resource.getResourceResolver().adaptTo(PageManager.class);
-            Page currentPage = pageManager.getContainingPage(resource);
+
             List<TechnicalDocumentAsset> technicalDocumentAssets = null;
             List<SdsAsset> sdsDocumentAssets = null;
             String productId = req.getParameter("productId");
-            if (productId == null) {
-                productId = currentPage.getProperties().get(IngredionConstants.PROPERTY_ID).toString();
-            }
+
             if (!productId.isEmpty()) {
                 int productIdInInt = Integer.parseInt(productId);
                 List<ProductContentFragment> productPageList = productPageManager.getProductPages(region);

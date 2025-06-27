@@ -66,13 +66,12 @@ public class SearchRepository {
     private final Logger log = LoggerFactory.getLogger(this.getClass());
     Gson gson = new Gson();
 
-    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req, I18n i18n) throws RepositoryException {
-        return GetIngredientListingItems(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, req, i18n, false);
+    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req, Region region) throws RepositoryException {
+        return GetIngredientListingItems(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, req,  false,region);
     }
 
-    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req, I18n i18n, boolean allowEmptySearch) throws RepositoryException {
+    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req,  boolean allowEmptySearch,Region region) throws RepositoryException {
         JsonObject ingredientListingJsonObject = new JsonObject();
-        Region region = new Region("na","na","na");
 
         IngredientSearchBuilder ingredientSearchBuilder = createIngredientSearchBuilder(req, region);
         SearchResult result = executeIngredientSearch(queryBuilder, req, ingredientSearchBuilder, false, allowEmptySearch);
@@ -85,7 +84,7 @@ public class SearchRepository {
             noResultMessage = componentValueMap.get("noResultSuggestion", String.class);
         }
 
-        List<JsonObject> resultJsonObject = getIngredientResults(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, result, req, i18n, region);
+        List<JsonObject> resultJsonObject = getIngredientResults(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, result, req, region);
         JsonObject facetsJsonObject = getIngredientFacets(result, req);
 
         SearchHelper searchHelper = new SearchHelper();
@@ -106,7 +105,6 @@ public class SearchRepository {
         ingredientListingJsonObject.add("facets", gson.toJsonTree(facetsJsonObject));
         ingredientListingJsonObject.add("appliedFacets", gson.toJsonTree(ingredientSearchBuilder.getAppliedFacetsJsonList()));
        ingredientListingJsonObject.add("results", gson.toJsonTree(resultJsonObject));
-       // ingredientListingJsonObject.add("textDictionary", gson.toJsonTree(searchHelper.listingPageDictionary(i18n, noResultMessage)));
         return ingredientListingJsonObject;
     }
 
@@ -124,8 +122,7 @@ public class SearchRepository {
         if (req.getParameter("perPage") != null) {
             pageSize = Integer.parseInt(req.getParameter("perPage"));
         }
-       // String ingredientSearchPath = IngredionConstants.INGREDIENT_PATH + IngredionConstants.SLASH + region.getName();
-        String ingredientSearchPath = "/content/dam/content-fragments/products/na";
+        String ingredientSearchPath = "/content/dam/content-fragments/products" + IngredionConstants.SLASH + region.getName();
         List<String> applicationIdList = new ArrayList<String>();
         List<AppliedFacets> appliedFacetsJsonList = new ArrayList<>();
         if (applicationId != null && !StringUtils.isEmpty(applicationId)) {
@@ -170,8 +167,7 @@ public class SearchRepository {
             // No longer allow for empty query searches.
             return null;
         }
-        //predicate.put("path", ingredientSearchBuilder.getIngredientSearchPath());
-        predicate.put("path", "/content/dam/content-fragments/products/na");
+        predicate.put("path", ingredientSearchBuilder.getIngredientSearchPath());
         predicate.put("type", "dam:Asset");
         predicate.put("contentfragment", "true");
         predicate.put("property", "jcr:content/data/cq:model");
@@ -256,7 +252,7 @@ public class SearchRepository {
         return query.getResult();
     }
 
-    private List<JsonObject> getIngredientResults(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, SearchResult result, SlingHttpServletRequest req, I18n i18n, Region region) {
+    private List<JsonObject> getIngredientResults(QueryBuilder queryBuilder, RegionPageService regionPageService1, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, SearchResult result, SlingHttpServletRequest req,  Region region) {
             List<JsonObject> resultJsonObject = new ArrayList<>();
         if (null == result) {
             return resultJsonObject;
@@ -265,9 +261,6 @@ public class SearchRepository {
         Iterator<Resource> resources = result.getResources();
         while(resources.hasNext()) {
             Resource resource = resources.next();
-           // ContentFragment cf = resource.adaptTo(ContentFragment.class);
-        /*for (Hit hit : result.getHits()) {
-            Page page = hit.getResource().adaptTo(Page.class);*/
             if (resource != null) {
                 Resource masterDataResource = resource.getChild("jcr:content/data/master");
                 if (masterDataResource == null) {
@@ -293,8 +286,8 @@ public class SearchRepository {
                 resultObject.addProperty("primaryCtaLabel", "Add Sample");
                 resultObject.addProperty("secondaryCtaLabel", "Learn More");
                 resultObject.addProperty("secondaryCtaUrl", GlobalUtil.linkify(req.getPathInfo(), req.getResourceResolver(), resource.getPath()));
-                resultObject.addProperty("baseUrl", resource.getPath() + ".download.zip");
-                resultObject.addProperty("documentsUrl", masterDataResource.getPath() + ".json");
+                resultObject.addProperty("baseUrl", "/bin/document/download."+region.getName() + ".download.zip?productId="+valueMap.get("id", String.class));
+                resultObject.addProperty("documentsUrl", "/bin/document-view."+region.getName() +  ".view.json?productId="+valueMap.get("id", String.class));
 
              /*   if (req.getResourceResolver() != null && !StringUtils.isEmpty(cf.getPath())) {
                     Resource childResource = req.getResourceResolver().getResource(page.getPath());
@@ -1239,15 +1232,14 @@ public class SearchRepository {
         return false;
     }
 
-    public JsonObject GetSearchListingItemsByTechAndSdsDocuments(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, I18n i18n) throws RepositoryException {
-        return GetSearchListingItemsByTechAndSdsDocuments(queryBuilder, regionPageService, req, i18n, false);
+    public JsonObject GetSearchListingItemsByTechAndSdsDocuments(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, Region region) throws RepositoryException {
+        return GetSearchListingItemsByTechAndSdsDocuments(queryBuilder, regionPageService, req, region, false);
     }
 
-    public JsonObject GetSearchListingItemsByTechAndSdsDocuments(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, I18n i18n, boolean allowEmptySearch) throws RepositoryException {
+    public JsonObject GetSearchListingItemsByTechAndSdsDocuments(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, Region region, boolean allowEmptySearch) throws RepositoryException {
         JsonObject searchListingJsonObject = new JsonObject();
-        Region region = regionPageService.getRegion(req);
 
-        DocumentSearchBuilder documentSearchBuilder = createDocumentSearchBuilder(req, region, i18n);
+        DocumentSearchBuilder documentSearchBuilder = createDocumentSearchBuilder(req, region);
         SearchResult result = executeDocumentSearch(queryBuilder, req, documentSearchBuilder, false, allowEmptySearch);
         req.setAttribute("documentSearchResults", result);
 
@@ -1258,8 +1250,8 @@ public class SearchRepository {
             noResultMessage = componentValueMap.get("noResultSuggestion", String.class);
         }
 
-        JsonObject facetsJsonObject = getSearchListingFacetsByTechnicalandSdsDocuments(result, req, i18n);
-        List<JsonObject> resultJsonObject = getSearchListingResultsByTechnicalAndSdsDocuments(result, req, i18n);
+        JsonObject facetsJsonObject = getSearchListingFacetsByTechnicalandSdsDocuments(result, req);
+        List<JsonObject> resultJsonObject = getSearchListingResultsByTechnicalAndSdsDocuments(result, req);
 
         SearchHelper searchHelper = new SearchHelper();
         long totalMatches = 0;
@@ -1278,12 +1270,11 @@ public class SearchRepository {
         searchListingJsonObject.add("facets", gson.toJsonTree(facetsJsonObject));
         searchListingJsonObject.add("appliedFacets", gson.toJsonTree(documentSearchBuilder.getAppliedFacetsJsonList()));
         searchListingJsonObject.add("results", gson.toJsonTree(resultJsonObject));
-        searchListingJsonObject.add("textDictionary", gson.toJsonTree(searchHelper.listingPageDictionary(i18n, noResultMessage)));
 
         return searchListingJsonObject;
     }
 
-    private DocumentSearchBuilder createDocumentSearchBuilder(final SlingHttpServletRequest req, Region region, I18n i18n) {
+    private DocumentSearchBuilder createDocumentSearchBuilder(final SlingHttpServletRequest req, Region region) {
         String documentType = req.getParameter("documentType");
         String documentCategory = req.getParameter("documentCategory");
         List<AppliedFacets> appliedFacetsJsonList = new ArrayList<>();
@@ -1302,9 +1293,9 @@ public class SearchRepository {
             for (String doc : documentCategoryArray) {
                 String docLabel = doc;
                 if (doc.equals("sds")) {
-                    docLabel = i18n.get("sdsDocFilter");
+                    docLabel = "sdsDocFilter";
                 } else if (doc.equals("technical")) {
-                    docLabel = i18n.get("techDocFilter");
+                    docLabel = "techDocFilter";
                 }
                 AppliedFacets appliedFacets = new AppliedFacets(docLabel, doc, 0, "documentCategory");
                 appliedFacetsJsonList.add(appliedFacets);
@@ -1362,7 +1353,7 @@ public class SearchRepository {
         }
 
         if (documentSearchBuilder.getDocumentCategory() != null && !documentSearchBuilder.getDocumentCategory().isEmpty()) {
-            predicate.put("2_property", "jcr:content/metadata/ingredion:documentCategory");
+            predicate.put("2_property", "jcr:content/metadata/documentCategory");
             predicate.put("2_property.value", documentSearchBuilder.getDocumentCategory());
         } else {
             predicate.put("2_property", "jcr:content/metadata/ingredion:documentCategory");
@@ -1378,6 +1369,7 @@ public class SearchRepository {
             predicate.put("orderby", "@jcr:score");
             predicate.put("orderby.sort", SORT_ASCENDING);
         }
+        log.info(" Query generated for executeDocumentSearch --- {} -- ", Collections.singletonList(predicate));
 
         Session session = req.getResourceResolver().adaptTo(Session.class);
         Query query = queryBuilder.createQuery(PredicateGroup.create(predicate), session);
@@ -1389,7 +1381,7 @@ public class SearchRepository {
         return query.getResult();
     }
 
-    private JsonObject getSearchListingFacetsByTechnicalandSdsDocuments(SearchResult result, SlingHttpServletRequest req, I18n i18n) {
+    private JsonObject getSearchListingFacetsByTechnicalandSdsDocuments(SearchResult result, SlingHttpServletRequest req) {
         JsonObject facetsJsonObject = new JsonObject();
         if (null == result) {
             return facetsJsonObject;
@@ -1404,15 +1396,15 @@ public class SearchRepository {
                     for (Bucket bucket : facet.getBuckets()) {
                         Map<String, String> params = bucket.getPredicate().getParameters();
                         if (params != null && params.containsKey("property")) {
-                            if (params.get("property").contains("ingredion:documentTypeId")) {
+                            if (params.get("property").contains("documentTypeId")) {
                                 SearchFacet searchFacet = new SearchFacet(bucket.getValue(), getEncodedString(bucket.getValue()), bucket.getCount());
                                 facetList.add(searchFacet);
-                            } else if (params.get("property").contains("ingredion:documentCategory")) {
+                            } else if (params.get("property").contains("documentCategory")) {
                                 SearchFacet searchFacet = null;
                                 if (bucket.getValue().equals("sds")) {
-                                    searchFacet = new SearchFacet(i18n.get("sdsDocFilter"), bucket.getValue(), bucket.getCount());
+                                    searchFacet = new SearchFacet("sdsDocFilter", bucket.getValue(), bucket.getCount());
                                 } else if (bucket.getValue().equals("technical")) {
-                                    searchFacet = new SearchFacet(i18n.get("techDocFilter"), bucket.getValue(), bucket.getCount());
+                                    searchFacet = new SearchFacet("techDocFilter", bucket.getValue(), bucket.getCount());
                                 }
                                 if (searchFacet != null) {
                                     facetList.add(searchFacet);
@@ -1435,7 +1427,7 @@ public class SearchRepository {
                 }
                 if (entry.getKey().contains("2_property")) {
                     JsonObject applicationFacetsJsonObject = new JsonObject();
-                    applicationFacetsJsonObject.addProperty("label", i18n.get("docCategoryFilterGroup"));
+                    applicationFacetsJsonObject.addProperty("label", "docCategoryFilterGroup");
                     applicationFacetsJsonObject.add("options", gson.toJsonTree(entry.getValue()));
                     facetsJsonObject.add("documentCategory", gson.toJsonTree(applicationFacetsJsonObject));
                 }
@@ -1446,7 +1438,7 @@ public class SearchRepository {
         return facetsJsonObject;
     }
 
-    private List<JsonObject> getSearchListingResultsByTechnicalAndSdsDocuments(SearchResult result, SlingHttpServletRequest req, I18n i18n) throws RepositoryException {
+    private List<JsonObject> getSearchListingResultsByTechnicalAndSdsDocuments(SearchResult result, SlingHttpServletRequest req) throws RepositoryException {
         List<JsonObject> resultJsonObject = new ArrayList<>();
         if (null == result) {
             return resultJsonObject;
@@ -1455,8 +1447,6 @@ public class SearchRepository {
         while(resources.hasNext()) {
             Resource resource = resources.next();
             Asset asset= resource.adaptTo(Asset.class);
-        /*for (Hit hit : result.getHits()) {
-            Asset asset = hit.getResource().adaptTo(Asset.class);*/
             JsonObject resultObject = new JsonObject();
             if (asset != null) {
                 resultObject.addProperty("assetName", asset.getName());
@@ -1468,7 +1458,7 @@ public class SearchRepository {
                 String assetFormat = !StringUtils.isEmpty(asset.getMimeType()) ? MediaType.parse(asset.getMimeType()).subtype().toUpperCase() : "";
                 resultObject.addProperty("assetFormat", assetFormat);
                 resultObject.addProperty("assetSize", FileUtils.byteCountToDisplaySize(asset.getOriginal().getSize()));
-                resultObject.addProperty("assetLabel", i18n.get("Download"));
+                resultObject.addProperty("assetLabel", "Download");
             }
             resultJsonObject.add(resultObject);
             if (!resources.hasNext()) {
@@ -1509,8 +1499,6 @@ public class SearchRepository {
             while (resources.hasNext()) {
                 Resource resourceNew = resources.next();
                 Page page = resourceNew.adaptTo(Page.class);
-            /*for (Hit hit : result.getHits()) {
-                Page page = hit.getResource().adaptTo(Page.class);*/
                 if (page.getProperties().get("cq:template").toString().equalsIgnoreCase(IngredionConstants.TEMPLATE_RESOURCE_PAGE)) {
                     resultJsonObject.add(getResourceItem(page, req, defaultImage, i18n));
                 } else {
@@ -1979,7 +1967,7 @@ public class SearchRepository {
         final Resource resource = req.getResource();
         ValueMap componentValueMap = resource.getValueMap();
 
-        EventSearchBuilder eventSearchBuilder = createEventSearchBuilder(req, i18n, resource, componentValueMap);
+        EventSearchBuilder eventSearchBuilder = createEventSearchBuilder(req, resource, componentValueMap);
         SearchResult result = executeEventListingSearch(queryBuilder, req, searchHelper, eventSearchBuilder, false, allowEmptySearch);
         req.setAttribute("eventSearchResults", result);
 
@@ -2012,7 +2000,7 @@ public class SearchRepository {
         return eventListingJsonObject;
     }
 
-    private EventSearchBuilder createEventSearchBuilder(final SlingHttpServletRequest req, I18n i18n, Resource resource, ValueMap componentValueMap) {
+    private EventSearchBuilder createEventSearchBuilder(final SlingHttpServletRequest req,  Resource resource, ValueMap componentValueMap) {
         String year = "";
         if (req.getParameter("years") != null) {
             year = req.getParameter("years");
@@ -2062,7 +2050,7 @@ public class SearchRepository {
 
         JsonObject facetsJsonObject = new JsonObject();
         JsonObject yearJsonObject = new JsonObject();
-        yearJsonObject.addProperty("label", i18n.get("Year"));
+        yearJsonObject.addProperty("label", "Year");
         yearJsonObject.add("options", gson.toJsonTree(eventYearList));
         facetsJsonObject.add("years", gson.toJsonTree(yearJsonObject));
         facetsJsonObject = dropdownEventTagsList(allEventPages, req, tagsDropdown1, tagsDropdown2, facetsJsonObject);
@@ -2523,14 +2511,13 @@ public class SearchRepository {
     }
 
 
-    public JsonObject GetTabCounts(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, I18n i18n, Page currentPage) {
-        return GetTabCounts(queryBuilder, regionPageService, req, i18n, currentPage, false);
+    public JsonObject GetTabCounts(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req,Region region, Page currentPage) {
+        return GetTabCounts(queryBuilder, regionPageService, req, region, currentPage, false);
     }
 
-    public JsonObject GetTabCounts(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, I18n i18n, Page currentPage, boolean allowEmptySearch) {
+    public JsonObject GetTabCounts(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, Region region, Page currentPage, boolean allowEmptySearch) {
         JsonObject tabCounts = new JsonObject();
 
-        Region region = regionPageService.getRegion(req);
         SearchHelper searchHelper = new SearchHelper();
         final Resource resource = req.getResource();
         ValueMap componentValueMap = resource.getValueMap();
@@ -2568,7 +2555,7 @@ public class SearchRepository {
         if (null != req.getAttribute("documentSearchResults")) {
             documentResult = (SearchResult) req.getAttribute("documentSearchResults");
         } else {
-            DocumentSearchBuilder documentSearchBuilder = createDocumentSearchBuilder(req, region, i18n);
+            DocumentSearchBuilder documentSearchBuilder = createDocumentSearchBuilder(req, region);
             documentResult = executeDocumentSearch(queryBuilder, req, documentSearchBuilder, true, allowEmptySearch);
         }
         long documentCount = 0;
@@ -2582,7 +2569,7 @@ public class SearchRepository {
         if (null != req.getAttribute("eventSearchResults")) {
             eventsResult = (SearchResult) req.getAttribute("eventSearchResults");
         } else {
-            EventSearchBuilder eventSearchBuilder = createEventSearchBuilder(req, i18n, resource, componentValueMap);
+            EventSearchBuilder eventSearchBuilder = createEventSearchBuilder(req,  resource, componentValueMap);
             eventsResult = executeEventListingSearch(queryBuilder, req, searchHelper, eventSearchBuilder, true, allowEmptySearch);
         }
         long eventsCount = 0;

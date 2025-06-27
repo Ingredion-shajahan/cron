@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.ingredion.core.helpers.SearchRepository;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.region.RegionPageService;
+import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.product.ProductPageManager;
@@ -65,16 +66,16 @@ public class IngredientListingServlet extends SlingSafeMethodsServlet {
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {
         try {
-            ResourceResolver resourceResolver = req.getResourceResolver();
-            String requestPath = req.getPathInfo();
+            String[] selectors = req.getRequestPathInfo().getSelectors();
+            Region region = null;
+            if (selectors.length == 2 && "search".equals(selectors[1])) {
+                String regionName = selectors[0];
+                region = new Region(regionName,regionName,regionName);
+            }
             List<ProductPage> results = new ArrayList<>();
-            final Resource resource = req.getResource();
-            Locale pageLang =  new Locale("en", "US");
-            ResourceBundle resourceBundle = req.getResourceBundle(pageLang);
-            I18n i18n = new I18n(resourceBundle);
             JsonObject ingredientListingJsonObject = new JsonObject();
             SearchRepository searchRepository = new SearchRepository();
-            ingredientListingJsonObject = searchRepository.GetIngredientListingItems(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, req, i18n, true);
+            ingredientListingJsonObject = searchRepository.GetIngredientListingItems(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, req,  true,region);
             resp.setContentType("application/json");
             resp.setCharacterEncoding("UTF-8");
             resp.getWriter().write(ingredientListingJsonObject.toString());

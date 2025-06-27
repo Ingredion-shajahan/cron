@@ -34,7 +34,7 @@ import java.util.List;
 
 @Component(service = {Servlet.class},
         property = {
-                "sling.servlet.paths=/bin/typeahead",
+                "sling.servlet.paths=/bin/ingredion-com/typeaheadingredient",
                 "sling.servlet.selectors=" +IngredionConstants.INGREDIENT_SEARCH_TYPEAHEAD_SELECTOR,
                 "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION,
                 "sling.servlet.methods=" + HttpConstants.METHOD_GET
@@ -70,8 +70,8 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
             List<ProductContentFragment> results = new ArrayList<>();
             final Resource resource = req.getResource();
 
-            if (selectors.length == 2 && "typeahead".equals(selectors[1])) {
-                String regionName = selectors[0];
+            if (selectors.length == 2 && "ingredient-search-typeahead".equals(selectors[0])) {
+                String regionName = selectors[1];
                 region = new Region(regionName,regionName,regionName);
             }
             results = productPageManager.getProductPages(region);

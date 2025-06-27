@@ -9,6 +9,7 @@ import com.ingredion.core.helpers.SearchRepository;
 import com.ingredion.core.models.basePageProperties.impl.Locale;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.region.RegionPageService;
+import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.product.ProductPageManager;
@@ -36,7 +37,7 @@ import java.util.ResourceBundle;
         property = {Constants.SERVICE_DESCRIPTION + "=Ingredient Search Listing",
                 "sling.servlet.methods=" + HttpConstants.METHOD_GET,
                 "sling.servlet.selectors=" + IngredionConstants.INGREDIENT_SEARCH_SELECTOR,
-                "sling.servlet.resourceTypes=" + IngredionConstants.RESOURCE_TYPE_SEARCH_RESULTS,
+                "sling.servlet.paths=/bin/searchListing",
                 "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION}
 
 )
@@ -63,6 +64,12 @@ public class SearchListingIngredientFinderServlet extends SlingSafeMethodsServle
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {
         try {
+            String[] selectors = req.getRequestPathInfo().getSelectors();
+            Region region = null;
+            if (selectors.length == 2 && "ingredients".equals(selectors[1])) {
+                String regionName = selectors[0];
+                region = new Region(regionName,regionName,regionName);
+            }
             String requestPath = req.getPathInfo();
             requestPath = requestPath.substring(0, requestPath.indexOf("."));
             if (null == req.getAttribute(Locale.LOCALE_REQUEST_ATTRIBUTE_NAME)) {
@@ -74,17 +81,17 @@ public class SearchListingIngredientFinderServlet extends SlingSafeMethodsServle
             final Resource resource = req.getResource();
             PageManager pageManager = resource.getResourceResolver().adaptTo(PageManager.class);
             Page currentPage = pageManager.getContainingPage(resource);
-            java.util.Locale pageLang = currentPage.getLanguage(false);
+            java.util.Locale pageLang = new java.util.Locale("en-US");
             ResourceBundle resourceBundle = req.getResourceBundle(pageLang);
             I18n i18n = new I18n(resourceBundle);
 
             SearchRepository searchRepository = new SearchRepository();
-            JsonObject ingredientListingJsonObject = searchRepository.GetIngredientListingItems(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, req, i18n);
+            JsonObject ingredientListingJsonObject = searchRepository.GetIngredientListingItems(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, req, region);
             if (null != req.getParameter("returnTabCounts")) {
                 String returnTabCountsParam = req.getParameter("returnTabCounts");
                 Boolean returnTabCounts = BooleanUtils.toBoolean(returnTabCountsParam);
                 if (returnTabCounts) {
-                    JsonObject tabCountsJson = searchRepository.GetTabCounts(queryBuilder, regionPageService, req, i18n, currentPage);
+                    JsonObject tabCountsJson = searchRepository.GetTabCounts(queryBuilder, regionPageService, req, region, currentPage);
                     ingredientListingJsonObject.add("tabCount", tabCountsJson);
                 }
             }

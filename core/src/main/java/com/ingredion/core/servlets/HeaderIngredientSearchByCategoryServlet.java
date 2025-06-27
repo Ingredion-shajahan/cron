@@ -30,16 +30,13 @@ import java.util.ResourceBundle;
         property = {
                 Constants.SERVICE_DESCRIPTION + "=Ingredion Search By Category",
                 "sling.servlet.methods=" + HttpConstants.METHOD_GET,
-                "sling.servlet.paths=/bin/header",
+                "sling.servlet.paths=/bin/ingredion-com/headeringredient/header",
                 "sling.servlet.selectors=" + IngredionConstants.SEARCH_SELECTOR,
                 "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION
         }
 )
 public class HeaderIngredientSearchByCategoryServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
-
-    @Reference
-    RegionPageService regionPageService;
 
     @Reference
     private IngredionSharePointService sharepointService;
