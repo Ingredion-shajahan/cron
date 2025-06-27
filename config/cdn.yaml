@@ -214,7 +214,6 @@ requestTransformations:
           - type: set
             respHeader: Surrogate-Control
             value: "no-store"
-            
       - name: set-cache-control-json
         when:
           allOf:
