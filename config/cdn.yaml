@@ -171,19 +171,16 @@ data:
           status: 301
           location: "/na/en-us/"
 
-  requestTransformations:
-    removeMarketingParams: true
-    rules:
-      - name: set-cdn-version-header
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
-            - reqProperty: tier
-              matches: "publish"
-        actions:
-          - type: set
-            reqHeader: X-CDN-Version
-            value: "test-cache"
+  responseTransformations:
+      rules:
+        # set header version for debugging
+        - name: debug-header
+          when:
+            reqProperty: path
+            matches: .*
+          actions:
+            - type: set
+              respHeader: X-CDN-version
+              value: "3"            
 
   
