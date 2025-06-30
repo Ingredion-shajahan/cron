@@ -20,10 +20,14 @@ import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.component.annotations.ReferenceCardinality;
+import org.osgi.service.component.annotations.ReferencePolicy;
 
 import javax.servlet.Servlet;
 import java.io.IOException;
+import java.util.List;
 import java.util.ResourceBundle;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Component(
         service = Servlet.class,
@@ -38,8 +42,8 @@ import java.util.ResourceBundle;
 public class HeaderIngredientSearchByCategoryServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
 
-    @Reference
-    private IngredionSharePointService sharepointService;
+    @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
+    private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
 
     @Override
     protected void doGet(final SlingHttpServletRequest req,
@@ -60,8 +64,12 @@ public class HeaderIngredientSearchByCategoryServlet extends SlingSafeMethodsSer
             }            Gson gson = new Gson();
             JsonObject jsonObject = new JsonObject();
 
-            SearchHelper searchHelper = new SearchHelper();
-            jsonObject.add("applications", gson.toJsonTree(searchHelper.getApplications(region, sharepointService)));
+            for (IngredionSharePointService sharePointService : sharePointServices) {
+                if (sharePointService.getRegion().getName().equalsIgnoreCase(region.getName())) {
+                    SearchHelper searchHelper = new SearchHelper();
+                    jsonObject.add("applications", gson.toJsonTree(searchHelper.getApplications(region, sharePointService)));
+                }
+            }
             resp.setContentType("application/json");
             resp.setCharacterEncoding("UTF-8");
             resp.getWriter().write(jsonObject.toString());
