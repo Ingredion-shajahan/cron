@@ -1,0 +1,150 @@
+package com.ingredion.core.services.product.impl;
+
+
+import com.adobe.cq.dam.cfm.ContentFragment;
+import com.ingredion.core.services.product.ProductManager;
+import com.ingredion.core.services.product.ProductPageManager;
+import com.ingredion.core.services.sharepoint.IngredionSharePointService;
+import com.ingredion.core.services.taxonomy.models.*;
+import org.apache.sling.api.resource.Resource;
+import org.apache.sling.api.resource.ResourceResolver;
+import org.apache.sling.api.resource.ResourceResolverFactory;
+import org.apache.sling.api.resource.ValueMap;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * Default implementation of the ProductPageManager interface.
+ */
+@Component(
+        service = ProductManager.class
+)
+public class ProductManagerImpl implements ProductManager {
+    private static final Logger LOG = LoggerFactory.getLogger(ProductManagerImpl.class);
+    @Reference
+    private IngredionSharePointService sharepointService;
+
+    @Reference
+    private ResourceResolverFactory resourceResolverFactory;
+
+    private ResourceResolver resourceResolver;
+
+    @Override
+
+    public List<ProductContentFragment> getProductPages(Region region) {
+        resourceResolver.refresh();
+
+        List<Application> applications = sharepointService.getApplications();
+        List<SubApplication> subApplications = sharepointService.getSubApplications();
+        List<Attribute> attributes = sharepointService.getAttributes();
+
+        String cfFolderPath = "/content/dam/content-fragments/products/" + region.getName();
+        Resource cfFolder = resourceResolver.getResource(cfFolderPath);
+        List<ProductContentFragment> productContentFragments = new ArrayList<>();
+        Resource cfRoot = resourceResolver.getResource(cfFolderPath);
+        if (cfRoot != null) {
+            if (cfFolder != null) {
+                for (Resource cfResource : cfFolder.getChildren()) {
+                    Resource jcrContent = cfResource.getChild("jcr:content");
+                    if (jcrContent != null && Boolean.TRUE.equals(jcrContent.getValueMap().get("contentFragment", Boolean.class))) {
+                        Resource dataResource = jcrContent.getChild("data");
+                        if (dataResource != null) {
+                            Product product = buildProductFromContentFragment(dataResource, applications, subApplications, attributes);
+                            productContentFragments.add(new ProductContentFragment(dataResource.adaptTo(ContentFragment.class), product,cfResource));
+                        }
+                    }
+                }
+            }
+
+        }
+        return productContentFragments;
+
+    }
+
+    @Override
+    public void commit() {
+        LOG.info("committing...");
+        try {
+            resourceResolver.commit();
+        } catch (Exception e) {
+            LOG.error("Error committing changes", e);
+        }
+    }
+
+    @Override
+    public void revert() {
+        resourceResolver.revert();
+    }
+
+    @Activate
+    protected void activate() {
+        try {
+            Map<String, Object> param = new HashMap<>();
+            param.put(ResourceResolverFactory.SUBSERVICE, "productPageManager");
+            resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
+        } catch (Exception e) {
+            LOG.error("Error activating DefaultProductPageManager", e);
+        }
+    }
+
+    @Deactivate
+    protected void deactivate() {
+        if (resourceResolver != null && resourceResolver.isLive()) {
+            resourceResolver.close();
+        }
+    }
+
+    private Product buildProductFromContentFragment(Resource cfDataResource, List<Application> applications,
+                                                    List<SubApplication> subApplications, List<Attribute> attributes) {
+        if (cfDataResource == null) return null;
+
+        Resource master = cfDataResource.getChild("master");
+        if (master == null) return null;
+        ValueMap properties = master.getValueMap();
+
+        Integer id = properties.get("id", Integer.class);
+        Calendar lastModified = properties.get("modified", Calendar.class);
+        boolean isPublic = properties.get("public", false);
+        boolean isExtranet = properties.get("extranet", false);
+
+        List<Application> applicationsForProduct = findListItems(properties, applications, "applicationIds");
+        List<SubApplication> subApplicationsForProduct = findListItems(properties, subApplications, "subApplicationIds");
+        List<Attribute> attributesForProduct = findListItems(properties, attributes, "attributeIds");
+
+        String brand = properties.get("brand", String.class);
+        String productName = properties.get("product_x0020_name", String.class);
+        String externalUrl = properties.get("externalUrl", String.class);
+        String description = properties.get("description", String.class);
+        String[] productFamily = properties.get("productFamily", String[].class);
+        String[] productType = properties.get("productType", String[].class);
+        String[] country = properties.get("country", String[].class);
+        String[] growthPlatform = properties.get("growthPlatform", String[].class);
+
+        return new Product(id, productName, lastModified, null, isPublic, isExtranet,
+                applicationsForProduct, subApplicationsForProduct, attributesForProduct, brand, externalUrl,
+                description, productFamily, productType, country, growthPlatform);
+    }
+
+    private <T extends ListItem> List<T> findListItems(ValueMap properties, List<T> items, String propertyName) {
+        // Get the property values as String array
+        String[] ids = properties.get(propertyName, String[].class);
+
+        if (ids == null) {
+            return new ArrayList<>();
+        }
+
+        // Filter items that match the IDs
+        List<String> idList = List.of(ids);
+        return items.stream()
+                .filter(item -> idList.contains(item.getId().toString()))
+                .collect(Collectors.toList());
+    }
+}
+

@@ -1,5 +1,7 @@
 {
   "scripts":[
+    "create service user productPageManager with forced path system/cq:services/ingredion",
+    "set ACL for productPageManager\r\n allow jcr:read on /etc\r\n allow jcr:all on /var\r\n allow jcr:all on /conf\r\n allow jcr:all on /content\r\nend",
     "create service user taxonomyManager with forced path system/cq:services/ingredion",
     "set ACL for taxonomyManager \r\n allow jcr:read on /etc\r\n allow jcr:all on /var\r\n allow jcr:all on /conf\r\n allow jcr:all on /content\r\nend",
     "create service user sdsLocaleService with forced path system/cq:services/ingredion",

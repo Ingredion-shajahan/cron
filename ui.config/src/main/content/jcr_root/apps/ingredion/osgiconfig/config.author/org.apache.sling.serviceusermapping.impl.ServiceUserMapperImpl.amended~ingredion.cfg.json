@@ -1,5 +1,6 @@
 {
     "user.mapping":[
+        "aem-ingredion-project.core:productPageManager=productPageManager",
         "aem-ingredion-project.core:taxonomyManager=taxonomyManager",
         "aem-ingredion-project.core:ingredionAssetManager=ingredionAssetManager",
         "aem-ingredion-project.core:importerAuditService=importerAuditService",

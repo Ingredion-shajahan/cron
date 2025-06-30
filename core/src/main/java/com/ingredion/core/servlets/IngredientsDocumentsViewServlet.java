@@ -1,0 +1,99 @@
+package com.ingredion.core.servlets;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.ingredion.core.bean.SdsDocumentView;
+import com.ingredion.core.bean.TechnicalDocumentsView;
+import com.ingredion.core.helpers.IngredientAssets;
+import com.ingredion.core.services.asset.IngredionAssetManager;
+import com.ingredion.core.services.product.ProductManager;
+import com.ingredion.core.services.sds.services.SdsLocaleService;
+import com.ingredion.core.services.taxonomy.models.Product;
+import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
+import com.ingredion.core.services.taxonomy.models.Region;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.sling.api.SlingHttpServletRequest;
+import org.apache.sling.api.SlingHttpServletResponse;
+import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
+import org.osgi.framework.Constants;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.servlet.Servlet;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+@Component(
+        service = Servlet.class,
+        property = {
+                Constants.SERVICE_DESCRIPTION + "=Ingredient View Documents",
+                "sling.servlet.methods=GET",
+                "sling.servlet.selectors=" + "view",
+                "sling.servlet.paths=/bin/document-view",
+                "sling.servlet.extensions=" + "json"
+        }
+)
+public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
+
+    private static final long serialVersionUID = 1L;
+    protected final Logger log = LoggerFactory.getLogger(this.getClass());
+
+    @Reference
+    ProductManager productPageManager;
+
+    @Reference
+    IngredionAssetManager assetManager;
+
+    @Reference
+    SdsLocaleService sdsLocaleService;
+
+    Product product;
+
+    IngredientAssets ingredientAssets = new IngredientAssets();
+
+    @Override
+    protected void doGet(final SlingHttpServletRequest req,
+                         final SlingHttpServletResponse resp) {
+        try {
+            String[] selectors = req.getRequestPathInfo().getSelectors();
+            Region region = null;
+            if (selectors.length == 2 && "view".equals(selectors[1])) {
+                String regionName = selectors[0];
+                region = new Region(regionName,regionName,regionName);
+            }
+            String productId = req.getParameter("productId");
+            List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
+            List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
+            if (!StringUtils.isEmpty(productId)) {
+                int productIdInInt = Integer.parseInt(productId);
+                List<ProductContentFragment> productPageList = productPageManager.getProductPages(region);
+                product = productPageList.stream()
+                        .filter(product -> product.getProduct().getId().equals(productIdInInt))
+                        .findAny()
+                        .orElse(null).getProduct();
+                IngredientAssets ingredientAssets = new IngredientAssets();
+                technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, product);
+                sdsAssetsViewList = ingredientAssets.getSdsAssetsViewList(assetManager, product, sdsLocaleService);
+            }
+            JsonObject documentsListJsonObject = new JsonObject();
+            resp.setContentType("application/json");
+            resp.setCharacterEncoding("UTF-8");
+            GsonBuilder builder = new GsonBuilder();
+            Gson gson = builder.create();
+            if (technicalDocumentAssetsViewList.size() > 0) {
+                documentsListJsonObject.add("technicalDocuments", gson.toJsonTree(technicalDocumentAssetsViewList));
+            }
+            if (sdsAssetsViewList.size() > 0) {
+                documentsListJsonObject.add("sdsDocuments", gson.toJsonTree(sdsAssetsViewList));
+            }
+            resp.getWriter().write(documentsListJsonObject.toString());
+        } catch (IOException e) {
+            log.error("IOEException in DocumentsViewServlet");
+        }
+    }
+
+}
