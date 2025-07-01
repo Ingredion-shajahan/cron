@@ -1,7 +1,5 @@
 package com.ingredion.core.bean;
 
-import com.day.cq.dam.api.Asset;
-
 public class TechnicalDocumentsView {
 
     String documentType;
