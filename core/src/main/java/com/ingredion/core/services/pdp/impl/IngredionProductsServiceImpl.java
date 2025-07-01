@@ -4,8 +4,10 @@ import com.adobe.cq.dam.cfm.ContentFragment;
 import com.adobe.cq.dam.cfm.ContentFragmentException;
 import com.adobe.cq.dam.cfm.FragmentTemplate;
 import com.google.common.cache.LoadingCache;
+import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.pdp.ContentFragmentService;
 import com.ingredion.core.services.pdp.IngredionProductsService;
+import com.ingredion.core.services.result.ImporterResult;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.sharepoint.impl.SharePointConfig;
 import com.ingredion.core.services.constants.IngredionImporterConstants;
@@ -19,6 +21,7 @@ import org.osgi.service.component.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +39,6 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
     private static final Logger LOG = LoggerFactory.getLogger(IngredionProductsService.class);
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
-    private ResourceResolver resourceResolver;
     @Reference
     private ContentFragmentService contentFragmentService;
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
@@ -60,7 +62,8 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
      * Handles mapping, fragment creation, and commits changes with error handling.
      */
     @Override
-    public void importProductData() {
+    public List<ImporterResult> importProductData() {
+        List<ImporterResult> results = new ArrayList<>();
         LOG.info("inside importProductData");
         List<Application> applications = null;
         List<SubApplication> subApplications = null;
@@ -74,50 +77,43 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
         List<Map<String, Object>> attributesMaps = null;
         List<Map<String, Object>> documentTypeMaps = null;
         List<Map<String, Object>> productMaps = null;
-
-        for (IngredionSharePointService sharePointService : sharePointServices) {
-            try {
+        Map<String, Object> param = new HashMap<>();
+        param.put(ResourceResolverFactory.SUBSERVICE, "taxonomyManager");
+        try(ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(param)){
+            for (IngredionSharePointService sharePointService : sharePointServices) {
                 region = sharePointService.getRegion().getName();
                 applications = sharePointService.getApplications();
                 subApplications = sharePointService.getSubApplications();
                 attributes = sharePointService.getAttributes();
                 documentType = sharePointService.getDocumentTypes();
                 products = sharePointService.getProducts();
-            } catch (ClassCastException e) {
-                LOG.error("Failed to get items from cache : {}",  e.getMessage(), e);
-            }
-            try {
-
                 applicationsMaps = getApplicationsAsMap(applications);
-                doCreateContentFragments(applicationsMaps, IngredionImporterConstants.APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "applications");
+
+                results.addAll(doCreateContentFragments(resourceResolver, applicationsMaps, IngredionImporterConstants.APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "applications"));
 
                 subApplicationsMaps = getSubApplicationsAsMap(subApplications);
-                doCreateContentFragments(subApplicationsMaps, IngredionImporterConstants.SUB_APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications");
+                results.addAll(doCreateContentFragments(resourceResolver, subApplicationsMaps, IngredionImporterConstants.SUB_APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications"));
 
                 attributesMaps = getAttributesAsMap(attributes);
-                doCreateContentFragments(attributesMaps, IngredionImporterConstants.ATTRIBUTES_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "attributes");
+                results.addAll(doCreateContentFragments(resourceResolver, attributesMaps, IngredionImporterConstants.ATTRIBUTES_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "attributes"));
 
                 documentTypeMaps = getDocTypeAsMap(documentType);
-               doCreateContentFragments(documentTypeMaps, IngredionImporterConstants.DOCTYPE_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "document-type");
+                results.addAll(doCreateContentFragments(resourceResolver, documentTypeMaps, IngredionImporterConstants.DOCTYPE_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "document-type"));
 
                 productMaps = getProductsAsMap(products);
-                doCreateContentFragments(productMaps, IngredionImporterConstants.PRODUCTS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "products");
-                
-            } catch (ContentFragmentException e) {
-                LOG.error("Error creating content fragment: {}", e.getMessage(), e);
+                results.addAll(doCreateContentFragments(resourceResolver, productMaps, IngredionImporterConstants.PRODUCTS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "products"));
             }
-
-        }
-        try {
             if (resourceResolver != null && resourceResolver.isLive() && resourceResolver.hasChanges()) {
                 resourceResolver.commit();
                 resourceResolver.refresh();
                 LOG.info("ResourceResolver changes committed successfully.");
             }
-        } catch (PersistenceException e) {
+        } catch (ContentFragmentException e) {
             LOG.error("Error committing the changes: {}", e.getMessage(), e);
-            resourceResolver.revert();
+        } catch (PersistenceException | LoginException e) {
+            LOG.error("Error committing the changes: {}", e.getMessage(), e);
         }
+        return results;
     }
 
     /**
@@ -131,11 +127,10 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             Map<String, Object> map = new HashMap<>();
             map.put("id", product.getId());
             map.put("modified", product.getModified());
-            map.put("productWssid", product.getTaxonomyId());
             map.put("public", product.isPublick());
             map.put("extranet", product.isExtranet());
-            map.put("product_x0020_name", product.getTitle());
-            map.put("document_x0020_type", product.getTaxonomyId());
+            map.put("productName", product.getTitle());
+            map.put("taxonomyId", product.getTaxonomyId());
             //Extract Application IDs
             List<String> applicationIds = product.getApplications()
                     .stream()
@@ -244,7 +239,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 map.put("id", dt.getId());
                 map.put("title", dt.getTitle());
                 map.put("modified", dt.getModified());
-                map.put("wssId", dt.getTaxonomyId());
+                map.put("taxonomyId", dt.getTaxonomyId());
                 map.put("displayName", dt.getDisplayName());
                 map.put("public", dt.isPublick());
                 map.put("extranet", dt.isExtranet());
@@ -263,8 +258,9 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
      * @throws ContentFragmentException If population or creation fails
      */
 
-    public void doCreateContentFragments(List<Map<String, Object>> applicationsMaps, String cfModelPath, String region, String parentCfPath) throws ContentFragmentException {
+    public List<ImporterResult>  doCreateContentFragments(ResourceResolver resourceResolver, List<Map<String, Object>> applicationsMaps, String cfModelPath, String region, String parentCfPath) throws ContentFragmentException {
         LOG.info("Creating content fragment using content fragment model {}",cfModelPath);
+        List<ImporterResult> results = new ArrayList<>();
         FragmentTemplate fragmentTemplate = contentFragmentService.getFragmentTpl(resourceResolver, cfModelPath);
         if (fragmentTemplate == null) {
             throw new IllegalStateException("CF Model not found at " + cfModelPath);
@@ -285,7 +281,9 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 
             contentFragmentService.populateContentFragment(resourceResolver, fragment, fragmentTemplate, appMap);
             LOG.info("Content Fragment {} created at {} ", fragment.getName(),parentCfPath + "/" + region);
+            results.add(new ImporterResult(parentCfPath + "/" + region+"/"+ fragmentName, fragmentName, ImportStatus.CREATED));
         }
+        return results;
     }
     /**
      * OSGi activation hook that initializes the resource resolver using taxonomyManager subservice.
@@ -294,9 +292,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
      */
     @Activate
     public synchronized void activate(SharePointConfig config) throws LoginException {
-        Map<String, Object> param = new HashMap<>();
-        param.put(ResourceResolverFactory.SUBSERVICE, "taxonomyManager");
-        resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
+
         LOG.info("Activation Completed for IngredionProductsService ");
     }
     /**

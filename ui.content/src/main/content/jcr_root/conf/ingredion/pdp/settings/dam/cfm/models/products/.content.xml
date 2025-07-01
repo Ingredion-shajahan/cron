@@ -48,37 +48,23 @@
                         <_x0031_750232701687
                             jcr:primaryType="nt:unstructured"
                             sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
-                            fieldLabel="Product_x0020_Name"
+                            fieldLabel="Product Name"
                             listOrder="1"
                             maxlength="255"
                             metaType="text-single"
-                            name="product_x0020_name"
+                            name="productName"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
                             valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232701687>
-                        <_x0031_750232922726
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/numberfield"
-                            fieldLabel="Product WssId"
-                            listOrder="3"
-                            metaType="number"
-                            name="productWssid"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            step="1"
-                            typeHint="long"
-                            valueType="long">
-                            <granite:data jcr:primaryType="nt:unstructured"/>
-                        </_x0031_750232922726>
                         <_x0031_750232687106
                             jcr:primaryType="nt:unstructured"
                             sling:resourceType="granite/ui/components/coral/foundation/form/numberfield"
-                            fieldLabel="Document_x0020_Type"
+                            fieldLabel="Taxonomy Id"
                             listOrder="3"
                             metaType="number"
-                            name="document_x0020_type"
+                            name="taxonomyId"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
                             step="1"
