@@ -357,9 +357,9 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             if (select != null && !select.isEmpty()) {
                 String encodedSelect = URLEncoder.encode(select, StandardCharsets.UTF_8);
                 urlBuilder.append("&$select=").append(URLEncoder.encode(select, StandardCharsets.UTF_8));
-//                if ("Product".equals(title)) {
-//                    urlBuilder.append("&$filter=").append(URLEncoder.encode(publicyes, StandardCharsets.UTF_8));
-//                }
+                if ("Product".equals(title)) {
+                    urlBuilder.append("&$filter=").append(URLEncoder.encode(publicyes, StandardCharsets.UTF_8));
+                }
             }
 
             String url = urlBuilder.toString();
