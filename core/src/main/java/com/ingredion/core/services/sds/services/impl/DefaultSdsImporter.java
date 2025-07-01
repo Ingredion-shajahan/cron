@@ -159,10 +159,11 @@ public class DefaultSdsImporter implements SdsImporter {
                     status = ImportStatus.UPDATED;
                     LOG.debug("force updating existing SDS = {}", assetResource.getPath());
                 } else {
-                    if (assetLastModified != null) {
-                        LOG.info("Comparing SDS lastModified {} with existing asset lastModified {}", sds.getLastModified(), assetLastModified);
-                    }
+//                    if (assetLastModified != null) {
+//                        LOG.info("Comparing SDS lastModified {} with existing asset lastModified {}", sds.getLastModified(), assetLastModified);
+//                    }
                     status = sds.getLastModified().after(assetLastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
+                    LOG.info("Determined status={} for asset {}", status, assetResource.getPath());
                     if (status == ImportStatus.UPDATED) {
                         LOG.info("updating existing SDS = {}", assetResource.getPath());
                     } else {
@@ -188,7 +189,10 @@ public class DefaultSdsImporter implements SdsImporter {
                     assetManager.createOrUpdateAsset(assetFolder, sds.getFileName(), " ", properties, sdsId, "sds");
                 }
             }
-            return new ImporterResult(assetFolder.getPath() + "/" + sds.getFileName(), sds.getFileName(), status);
+            ImporterResult result = new ImporterResult(assetFolder.getPath() + "/" + sds.getFileName(), sds.getFileName(), status);
+            LOG.info("ImporterResult created: {}", result);
+            return result;
+//            return new ImporterResult(assetFolder.getPath() + "/" + sds.getFileName(), sds.getFileName(), status);
         } catch (Exception e) {
             LOG.error("Error importing SDS document {}: {}", sds, e.getMessage(), e);
             return new ImporterResult(null, sds != null ? sds.getFileName() : null, ImportStatus.FAILED);
