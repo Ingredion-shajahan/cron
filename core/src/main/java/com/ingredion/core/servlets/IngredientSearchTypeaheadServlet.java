@@ -73,7 +73,7 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
             JSONArray productDetailsJsonArray = new JSONArray();
             for (ProductContentFragment  productPage : results) {
                 JSONObject productDetailsJson = new JSONObject();
-               productDetailsJson.put("path", productPage.getCfResource().getPath());
+                productDetailsJson.put("path", productPage.getCfResource().getPath());
                 productDetailsJson.put("name", productPage.getProduct().getTitle());
                 productDetailsJson.put("id", productPage.getProduct().getId());
                 productDetailsJson.put("href", "");

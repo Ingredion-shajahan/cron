@@ -265,8 +265,9 @@ public class SearchRepository {
                     ValueMap valueMap = masterDataResource.getValueMap();
                     JsonObject resultObject = new JsonObject();
                 String title = "";
-                if (valueMap.get("id", String.class) != null) {
-                    resultObject.addProperty("heading", valueMap.get("id", String.class));
+                if (valueMap.get("productName", String.class) != null) {
+                    title = valueMap.get("productName", String.class);
+                    resultObject.addProperty("heading", title);
                 }
                 if (valueMap.get("description", String.class) != null) {
                     String description = "<p>" + valueMap.get("description", String.class).replaceAll("\\<.*?\\>", "").replaceAll("&#160;", " ") + "</p>";
@@ -281,9 +282,11 @@ public class SearchRepository {
                 }
                 resultObject.addProperty("primaryCtaLabel", "Add Sample");
                 resultObject.addProperty("secondaryCtaLabel", "Learn More");
-                resultObject.addProperty("secondaryCtaUrl", GlobalUtil.linkify(req.getPathInfo(), req.getResourceResolver(), resource.getPath()));
-                resultObject.addProperty("baseUrl", "/bin/document/download."+region.getName() + ".download.zip?productId="+valueMap.get("id", String.class));
-                resultObject.addProperty("documentsUrl", "/bin/document-view."+region.getName() +  ".view.json?productId="+valueMap.get("id", String.class));
+                String productName = title.replace(" - ", " ").replaceAll("[^a-zA-Z0-9 ]+", "");
+                resultObject.addProperty("secondaryCtaUrl", productName.replaceAll(" ", "-").toLowerCase());
+                resultObject.addProperty("baseUrl", "/bin/ingredion-com/documents-download."+region.getName() + ".download.zip?documentType=all&productId="+valueMap.get("id", String.class));
+                resultObject.addProperty("documentsUrl", "/bin/ingredion-com/documents."+region.getName() +  ".view.json?productId="+valueMap.get("id", String.class));
+                resultObject.addProperty("productName",productName);
 
              /*   if (req.getResourceResolver() != null && !StringUtils.isEmpty(cf.getPath())) {
                     Resource childResource = req.getResourceResolver().getResource(page.getPath());

@@ -61,6 +61,7 @@ public class HeaderIngredientSearchByCategoryServlet extends SlingSafeMethodsSer
                 if (sharePointService.getRegion().getName().equalsIgnoreCase(region.getName())) {
                     SearchHelper searchHelper = new SearchHelper();
                     jsonObject.add("applications", gson.toJsonTree(searchHelper.getApplications(region, sharePointService)));
+                    break;
                 }
             }
             resp.setContentType("application/json");

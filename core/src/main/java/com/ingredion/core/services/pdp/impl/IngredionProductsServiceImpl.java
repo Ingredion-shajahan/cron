@@ -88,20 +88,21 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 documentType = sharePointService.getDocumentTypes();
                 products = sharePointService.getProducts();
                 applicationsMaps = getApplicationsAsMap(applications);
+                String cfNodeName = "id";
 
-                results.addAll(doCreateContentFragments(resourceResolver, applicationsMaps, IngredionImporterConstants.APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "applications"));
+                results.addAll(doCreateContentFragments(resourceResolver, cfNodeName, applicationsMaps, IngredionImporterConstants.APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "applications"));
 
                 subApplicationsMaps = getSubApplicationsAsMap(subApplications);
-                results.addAll(doCreateContentFragments(resourceResolver, subApplicationsMaps, IngredionImporterConstants.SUB_APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications"));
+                results.addAll(doCreateContentFragments(resourceResolver, cfNodeName, subApplicationsMaps, IngredionImporterConstants.SUB_APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications"));
 
                 attributesMaps = getAttributesAsMap(attributes);
-                results.addAll(doCreateContentFragments(resourceResolver, attributesMaps, IngredionImporterConstants.ATTRIBUTES_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "attributes"));
+                results.addAll(doCreateContentFragments(resourceResolver, cfNodeName, attributesMaps, IngredionImporterConstants.ATTRIBUTES_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "attributes"));
 
                 documentTypeMaps = getDocTypeAsMap(documentType);
-                results.addAll(doCreateContentFragments(resourceResolver, documentTypeMaps, IngredionImporterConstants.DOCTYPE_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "document-type"));
+                results.addAll(doCreateContentFragments(resourceResolver, cfNodeName, documentTypeMaps, IngredionImporterConstants.DOCTYPE_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "document-type"));
 
                 productMaps = getProductsAsMap(products);
-                results.addAll(doCreateContentFragments(resourceResolver, productMaps, IngredionImporterConstants.PRODUCTS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "products"));
+                results.addAll(doCreateContentFragments(resourceResolver, "productName" , productMaps, IngredionImporterConstants.PRODUCTS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "products"));
                 if (resourceResolver != null && resourceResolver.isLive() && resourceResolver.hasChanges()) {
                     resourceResolver.commit();
                     resourceResolver.refresh();
@@ -259,7 +260,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
      * @throws ContentFragmentException If population or creation fails
      */
 
-    public List<ImporterResult>  doCreateContentFragments(ResourceResolver resourceResolver, List<Map<String, Object>> applicationsMaps, String cfModelPath, String region, String parentCfPath) throws ContentFragmentException {
+    public List<ImporterResult>  doCreateContentFragments(ResourceResolver resourceResolver, String cfNodeName, List<Map<String, Object>> applicationsMaps, String cfModelPath, String region, String parentCfPath) throws ContentFragmentException {
         LOG.info("Creating content fragment using content fragment model {}",cfModelPath);
         List<ImporterResult> results = new ArrayList<>();
         FragmentTemplate fragmentTemplate = contentFragmentService.getFragmentTpl(resourceResolver, cfModelPath);
@@ -267,7 +268,9 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             throw new IllegalStateException("CF Model not found at " + cfModelPath);
         }
         for (Map<String, Object> appMap : applicationsMaps) {
-            String fragmentName = appMap.get("id").toString();
+            String fragmentName = appMap.get(cfNodeName).toString();
+            fragmentName = fragmentName.replace(" - ", " ").replaceAll("[^a-zA-Z0-9 ]+", "").replaceAll(" ", "-").toLowerCase();
+
             if (fragmentName == null || fragmentName.isEmpty()) {
                 LOG.warn("Skipping application with missing id: {}", appMap);
                 continue;

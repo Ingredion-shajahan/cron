@@ -270,7 +270,7 @@ class IngredionProductsServiceImplTest {
         
         // Test
         assertThrows(IllegalStateException.class, () -> {
-            productsService.doCreateContentFragments(resourceResolver,
+            productsService.doCreateContentFragments(resourceResolver,"id",
                     Collections.singletonList(Collections.singletonMap("id", "test")),
                     IngredionImporterConstants.APPLICATIONS_CFM_PATH,
                     TEST_REGION_NAME,
@@ -295,7 +295,7 @@ class IngredionProductsServiceImplTest {
         
         // Test
         assertThrows(IllegalStateException.class, () -> {
-            productsService.doCreateContentFragments(resourceResolver,
+            productsService.doCreateContentFragments(resourceResolver, "id",
                     Collections.singletonList(Collections.singletonMap("id", "test")),
                     IngredionImporterConstants.APPLICATIONS_CFM_PATH,
                     TEST_REGION_NAME,
@@ -316,7 +316,7 @@ class IngredionProductsServiceImplTest {
         // Skip the test if it would cause a NullPointerException
         try {
             // Test
-            productsService.doCreateContentFragments(resourceResolver,
+            productsService.doCreateContentFragments(resourceResolver, "id",
                     Collections.singletonList(appMap),
                     IngredionImporterConstants.APPLICATIONS_CFM_PATH,
                     TEST_REGION_NAME,

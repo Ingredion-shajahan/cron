@@ -10,14 +10,12 @@ import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.apache.sling.api.resource.ValueMap;
-import org.osgi.service.component.annotations.Activate;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.component.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 /**
@@ -28,8 +26,9 @@ import java.util.stream.Collectors;
 )
 public class ProductManagerImpl implements ProductManager {
     private static final Logger LOG = LoggerFactory.getLogger(ProductManagerImpl.class);
-    @Reference
-    private IngredionSharePointService sharepointService;
+    @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
+    private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
+
 
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
@@ -40,10 +39,17 @@ public class ProductManagerImpl implements ProductManager {
 
     public List<ProductContentFragment> getProductPages(Region region) {
         resourceResolver.refresh();
-
-        List<Application> applications = sharepointService.getApplications();
-        List<SubApplication> subApplications = sharepointService.getSubApplications();
-        List<Attribute> attributes = sharepointService.getAttributes();
+        List<Application> applications = new ArrayList<>();
+        List<SubApplication> subApplications = new ArrayList<>();
+        List<Attribute> attributes = new ArrayList<>();
+        for (IngredionSharePointService sharepointService : sharePointServices) {
+            if (sharepointService.getRegion().getName().equalsIgnoreCase(region.getName())) {
+                applications = sharepointService.getApplications();
+                subApplications = sharepointService.getSubApplications();
+                attributes = sharepointService.getAttributes();
+                break;
+            }
+        }
 
         String cfFolderPath = "/content/dam/content-fragments/products/" + region.getName();
         Resource cfFolder = resourceResolver.getResource(cfFolderPath);
@@ -119,7 +125,8 @@ public class ProductManagerImpl implements ProductManager {
         List<Attribute> attributesForProduct = findListItems(properties, attributes, "attributeIds");
 
         String brand = properties.get("brand", String.class);
-        String productName = properties.get("product_x0020_name", String.class);
+        String productName = properties.get("productName", String.class);
+        Integer taxonomyId = properties.get("taxonomyId", Integer.class);
         String externalUrl = properties.get("externalUrl", String.class);
         String description = properties.get("description", String.class);
         String[] productFamily = properties.get("productFamily", String[].class);
@@ -127,7 +134,7 @@ public class ProductManagerImpl implements ProductManager {
         String[] country = properties.get("country", String[].class);
         String[] growthPlatform = properties.get("growthPlatform", String[].class);
 
-        return new Product(id, productName, lastModified, null, isPublic, isExtranet,
+        return new Product(id, productName, lastModified, taxonomyId, isPublic, isExtranet,
                 applicationsForProduct, subApplicationsForProduct, attributesForProduct, brand, externalUrl,
                 description, productFamily, productType, country, growthPlatform);
     }
