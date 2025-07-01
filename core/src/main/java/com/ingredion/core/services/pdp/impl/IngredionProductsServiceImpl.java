@@ -102,12 +102,13 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 
                 productMaps = getProductsAsMap(products);
                 results.addAll(doCreateContentFragments(resourceResolver, productMaps, IngredionImporterConstants.PRODUCTS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "products"));
+                if (resourceResolver != null && resourceResolver.isLive() && resourceResolver.hasChanges()) {
+                    resourceResolver.commit();
+                    resourceResolver.refresh();
+                    LOG.info("ResourceResolver changes committed successfully.");
+                }
             }
-            if (resourceResolver != null && resourceResolver.isLive() && resourceResolver.hasChanges()) {
-                resourceResolver.commit();
-                resourceResolver.refresh();
-                LOG.info("ResourceResolver changes committed successfully.");
-            }
+
         } catch (ContentFragmentException e) {
             LOG.error("Error committing the changes: {}", e.getMessage(), e);
         } catch (PersistenceException | LoginException e) {
