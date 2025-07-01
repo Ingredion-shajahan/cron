@@ -1,6 +1,5 @@
 package com.ingredion.core.helpers;
 
-import com.adobe.cq.wcm.core.components.models.contentfragment.ContentFragment;
 import com.day.cq.dam.api.Asset;
 import com.day.cq.i18n.I18n;
 import com.day.cq.search.PredicateGroup;
@@ -8,14 +7,11 @@ import com.day.cq.search.Query;
 import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.facets.Bucket;
 import com.day.cq.search.facets.Facet;
-import com.day.cq.search.result.Hit;
 import com.day.cq.search.result.SearchResult;
 import com.day.cq.tagging.Tag;
 import com.day.cq.tagging.TagManager;
 import com.day.cq.wcm.api.Page;
 import com.day.cq.wcm.api.PageManager;
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
 import com.google.common.net.MediaType;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -1470,14 +1466,14 @@ public class SearchRepository {
         return resultJsonObject;
     }
 
-    public JsonObject GetSearchListingByContentAndResource(QueryBuilder queryBuilder, final SlingHttpServletRequest req, I18n i18n, Page currentPage) throws RepositoryException {
-        return GetSearchListingByContentAndResource(queryBuilder, req, i18n, currentPage, false);
+    public JsonObject GetSearchListingByContentAndResource(QueryBuilder queryBuilder, final SlingHttpServletRequest req) throws RepositoryException {
+        return GetSearchListingByContentAndResource(queryBuilder, req, false);
     }
 
-    public JsonObject GetSearchListingByContentAndResource(QueryBuilder queryBuilder, final SlingHttpServletRequest req, I18n i18n, Page currentPage, boolean allowEmptySearch) throws RepositoryException {
+    public JsonObject GetSearchListingByContentAndResource(QueryBuilder queryBuilder, final SlingHttpServletRequest req, boolean allowEmptySearch) throws RepositoryException {
         JsonObject resourceListingJsonObject = new JsonObject();
 
-        ContentSearchBuilder contentSearchBuilder = createContentSearchBuilder(req, currentPage);
+        ContentSearchBuilder contentSearchBuilder = createContentSearchBuilder(req);
         SearchResult result = executeContentSearch(queryBuilder, req, contentSearchBuilder, false, allowEmptySearch);
         req.setAttribute("contentSearchResults", result);
 
@@ -1500,9 +1496,9 @@ public class SearchRepository {
                 Resource resourceNew = resources.next();
                 Page page = resourceNew.adaptTo(Page.class);
                 if (page.getProperties().get("cq:template").toString().equalsIgnoreCase(IngredionConstants.TEMPLATE_RESOURCE_PAGE)) {
-                    resultJsonObject.add(getResourceItem(page, req, defaultImage, i18n));
+                    resultJsonObject.add(getResourceItem(page, req, defaultImage));
                 } else {
-                    resultJsonObject.add(getContentItem(page, req, defaultImage, i18n));
+                    resultJsonObject.add(getContentItem(page, req, defaultImage));
                 }
                 if (!resources.hasNext()) {
                     resourceNew.getResourceResolver().close();
@@ -1528,12 +1524,11 @@ public class SearchRepository {
         resourceListingJsonObject.add("facets", gson.toJsonTree(facetsJsonObject));
         resourceListingJsonObject.add("appliedFacets", gson.toJsonTree(contentSearchBuilder.getAppliedFacetsJsonList()));
         resourceListingJsonObject.add("results", gson.toJsonTree(resultJsonObject));
-        resourceListingJsonObject.add("textDictionary", gson.toJsonTree(searchHelper.listingPageDictionary(i18n, noResultMessage)));
 
         return resourceListingJsonObject;
     }
 
-    private ContentSearchBuilder createContentSearchBuilder(final SlingHttpServletRequest req, Page currentPage) {
+    private ContentSearchBuilder createContentSearchBuilder(final SlingHttpServletRequest req) {
         List<AppliedFacets> appliedFacetsJsonList = new ArrayList<>();
         TagManager tagManager = req.getResourceResolver().adaptTo(TagManager.class);
 
@@ -1594,7 +1589,7 @@ public class SearchRepository {
             pageSize = Integer.parseInt(req.getParameter("perPage"));
         }
 
-        String searchPath = GlobalUtil.getHomepagePath(currentPage);
+        String searchPath = "/content/";
 
         return new ContentSearchBuilder(filterTags1List, filterTags2List, filterTags3List, searchText, searchSortBy, pageNumber, pageSize, searchPath, appliedFacetsJsonList);
     }
@@ -1795,13 +1790,12 @@ public class SearchRepository {
         return facetsJsonObject;
     }
 
-    private JsonObject getContentItem(Page page, SlingHttpServletRequest req, String defaultImage, I18n i18n) {
+    private JsonObject getContentItem(Page page, SlingHttpServletRequest req, String defaultImage) {
         JsonObject resultObject = new JsonObject();
         ValueMap valueMap = page.getProperties();
         String digitalAssetResource = StringUtils.EMPTY;
         String teaserVideo = StringUtils.EMPTY;
         if (page != null) {
-            resultObject.addProperty("primaryCtaLabel", i18n.get("Learn More"));
             resultObject.addProperty("primaryCtaUrl", GlobalUtil.linkify(req.getPathInfo(), req.getResourceResolver(), page.getPath()));
             if (valueMap.get("teaserName") != null && !valueMap.get("teaserName").toString().isEmpty()) {
                 resultObject.addProperty("heading", valueMap.get("teaserName", String.class));
@@ -1878,7 +1872,7 @@ public class SearchRepository {
         return resultObject;
     }
 
-    private JsonObject getResourceItem(Page page, SlingHttpServletRequest req, String defaultImage, I18n i18n) {
+    private JsonObject getResourceItem(Page page, SlingHttpServletRequest req, String defaultImage) {
         JsonObject resultObject = new JsonObject();
         ValueMap valueMap = page.getProperties();
         if (page != null) {
@@ -1895,11 +1889,9 @@ public class SearchRepository {
             if (valueMap.get("teaserType", String.class) != null) {
                 if (valueMap.get("teaserType", String.class).equalsIgnoreCase("video")) {
                     resultObject.addProperty("isVideo", "true");
-                    resultObject.addProperty("primaryCtaLabel", i18n.get("Watch Video"));
                     resultObject.addProperty("primaryCtaUrl", "");
                 } else {
                     resultObject.addProperty("isVideo", "false");
-                    resultObject.addProperty("primaryCtaLabel", i18n.get("Learn More"));
                     resultObject.addProperty("primaryCtaUrl", GlobalUtil.linkify(req.getPathInfo(), req.getResourceResolver(), page.getPath()));
                 }
             }
@@ -2511,11 +2503,11 @@ public class SearchRepository {
     }
 
 
-    public JsonObject GetTabCounts(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req,Region region, Page currentPage) {
-        return GetTabCounts(queryBuilder, regionPageService, req, region, currentPage, false);
+    public JsonObject GetTabCounts(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req,Region region) {
+        return GetTabCounts(queryBuilder, regionPageService, req, region, false);
     }
 
-    public JsonObject GetTabCounts(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, Region region, Page currentPage, boolean allowEmptySearch) {
+    public JsonObject GetTabCounts(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, Region region, boolean allowEmptySearch) {
         JsonObject tabCounts = new JsonObject();
 
         SearchHelper searchHelper = new SearchHelper();
@@ -2527,7 +2519,7 @@ public class SearchRepository {
         if (null != req.getAttribute("contentSearchResults")) {
             contentResult = (SearchResult) req.getAttribute("contentSearchResults");
         } else {
-            ContentSearchBuilder contentSearchBuilder = createContentSearchBuilder(req, currentPage);
+            ContentSearchBuilder contentSearchBuilder = createContentSearchBuilder(req);
             contentResult = executeContentSearch(queryBuilder, req, contentSearchBuilder, true, allowEmptySearch);
         }
         long contentCount = 0;

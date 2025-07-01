@@ -56,22 +56,15 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
     @Override
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {
-        String[] selectors = req.getRequestPathInfo().getSelectors();
-        Region region = null;
-        try {
-            String requestPath = req.getPathInfo();
-            requestPath = requestPath.substring(0, requestPath.indexOf("."));
-            if (null == req.getAttribute(Locale.LOCALE_REQUEST_ATTRIBUTE_NAME)) {
-                ResourceResolver resourceResolver = req.getResourceResolver();
-                Locale locale = new Locale(requestPath, resourceResolver);
-                req.setAttribute(Locale.LOCALE_REQUEST_ATTRIBUTE_NAME, locale);
-            }
 
+        try {
+            String[] selectors = req.getRequestPathInfo().getSelectors();
+            Region region = null;
             List<ProductContentFragment> results = new ArrayList<>();
             final Resource resource = req.getResource();
 
-            if (selectors.length == 2 && "ingredient-search-typeahead".equals(selectors[0])) {
-                String regionName = selectors[1];
+            if (selectors.length == 2 && IngredionConstants.INGREDIENT_SEARCH_TYPEAHEAD_SELECTOR.equals(selectors[1])) {
+                String regionName = selectors[0];
                 region = new Region(regionName,regionName,regionName);
             }
             results = productPageManager.getProductPages(region);
@@ -83,7 +76,7 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
                productDetailsJson.put("path", productPage.getCfResource().getPath());
                 productDetailsJson.put("name", productPage.getProduct().getTitle());
                 productDetailsJson.put("id", productPage.getProduct().getId());
-                productDetailsJson.put("href", GlobalUtil.linkify(requestPath, resource.getResourceResolver(), productPage.getCfResource().getPath()));
+                productDetailsJson.put("href", "");
                 productDetailsJsonArray.put(productDetailsJson);
             }
             resp.setContentType("application/json");

@@ -38,7 +38,7 @@ import java.util.ResourceBundle;
         property = {
                 Constants.SERVICE_DESCRIPTION + "=Ingredient Search Listing",
                 "sling.servlet.methods=" + HttpConstants.METHOD_GET,
-                "sling.servlet.paths=" + "/bin/ingredion-finder",
+                "sling.servlet.paths=" + "/bin/ingredion-com/ingredient-finder",
                 "sling.servlet.selectors=" + IngredionConstants.SEARCH_SELECTOR,
                 "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION
         }
@@ -68,7 +68,7 @@ public class IngredientListingServlet extends SlingSafeMethodsServlet {
         try {
             String[] selectors = req.getRequestPathInfo().getSelectors();
             Region region = null;
-            if (selectors.length == 2 && "search".equals(selectors[1])) {
+            if (selectors.length == 2 && IngredionConstants.SEARCH_SELECTOR.equals(selectors[1])) {
                 String regionName = selectors[0];
                 region = new Region(regionName,regionName,regionName);
             }

@@ -31,7 +31,7 @@ import java.util.zip.ZipOutputStream;
         property = {
                 Constants.SERVICE_DESCRIPTION + "=Ingredient Technical Documents Download",
                 "sling.servlet.methods=" + HttpConstants.METHOD_GET,
-                "sling.servlet.paths=/bin/techDoc",
+                "sling.servlet.paths=/bin/ingredion-com/techDoc",
                 "sling.servlet.selectors=download",
                 "sling.servlet.extensions=zip"
         }

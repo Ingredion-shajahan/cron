@@ -44,17 +44,10 @@ public class IngredientFinderSearchByCategoryServlet extends SlingSafeMethodsSer
     @Override
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {
-        String[] selectors = req.getRequestPathInfo().getSelectors();
-        Region region = null;
         try {
-            String requestPath = req.getPathInfo();
-            requestPath = requestPath.substring(0, requestPath.indexOf("."));
-            if (null == req.getAttribute(Locale.LOCALE_REQUEST_ATTRIBUTE_NAME)) {
-                ResourceResolver resourceResolver = req.getResourceResolver();
-                Locale locale = new Locale(requestPath, resourceResolver);
-                req.setAttribute(Locale.LOCALE_REQUEST_ATTRIBUTE_NAME, locale);
-            }
-            if (selectors.length == 2 && "searchCat".equals(selectors[1])) {
+            String[] selectors = req.getRequestPathInfo().getSelectors();
+            Region region = null;
+            if (selectors.length == 2 && IngredionConstants.SEARCH_CAT_SELECTOR.equals(selectors[1])) {
                 String regionName = selectors[0];
                 region = new Region(regionName,regionName,regionName);
             }            Gson gson = new Gson();
