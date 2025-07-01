@@ -159,6 +159,9 @@ public class DefaultSdsImporter implements SdsImporter {
                     status = ImportStatus.UPDATED;
                     LOG.debug("force updating existing SDS = {}", assetResource.getPath());
                 } else {
+                    if (assetLastModified != null) {
+                        LOG.info("Comparing SDS lastModified {} with existing asset lastModified {}", sds.getLastModified(), assetLastModified);
+                    }
                     status = sds.getLastModified().after(assetLastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
                     if (status == ImportStatus.UPDATED) {
                         LOG.info("updating existing SDS = {}", assetResource.getPath());
