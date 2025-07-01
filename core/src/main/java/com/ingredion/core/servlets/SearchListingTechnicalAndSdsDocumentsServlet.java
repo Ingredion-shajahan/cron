@@ -33,7 +33,7 @@ import java.util.ResourceBundle;
         property = {Constants.SERVICE_DESCRIPTION + "= Search Listing",
                 "sling.servlet.methods=" + HttpConstants.METHOD_GET,
                 "sling.servlet.selectors=" + IngredionConstants.TECH_AND_SDS_DOC_SEARCH_SELECTOR,
-                "sling.servlet.paths=/bin/searchListingResults",
+                "sling.servlet.paths=" + "/bin/ingredion-com/tech-documents",
                 "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION}
 
 )
@@ -53,29 +53,19 @@ public class SearchListingTechnicalAndSdsDocumentsServlet extends SlingSafeMetho
         try {
             String[] selectors = req.getRequestPathInfo().getSelectors();
             Region region = null;
-            if (selectors.length == 2 && "techDocs".equals(selectors[1])) {
+            if (selectors.length == 2 && IngredionConstants.TECH_AND_SDS_DOC_SEARCH_SELECTOR.equals(selectors[1])) {
                 String regionName = selectors[0];
                 region = new Region(regionName,regionName,regionName);
             }
-            String requestPath = req.getPathInfo();
-            requestPath = requestPath.substring(0, requestPath.indexOf("."));
-            if (null == req.getAttribute(Locale.LOCALE_REQUEST_ATTRIBUTE_NAME)) {
-                ResourceResolver resourceResolver = req.getResourceResolver();
-                Locale locale = new Locale(requestPath, resourceResolver);
-                req.setAttribute(Locale.LOCALE_REQUEST_ATTRIBUTE_NAME, locale);
-            }
 
             SearchRepository searchRepository = new SearchRepository();
-            final Resource resource = req.getResource();
-            PageManager pageManager = resource.getResourceResolver().adaptTo(PageManager.class);
-            Page currentPage = pageManager.getContainingPage(resource);
 
             JsonObject searchListingJsonObject = searchRepository.GetSearchListingItemsByTechAndSdsDocuments(queryBuilder, regionPageService, req, region);
             if (null != req.getParameter("returnTabCounts")) {
                 String returnTabCountsParam = req.getParameter("returnTabCounts");
                 Boolean returnTabCounts = BooleanUtils.toBoolean(returnTabCountsParam);
                 if (returnTabCounts) {
-                    JsonObject tabCountsJson = searchRepository.GetTabCounts(queryBuilder, regionPageService, req, region, currentPage);
+                    JsonObject tabCountsJson = searchRepository.GetTabCounts(queryBuilder, regionPageService, req, region);
                     searchListingJsonObject.add("tabCount", tabCountsJson);
                 }
             }

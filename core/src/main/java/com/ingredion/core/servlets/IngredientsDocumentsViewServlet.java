@@ -12,9 +12,11 @@ import com.ingredion.core.services.sds.services.SdsLocaleService;
 import com.ingredion.core.services.taxonomy.models.Product;
 import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
 import com.ingredion.core.services.taxonomy.models.Region;
+import com.ingredion.core.util.IngredionConstants;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
+import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Component;
@@ -31,10 +33,10 @@ import java.util.List;
         service = Servlet.class,
         property = {
                 Constants.SERVICE_DESCRIPTION + "=Ingredient View Documents",
-                "sling.servlet.methods=GET",
+                "sling.servlet.methods=" + HttpConstants.METHOD_GET,
                 "sling.servlet.selectors=" + "view",
-                "sling.servlet.paths=/bin/document-view",
-                "sling.servlet.extensions=" + "json"
+                "sling.servlet.paths=" + "/bin/ingredion-com/documents",
+                "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION
         }
 )
 public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {

@@ -35,7 +35,7 @@ import java.util.zip.ZipOutputStream;
 @Component(
         service = Servlet.class,
         property = {
-                "sling.servlet.paths=/bin/sdsAssets",
+                "sling.servlet.paths=/bin/ingredion-com/sdsAssets",
                 "sling.servlet.methods=GET",
                 "sling.servlet.selectors=download",
                 "sling.servlet.extensions=zip",

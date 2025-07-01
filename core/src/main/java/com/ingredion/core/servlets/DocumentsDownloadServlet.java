@@ -30,7 +30,7 @@ import java.util.List;
         property = {Constants.SERVICE_DESCRIPTION + "=Ingredient Documents Download",
                 "sling.servlet.methods=" + HttpConstants.METHOD_GET,
                 "sling.servlet.selectors=" + "download",
-                "sling.servlet.paths=/bin/document/download",
+                "sling.servlet.paths=" + "/bin/ingredion-com/documents-download",
                 "sling.servlet.extensions=" + "zip"}
 
 )
@@ -52,9 +52,9 @@ public class DocumentsDownloadServlet extends SlingSafeMethodsServlet {
     @Override
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp){
-        String[] selectors = req.getRequestPathInfo().getSelectors();
-        Region region = null;
         try {
+            String[] selectors = req.getRequestPathInfo().getSelectors();
+            Region region = null;
             if (selectors.length == 2 && "download".equals(selectors[1])) {
                 String regionName = selectors[0];
                 region = new Region(regionName,regionName,regionName);
