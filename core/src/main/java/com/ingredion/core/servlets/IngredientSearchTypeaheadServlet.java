@@ -1,22 +1,13 @@
 package com.ingredion.core.servlets;
 
-import com.day.cq.wcm.api.NameConstants;
-import com.ingredion.core.models.basePageProperties.impl.Locale;
 import com.ingredion.core.services.product.ProductManager;
-import com.ingredion.core.services.region.RegionPageService;
 import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
-import com.ingredion.core.util.GlobalUtil;
 import com.ingredion.core.util.IngredionConstants;
-import com.ingredion.core.services.product.ProductPageManager;
-import com.ingredion.core.services.taxonomy.models.ProductPage;
 import com.ingredion.core.services.taxonomy.models.Region;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
-import org.apache.sling.api.resource.Resource;
-import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
-import org.apache.sling.servlets.annotations.SlingServletResourceTypes;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -46,10 +37,6 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
     private final Logger log = LoggerFactory.getLogger(IngredientSearchTypeaheadServlet.class);
 
-
-    @Reference
-    RegionPageService regionPageService;
-
     @Reference
     ProductManager productPageManager;
 
@@ -61,7 +48,6 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
             String[] selectors = req.getRequestPathInfo().getSelectors();
             Region region = null;
             List<ProductContentFragment> results = new ArrayList<>();
-            final Resource resource = req.getResource();
 
             if (selectors.length == 2 && IngredionConstants.INGREDIENT_SEARCH_TYPEAHEAD_SELECTOR.equals(selectors[1])) {
                 String regionName = selectors[0];

@@ -3,7 +3,6 @@ package com.ingredion.core.services.region.impl;
 import com.day.cq.wcm.api.Page;
 import com.day.cq.wcm.api.PageManager;
 import com.ingredion.core.services.region.RegionPageService;
-import com.ingredion.core.util.GlobalUtil;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.taxonomy.models.Region;
 import org.apache.sling.api.SlingHttpServletRequest;
@@ -38,7 +37,7 @@ public class RegionPageServiceImpl implements RegionPageService {
             if (log.isTraceEnabled()) {
                 log.trace("Getting region from request");
             }
-            String productCatalogRegionPath = GlobalUtil.getProductCatalogRegionPath(req);
+            String productCatalogRegionPath = "";
             if (log.isTraceEnabled()) {
                 log.trace("Region Path from request is {}", productCatalogRegionPath);
             }

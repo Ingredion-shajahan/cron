@@ -1,20 +1,13 @@
 package com.ingredion.core.servlets;
 
-import com.day.cq.i18n.I18n;
-import com.day.cq.wcm.api.Page;
-import com.day.cq.wcm.api.PageManager;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.ingredion.core.helpers.SearchHelper;
-import com.ingredion.core.models.basePageProperties.impl.Locale;
-import com.ingredion.core.services.region.RegionPageService;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.taxonomy.models.Region;
-import com.ingredion.core.services.taxonomy.services.TaxonomyManager;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
-import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.framework.Constants;
@@ -26,7 +19,6 @@ import org.osgi.service.component.annotations.ReferencePolicy;
 import javax.servlet.Servlet;
 import java.io.IOException;
 import java.util.List;
-import java.util.ResourceBundle;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 @Component(
