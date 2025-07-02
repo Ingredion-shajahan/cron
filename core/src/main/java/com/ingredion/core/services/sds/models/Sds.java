@@ -1,8 +1,8 @@
 package com.ingredion.core.services.sds.models;
 
-import com.google.common.base.Objects;
 import com.ingredion.core.services.constants.IngredionImporterConstants;
 import java.util.Calendar;
+import java.util.Objects;
 
 public class Sds {
     private Integer id;
@@ -17,20 +17,6 @@ public class Sds {
         this.productName = productName;
         this.languageCode = languageCode;
         this.lastModified = lastModified;
-    }
-
-    // Equals and hashCode based on 'id'
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Sds)) return false;
-        Sds sds = (Sds) o;
-        return Objects.equal(id, sds.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hashCode(id);
     }
 
     // Getters and setters
@@ -56,12 +42,25 @@ public class Sds {
     }
 
     @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Sds sds = (Sds) o;
+        return Objects.equals(id, sds.id) && Objects.equals(productNumber, sds.productNumber) && Objects.equals(productName, sds.productName) && Objects.equals(languageCode, sds.languageCode) && Objects.equals(lastModified, sds.lastModified);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, productNumber, productName, languageCode, lastModified);
+    }
+
+    @Override
     public String toString() {
-        return Objects.toStringHelper(this)
-                .add("id", id)
-                .add("productNumber", productNumber)
-                .add("productName", productName)
-                .add("languageCode", languageCode)
-                .toString();
+        return "Sds{" +
+                "id=" + id +
+                ", productNumber='" + productNumber + '\'' +
+                ", productName='" + productName + '\'' +
+                ", languageCode='" + languageCode + '\'' +
+                ", lastModified=" + lastModified +
+                '}';
     }
 }

@@ -33,26 +33,17 @@ public class ImporterExecutorServlet extends SlingAllMethodsServlet {
 
     @Override
     protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) throws IOException {
-        log.info("Started import execution via ingredion/components/importer/executor");
         try {
             ImporterOptions options = ImporterOptions.fromRequest(request);
             log.debug("ImporterOptions: {}", options);
             executorService.runImport(options);
             response.setStatus(SlingHttpServletResponse.SC_OK);
             response.getWriter().write("{\"status\":\"success\"}");
-            log.info("Import executed successfully for options: {}", options);
-        } catch (IOException e) {
+            log.debug("Import executed successfully for options: {}", options);
+        } catch (IOException | RuntimeException e) {
             log.error("I/O error executing import", e);
             response.setStatus(SlingHttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("{\"status\":\"error\", \"message\":\"I/O error: " + e.getMessage() + "\"}");
-        } catch (IllegalArgumentException e) {
-            log.error("Invalid argument error executing import", e);
-            response.setStatus(SlingHttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().write("{\"status\":\"error\", \"message\":\"Invalid argument: " + e.getMessage() + "\"}");
-        } catch (RuntimeException e) {
-            log.error("Runtime error executing import", e);
-            response.setStatus(SlingHttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().write("{\"status\":\"error\", \"message\":\"Runtime error: " + e.getMessage() + "\"}");
         } catch (Exception e) {
             log.error("Failed to execute import", e);
             response.setStatus(SlingHttpServletResponse.SC_INTERNAL_SERVER_ERROR);
