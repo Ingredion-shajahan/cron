@@ -55,8 +55,6 @@ public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
 
     Product product;
 
-    IngredientAssets ingredientAssets = new IngredientAssets();
-
     @Override
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {

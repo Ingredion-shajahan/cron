@@ -6,7 +6,6 @@ import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.services.taxonomy.models.TechnicalDocument;
 import com.ingredion.core.services.taxonomy.models.TechnicalDocumentAsset;
 import com.ingredion.core.services.traits.RegionServletTrait;
-import org.apache.sling.api.servlets.SlingAllMethodsServlet;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.osgi.service.component.annotations.Component;
@@ -21,19 +20,14 @@ import java.util.stream.Collectors;
 
 /**
  * Servlet that handles HTTP GET requests at /bin/importer/technical-documents.
- *
  * Returns a JSON object containing an array of technical document assets for the specified region.
  * The region is determined via request parameters.
- *
  * Example request:
- *   http://localhost:4502/bin/importer/technical-documents?regionName=na&regionTitle=North%20America
- *
+ *   <a href="http://localhost:4502/bin/importer/technical-documents?regionName=na&regionTitle=North%20America">...</a>
  * Parameters:
  *   regionName - The identifier of the region.
  *   regionTitle - The display title of the region.
  *
- * @servletPath /bin/importer/technical-documents
- * @servletMethod GET
  */
 @Component(
         service = Servlet.class,

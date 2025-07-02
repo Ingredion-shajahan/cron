@@ -1,17 +1,13 @@
 package com.ingredion.core.servlets;
 
-import com.day.cq.wcm.api.Page;
-import com.day.cq.wcm.api.PageManager;
 import com.ingredion.core.helpers.IngredientAssets;
 import com.ingredion.core.services.product.ProductManager;
-import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.taxonomy.models.*;
 import com.ingredion.core.services.taxonomy.models.Product;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
-import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.framework.Constants;

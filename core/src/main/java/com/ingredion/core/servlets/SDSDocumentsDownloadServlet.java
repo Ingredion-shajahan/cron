@@ -1,19 +1,11 @@
 package com.ingredion.core.servlets;
 
-import com.day.cq.wcm.api.Page;
-import com.day.cq.wcm.api.PageManager;
 import com.ingredion.core.services.product.ProductManager;
-import com.ingredion.core.services.region.RegionPageService;
-import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
-import com.ingredion.core.services.product.ProductPageManager;
 import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
-import org.apache.sling.api.resource.Resource;
-import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
-import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
@@ -65,7 +57,6 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
                 String regionName = selectors[0];
                 region = new Region(regionName,regionName,regionName);
             }
-            List<SdsAsset> sdsDocumentAssets = null;
             String productId = req.getParameter("productId");
 
             if (!productId.isEmpty()) {
@@ -76,7 +67,7 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
                         .findAny()
                         .orElse(null).getProduct();
 
-                sdsDocumentAssets = getSdsDocumentAssets(product);
+                List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(product);
                 String fileName = getFileName(product);
                 //ZIP up the AEM DAM Assets
                 byte[] zip = getOutputStream(sdsDocumentAssets);
@@ -88,14 +79,14 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
                 sos.flush();
             }
         } catch (IOException e) {
-            log.error("exception" + e.getMessage());
+            log.error("exception {}", e.getMessage());
         }
     }
 
     private List<SdsAsset> getSdsDocumentAssets(Product product) {
-        List<SdsAsset> sdsDocumentAssets = new ArrayList<SdsAsset>();
+        List<SdsAsset> sdsDocumentAssets = new ArrayList<>();
         if (product != null) {
-            sdsDocumentAssets = assetManager.getSdsAssets(product).stream().collect(Collectors.toList());
+            sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssets(product));
         }
         return sdsDocumentAssets;
     }
@@ -106,7 +97,7 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
         byte bytes[] = new byte[2048];
         try {
             for (SdsAsset sdsAsset : sdsDocumentsList) {
-                InputStream is1 = (InputStream) sdsAsset.getAsset().getOriginal().getStream();
+                InputStream is1 = sdsAsset.getAsset().getOriginal().getStream();
                 BufferedInputStream bis = new BufferedInputStream(is1);
                 ZipEntry entry = new ZipEntry(sdsAsset.getName());
                 zos.putNextEntry(entry);
@@ -123,7 +114,7 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
             zos.close();
             baos.close();
         } catch (IOException e) {
-            log.error("exception" + e.getMessage());
+            log.error("exception {}", e.getMessage());
         }
         return baos.toByteArray();
     }

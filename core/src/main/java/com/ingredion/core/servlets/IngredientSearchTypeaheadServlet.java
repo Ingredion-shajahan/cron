@@ -19,8 +19,8 @@ import org.slf4j.LoggerFactory;
 
 import javax.servlet.Servlet;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 @Component(service = {Servlet.class},
@@ -47,15 +47,13 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
         try {
             String[] selectors = req.getRequestPathInfo().getSelectors();
             Region region = null;
-            List<ProductContentFragment> results = new ArrayList<>();
-
             if (selectors.length == 2 && IngredionConstants.INGREDIENT_SEARCH_TYPEAHEAD_SELECTOR.equals(selectors[1])) {
                 String regionName = selectors[0];
                 region = new Region(regionName,regionName,regionName);
             }
-            results = productPageManager.getProductPages(region);
+            List<ProductContentFragment> results = productPageManager.getProductPages(region);
 
-            Collections.sort(results, (p1, p2) -> p1.getProduct().getTitle().compareTo(p2.getProduct().getTitle()));
+            results.sort(Comparator.comparing(p -> p.getProduct().getTitle()));
             JSONArray productDetailsJsonArray = new JSONArray();
             for (ProductContentFragment  productPage : results) {
                 JSONObject productDetailsJson = new JSONObject();
@@ -68,9 +66,7 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
             resp.setContentType("application/json");
             resp.setCharacterEncoding("UTF-8");
             resp.getWriter().write(productDetailsJsonArray.toString());
-        } catch (IOException e) {
-            log.error(e.getMessage(), e);
-        } catch (JSONException e) {
+        } catch (IOException | JSONException e) {
             log.error(e.getMessage(), e);
         }
     }

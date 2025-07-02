@@ -75,10 +75,8 @@ public class SearchListingIngredientFinderServlet extends SlingSafeMethodsServle
             resp.setContentType("application/json");
             resp.setCharacterEncoding("UTF-8");
             resp.getWriter().write(ingredientListingJsonObject.toString());
-        } catch (IOException e) {
-            log.info("IOException" + e.getMessage());
-        } catch (RepositoryException e) {
-            log.info("RepositoryException" + e.getMessage());
+        } catch (IOException | RepositoryException e) {
+            log.error("Exception {}", e.getMessage());
         }
     }
 }

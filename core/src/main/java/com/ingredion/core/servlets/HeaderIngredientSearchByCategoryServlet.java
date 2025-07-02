@@ -15,6 +15,8 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ReferenceCardinality;
 import org.osgi.service.component.annotations.ReferencePolicy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.servlet.Servlet;
 import java.io.IOException;
@@ -33,13 +35,13 @@ import java.util.concurrent.CopyOnWriteArrayList;
 )
 public class HeaderIngredientSearchByCategoryServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
+    protected final Logger log = LoggerFactory.getLogger(this.getClass());
 
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
     private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
 
     @Override
-    protected void doGet(final SlingHttpServletRequest req,
-                         final SlingHttpServletResponse resp) {
+    protected void doGet(final SlingHttpServletRequest req, final SlingHttpServletResponse resp) {
         try {
             String[] selectors = req.getRequestPathInfo().getSelectors();
             Region region = null;
@@ -60,7 +62,7 @@ public class HeaderIngredientSearchByCategoryServlet extends SlingSafeMethodsSer
             resp.setCharacterEncoding("UTF-8");
             resp.getWriter().write(jsonObject.toString());
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error("exception {}", e.getMessage());
         }
 
     }

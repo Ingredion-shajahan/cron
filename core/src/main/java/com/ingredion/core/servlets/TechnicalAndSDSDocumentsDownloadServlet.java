@@ -22,7 +22,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -59,8 +58,6 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
                 region = new Region(regionName,regionName,regionName);
             }
 
-            List<TechnicalDocumentAsset> technicalDocumentAssets = null;
-            List<SdsAsset> sdsDocumentAssets = null;
             String productId = req.getParameter("productId");
 
             if (!productId.isEmpty()) {
@@ -71,8 +68,8 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
                         .findAny()
                         .orElse(null).getProduct();
 
-                technicalDocumentAssets = getTechnicalDocumentAssets(region, product);
-                sdsDocumentAssets = getSdsDocumentAssets(product);
+                List<TechnicalDocumentAsset> technicalDocumentAssets = getTechnicalDocumentAssets(region, product);
+                List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(product);
                 String fileName = getFileName(product);
                 //ZIP up the AEM DAM Assets
                 byte[] zip = getOutputStream(technicalDocumentAssets, sdsDocumentAssets);
@@ -84,12 +81,12 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
                 sos.flush();
             }
         } catch (IOException e) {
-            log.error("exception" + e.getMessage());
+            log.error("Exception {}", e.getMessage());
         }
     }
 
     private List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region, Product product) {
-        List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<TechnicalDocumentAsset>();
+        List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
         if (region != null && product != null) {
             technicalDocumentAssets = assetManager.getTechnicalDocumentAssets(region, product);
         }
@@ -97,9 +94,9 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
     }
 
     private List<SdsAsset> getSdsDocumentAssets(Product product) {
-        List<SdsAsset> sdsDocumentAssets = new ArrayList<SdsAsset>();
+        List<SdsAsset> sdsDocumentAssets = new ArrayList<>();
         if (product != null) {
-            sdsDocumentAssets = assetManager.getSdsAssets(product).stream().collect(Collectors.toList());
+            sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssets(product));
         }
         return sdsDocumentAssets;
     }
@@ -110,7 +107,7 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
         byte bytes[] = new byte[2048];
         try {
             for (TechnicalDocumentAsset techDocsAsset : technicalDocumentsList) {
-                InputStream is1 = (InputStream) techDocsAsset.getAsset().getOriginal().getStream();
+                InputStream is1 = techDocsAsset.getAsset().getOriginal().getStream();
                 BufferedInputStream bis = new BufferedInputStream(is1);
                 ZipEntry entry = new ZipEntry(techDocsAsset.getName());
                 zos.putNextEntry(entry);
@@ -123,7 +120,7 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
                 is1.close();
             }
             for (SdsAsset sdsAsset : sdsDocumentsList) {
-                InputStream is1 = (InputStream) sdsAsset.getAsset().getOriginal().getStream();
+                InputStream is1 = sdsAsset.getAsset().getOriginal().getStream();
                 BufferedInputStream bis = new BufferedInputStream(is1);
                 ZipEntry entry = new ZipEntry(sdsAsset.getName());
                 zos.putNextEntry(entry);
@@ -140,7 +137,7 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
             zos.close();
             baos.close();
         } catch (IOException e) {
-            log.error("exception" + e.getMessage());
+            log.error("Exception {}", e.getMessage());
         }
         return baos.toByteArray();
     }

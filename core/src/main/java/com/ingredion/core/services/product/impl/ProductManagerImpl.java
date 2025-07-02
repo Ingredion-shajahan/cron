@@ -3,7 +3,6 @@ package com.ingredion.core.services.product.impl;
 
 import com.adobe.cq.dam.cfm.ContentFragment;
 import com.ingredion.core.services.product.ProductManager;
-import com.ingredion.core.services.product.ProductPageManager;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.sling.api.resource.Resource;
