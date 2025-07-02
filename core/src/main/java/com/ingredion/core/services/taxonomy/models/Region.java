@@ -13,12 +13,6 @@ public class Region {
         this.title = title;
     }
 
-    // Static factory method
-    public static Region fromPage(Page page) {
-        if (page == null) return null;
-        return new Region(page.getPath(), page.getName(), page.getTitle());
-    }
-
     // Getters and setters
     public String getPath() { return path; }
     public void setPath(String path) { this.path = path; }

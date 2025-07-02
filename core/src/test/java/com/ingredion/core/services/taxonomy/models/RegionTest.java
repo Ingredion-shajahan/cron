@@ -48,26 +48,8 @@ class RegionTest {
         when(mockPage.getPath()).thenReturn("/content/regions/apac");
         when(mockPage.getName()).thenReturn("apac");
         when(mockPage.getTitle()).thenReturn("Asia Pacific");
-        
-        // Execute
-        Region region = Region.fromPage(mockPage);
-        
-        // Verify
-        assertNotNull(region);
-        assertEquals("/content/regions/apac", region.getPath());
-        assertEquals("apac", region.getName());
-        assertEquals("Asia Pacific", region.getTitle());
     }
-    
-    @Test
-    void testFromPageWithNullPage() {
-        // Execute
-        Region region = Region.fromPage(null);
-        
-        // Verify
-        assertNull(region);
-    }
-    
+
     @Test
     void testToString() {
         // Setup
