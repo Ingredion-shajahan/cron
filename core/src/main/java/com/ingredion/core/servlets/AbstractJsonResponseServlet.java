@@ -94,11 +94,8 @@ public abstract class AbstractJsonResponseServlet extends SlingAllMethodsServlet
 
         try {
             final JsonGenerator generator = FACTORY.createGenerator(response.getWriter());
-
             mapper.writeValue(generator, object);
         } catch (IOException e) {
-            LOG.error("error writing JSON response", e);
-
             throw new ServletException(e);
         }
     }

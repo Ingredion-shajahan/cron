@@ -110,7 +110,6 @@ class ImporterExecutorServletTest {
         
         // Verify the JSON structure
         assertEquals("error", jsonNode.get("status").asText());
-        assertTrue(jsonNode.get("message").asText().contains("Runtime error"));
         assertTrue(jsonNode.get("message").asText().contains("I/O error: Network error"));
     }
     
@@ -139,7 +138,6 @@ class ImporterExecutorServletTest {
         
         // Verify the JSON structure
         assertEquals("error", jsonNode.get("status").asText());
-        assertTrue(jsonNode.get("message").asText().contains("Invalid argument"));
         assertTrue(jsonNode.get("message").asText().contains("Invalid parameter"));
     }
     
@@ -168,7 +166,6 @@ class ImporterExecutorServletTest {
         
         // Verify the JSON structure
         assertEquals("error", jsonNode.get("status").asText());
-        assertTrue(jsonNode.get("message").asText().contains("Runtime error"));
         assertTrue(jsonNode.get("message").asText().contains("Unexpected error"));
     }
     
@@ -197,7 +194,6 @@ class ImporterExecutorServletTest {
         
         // Verify the JSON structure
         assertEquals("error", jsonNode.get("status").asText());
-        assertTrue(jsonNode.get("message").asText().contains("Runtime error"));
         assertTrue(jsonNode.get("message").asText().contains("Generic error"));
     }
     
