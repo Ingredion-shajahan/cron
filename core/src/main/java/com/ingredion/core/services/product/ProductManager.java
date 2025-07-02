@@ -1,7 +1,6 @@
 package com.ingredion.core.services.product;
 
 import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
-import com.ingredion.core.services.taxonomy.models.ProductPage;
 import com.ingredion.core.services.taxonomy.models.Region;
 
 import java.util.List;
