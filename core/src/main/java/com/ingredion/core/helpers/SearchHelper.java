@@ -7,11 +7,7 @@ import com.ingredion.core.services.taxonomy.models.Attribute;
 import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.services.taxonomy.models.SubApplication;
 
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -19,26 +15,6 @@ import org.slf4j.LoggerFactory;
 
 public class SearchHelper {
     private final Logger log = LoggerFactory.getLogger(SearchHelper.class);
-
-    public Long getFrom(int year) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.YEAR, year);
-        calendar.set(Calendar.DAY_OF_YEAR, 1);
-        return calendar.getTimeInMillis();
-    }
-
-    public Long getCurrent() {
-        Calendar calendar = Calendar.getInstance();
-        return calendar.getTimeInMillis();
-    }
-
-    public Long getTo(int year) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(Calendar.YEAR, year);
-        calendar.set(Calendar.MONTH, 11);
-        calendar.set(Calendar.DAY_OF_MONTH, 31);
-        return calendar.getTimeInMillis();
-    }
 
     public String GetCount(int pageSize, int pageNumber, int paginationCount, long totalCount) {
         String count = "";
@@ -73,7 +49,7 @@ public class SearchHelper {
                 }
                 application.setChildren(subApplications);
             }
-            Collections.sort(applicationList, (p1, p2) -> p1.getValue().compareTo(p2.getValue()));
+            applicationList.sort(Comparator.comparing(CategoryType::getValue));
             if (log.isTraceEnabled()) {
                 log.trace("Found {} applications for region {}", applicationList.size(), region.getName());
             }
@@ -117,7 +93,7 @@ public class SearchHelper {
                         CategoryType type = new CategoryType(subApp.getId(), subApp.getTitle());
                         return type;
                     }).collect(Collectors.toList());
-            Collections.sort(subApplicationList, (p1, p2) -> p1.getValue().compareTo(p2.getValue()));
+            subApplicationList.sort(Comparator.comparing(CategoryType::getValue));
             if (log.isTraceEnabled()) {
                 log.trace("Found {} subapplications for region {} and application {}", subApplicationList.size(),
                     region.getName(), applicationId);
@@ -152,7 +128,7 @@ public class SearchHelper {
                     }
                 }
             }
-            Collections.sort(attributeList, (p1, p2) -> p1.getValue().compareTo(p2.getValue()));
+            attributeList.sort(Comparator.comparing(CategoryType::getValue));
             if (log.isTraceEnabled()) {
                 log.trace("Found {} attributes for region {} and subapplication {}", attributeList.size(), region.getName(),
                     subApplicationID);

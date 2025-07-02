@@ -17,6 +17,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
+import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Component;
@@ -33,17 +34,17 @@ import java.util.List;
         service = Servlet.class,
         property = {
                 Constants.SERVICE_DESCRIPTION + "=Ingredient View Documents",
-                "sling.servlet.methods=" + HttpConstants.METHOD_GET,
-                "sling.servlet.selectors=" + "view",
-                "sling.servlet.paths=" + "/bin/ingredion-com/documents",
-                "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION
+                ServletResolverConstants.SLING_SERVLET_METHODS + IngredionConstants.EQUAL + HttpConstants.METHOD_GET,
+                ServletResolverConstants.SLING_SERVLET_SELECTORS + IngredionConstants.EQUAL  + IngredionConstants.VIEW_SELECTOR,
+                ServletResolverConstants.SLING_SERVLET_PATHS + IngredionConstants.EQUAL + IngredientsDocumentsViewServlet.PATH,
+                ServletResolverConstants.SLING_SERVLET_EXTENSIONS + IngredionConstants.EQUAL + IngredionConstants.JSON_EXTENSION
         }
 )
 public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
 
     private static final long serialVersionUID = 1L;
     protected final Logger log = LoggerFactory.getLogger(this.getClass());
-
+    public static final String PATH = "/bin/ingredion-com/documents";
     @Reference
     ProductManager productPageManager;
 

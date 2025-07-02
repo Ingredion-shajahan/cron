@@ -10,6 +10,7 @@ import org.apache.commons.lang3.BooleanUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
+import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Component;
@@ -23,16 +24,18 @@ import java.io.IOException;
 
 @Component(service = Servlet.class,
         property = {Constants.SERVICE_DESCRIPTION + "= Search Listing",
-                "sling.servlet.methods=" + HttpConstants.METHOD_GET,
-                "sling.servlet.selectors=" + IngredionConstants.TECH_AND_SDS_DOC_SEARCH_SELECTOR,
-                "sling.servlet.paths=" + "/bin/ingredion-com/tech-documents",
-                "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION}
+            ServletResolverConstants.SLING_SERVLET_METHODS + IngredionConstants.EQUAL + HttpConstants.METHOD_GET,
+            ServletResolverConstants.SLING_SERVLET_SELECTORS + IngredionConstants.EQUAL + IngredionConstants.TECH_AND_SDS_DOC_SEARCH_SELECTOR,
+            ServletResolverConstants.SLING_SERVLET_PATHS + IngredionConstants.EQUAL + SearchListingTechnicalAndSdsDocumentsServlet.PATH,
+            ServletResolverConstants.SLING_SERVLET_EXTENSIONS + IngredionConstants.EQUAL + IngredionConstants.JSON_EXTENSION
+        }
 
 )
 public class SearchListingTechnicalAndSdsDocumentsServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
     private final Logger log = LoggerFactory.getLogger(SearchListingTechnicalAndSdsDocumentsServlet.class);
 
+    public static final String PATH = "/bin/ingredion-com/tech-documents";
     @Reference
     QueryBuilder queryBuilder;
 

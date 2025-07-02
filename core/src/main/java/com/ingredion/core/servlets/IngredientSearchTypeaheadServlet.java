@@ -7,10 +7,12 @@ import com.ingredion.core.services.taxonomy.models.Region;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
+import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.propertytypes.ServiceDescription;
@@ -25,18 +27,18 @@ import java.util.List;
 
 @Component(service = {Servlet.class},
         property = {
-                "sling.servlet.paths=/bin/ingredion-com/typeaheadingredient",
-                "sling.servlet.selectors=" +IngredionConstants.INGREDIENT_SEARCH_TYPEAHEAD_SELECTOR,
-                "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION,
-                "sling.servlet.methods=" + HttpConstants.METHOD_GET
+                Constants.SERVICE_DESCRIPTION + "=Ingredion Search Typeahead",
+                ServletResolverConstants.SLING_SERVLET_PATHS + IngredionConstants.EQUAL + IngredientSearchTypeaheadServlet.PATH,
+                ServletResolverConstants.SLING_SERVLET_SELECTORS + IngredionConstants.EQUAL + IngredionConstants.INGREDIENT_SEARCH_TYPEAHEAD_SELECTOR,
+                ServletResolverConstants.SLING_SERVLET_EXTENSIONS + IngredionConstants.EQUAL + IngredionConstants.JSON_EXTENSION,
+                ServletResolverConstants.SLING_SERVLET_METHODS + IngredionConstants.EQUAL + HttpConstants.METHOD_GET
         }
 )
-@ServiceDescription("Ingredion Search Typeahead")
 public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
 
     private static final long serialVersionUID = 1L;
     private final Logger log = LoggerFactory.getLogger(IngredientSearchTypeaheadServlet.class);
-
+    public static final String PATH = "/bin/ingredion-com/typeaheadingredient";
     @Reference
     ProductManager productPageManager;
 

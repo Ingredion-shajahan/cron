@@ -2,8 +2,11 @@ package com.ingredion.core.servlets;
 
 import com.ingredion.core.services.options.ImporterOptions;
 import com.ingredion.core.services.executor.ImporterExecutorService;
+import com.ingredion.core.util.IngredionConstants;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
+import org.apache.sling.api.servlets.HttpConstants;
+import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.apache.sling.api.servlets.SlingAllMethodsServlet;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -16,15 +19,15 @@ import java.io.IOException;
 @Component(
         service = Servlet.class,
         property = {
-                "sling.servlet.paths=/bin/importer/executor",
-                "sling.servlet.methods=GET",
-                "sling.servlet.extensions=json"
+                ServletResolverConstants.SLING_SERVLET_PATHS + IngredionConstants.EQUAL + ImporterExecutorServlet.PATH,
+                ServletResolverConstants.SLING_SERVLET_METHODS + IngredionConstants.EQUAL + HttpConstants.METHOD_GET,
+                ServletResolverConstants.SLING_SERVLET_EXTENSIONS + IngredionConstants.EQUAL + IngredionConstants.JSON_EXTENSION
         }
 )
 public class ImporterExecutorServlet extends SlingAllMethodsServlet {
 
     private static final Logger log = LoggerFactory.getLogger(ImporterExecutorServlet.class);
-
+    public static final String PATH ="/bin/importer/executor";
     @Reference
     private transient ImporterExecutorService executorService;
 

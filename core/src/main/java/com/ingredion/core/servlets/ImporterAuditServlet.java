@@ -3,8 +3,11 @@ package com.ingredion.core.servlets;
 import com.ingredion.core.services.audit.ImporterAuditRecord;
 import com.ingredion.core.services.audit.ImporterAuditService;
 import com.ingredion.core.services.constants.IngredionImporterConstants;
+import com.ingredion.core.util.IngredionConstants;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
+import org.apache.sling.api.servlets.HttpConstants;
+import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -25,8 +28,8 @@ import java.util.Map;
 @Component(
     service = javax.servlet.Servlet.class,
     property = {
-        "sling.servlet.paths=/bin/importer/audit",
-        "sling.servlet.methods=GET"
+            ServletResolverConstants.SLING_SERVLET_METHODS + IngredionConstants.EQUAL + HttpConstants.METHOD_GET,
+            ServletResolverConstants.SLING_SERVLET_PATHS + IngredionConstants.EQUAL + ImporterAuditServlet.PATH
     }
 )
 public class ImporterAuditServlet extends AbstractJsonResponseServlet {
@@ -34,6 +37,7 @@ public class ImporterAuditServlet extends AbstractJsonResponseServlet {
     private static final String PARAMETER_START_DATE = "startDate";
     private static final String PARAMETER_END_DATE = "endDate";
     private static final String DATE_FORMAT = "yyyy-MM-dd";
+    public static final String PATH = "/bin/importer/audit";
 
     @Reference
     private ImporterAuditService auditService;

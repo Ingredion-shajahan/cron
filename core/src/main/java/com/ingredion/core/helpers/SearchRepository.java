@@ -7,17 +7,11 @@ import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.facets.Bucket;
 import com.day.cq.search.facets.Facet;
 import com.day.cq.search.result.SearchResult;
-import com.day.cq.tagging.Tag;
-import com.day.cq.tagging.TagManager;
-import com.day.cq.wcm.api.Page;
-import com.day.cq.wcm.api.PageManager;
 import com.google.common.net.MediaType;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.ingredion.core.bean.*;
-import com.ingredion.core.helpers.builders.ContentSearchBuilder;
 import com.ingredion.core.helpers.builders.DocumentSearchBuilder;
-import com.ingredion.core.helpers.builders.EventSearchBuilder;
 import com.ingredion.core.helpers.builders.IngredientSearchBuilder;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
@@ -40,10 +34,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static com.day.cq.search.Predicate.SORT_ASCENDING;
 import static com.day.cq.search.Predicate.SORT_DESCENDING;
@@ -63,8 +54,8 @@ public class SearchRepository {
         IngredientSearchBuilder ingredientSearchBuilder = createIngredientSearchBuilder(req, region);
         SearchResult result = executeIngredientSearch(queryBuilder, req, ingredientSearchBuilder, false, allowEmptySearch);
         req.setAttribute("ingredientSearchResults", result);
-        List<JsonObject> resultJsonObject = getIngredientResults(queryBuilder, productPageManager, assetManager, sdsLocaleService, result, req, region);
-        JsonObject facetsJsonObject = getIngredientFacets(result, req);
+        List<JsonObject> resultJsonObject = getIngredientResults(productPageManager, assetManager, sdsLocaleService, result, req, region);
+        JsonObject facetsJsonObject = getIngredientFacets(result);
 
         SearchHelper searchHelper = new SearchHelper();
         long totalMatches = 0;
@@ -231,7 +222,7 @@ public class SearchRepository {
         return query.getResult();
     }
 
-    private List<JsonObject> getIngredientResults(QueryBuilder queryBuilder, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, SearchResult result, SlingHttpServletRequest req,  Region region) {
+    private List<JsonObject> getIngredientResults(ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, SearchResult result, SlingHttpServletRequest req,  Region region) {
             List<JsonObject> resultJsonObject = new ArrayList<>();
         if (null == result) {
             return resultJsonObject;
@@ -328,7 +319,7 @@ public class SearchRepository {
         return resultJsonObject;
     }
 
-    private JsonObject getIngredientFacets(SearchResult result, SlingHttpServletRequest req) {
+    private JsonObject getIngredientFacets(SearchResult result) {
         JsonObject facetsJsonObject = new JsonObject();
         if (null == result) {
             return facetsJsonObject;
@@ -406,8 +397,8 @@ public class SearchRepository {
             noResultMessage = componentValueMap.get("noResultSuggestion", String.class);
         }
 
-        JsonObject facetsJsonObject = getSearchListingFacetsByTechnicalandSdsDocuments(result, req);
-        List<JsonObject> resultJsonObject = getSearchListingResultsByTechnicalAndSdsDocuments(result, req);
+        JsonObject facetsJsonObject = getSearchListingFacetsByTechnicalandSdsDocuments(result);
+        List<JsonObject> resultJsonObject = getSearchListingResultsByTechnicalAndSdsDocuments(result);
 
         SearchHelper searchHelper = new SearchHelper();
         long totalMatches = 0;
@@ -537,7 +528,7 @@ public class SearchRepository {
         return query.getResult();
     }
 
-    private JsonObject getSearchListingFacetsByTechnicalandSdsDocuments(SearchResult result, SlingHttpServletRequest req) {
+    private JsonObject getSearchListingFacetsByTechnicalandSdsDocuments(SearchResult result) {
         JsonObject facetsJsonObject = new JsonObject();
         if (null == result) {
             return facetsJsonObject;
@@ -594,7 +585,7 @@ public class SearchRepository {
         return facetsJsonObject;
     }
 
-    private List<JsonObject> getSearchListingResultsByTechnicalAndSdsDocuments(SearchResult result, SlingHttpServletRequest req) throws RepositoryException {
+    private List<JsonObject> getSearchListingResultsByTechnicalAndSdsDocuments(SearchResult result) throws RepositoryException {
         List<JsonObject> resultJsonObject = new ArrayList<>();
         if (null == result) {
             return resultJsonObject;
@@ -624,442 +615,6 @@ public class SearchRepository {
         }
 
         return resultJsonObject;
-    }
-
-    private ContentSearchBuilder createContentSearchBuilder(final SlingHttpServletRequest req) {
-        List<AppliedFacets> appliedFacetsJsonList = new ArrayList<>();
-        TagManager tagManager = req.getResourceResolver().adaptTo(TagManager.class);
-
-        String filter1 = req.getParameter("filter1");
-        List<String> filterTags1List = new ArrayList<String>();
-        if (!StringUtils.isEmpty(filter1) && filter1 != null) {
-            String[] filterTags1 = filter1.split(",");
-            for (String appliedTagsFilter1 : filterTags1) {
-                String decodedAppliedTagsFilter1 = getDecodedString(appliedTagsFilter1);
-                Tag tag = tagManager.resolve(decodedAppliedTagsFilter1);
-                if (tag != null) {
-                    AppliedFacets appliedFacets = new AppliedFacets(tag.getTitle(), appliedTagsFilter1, 0, "filter1");
-                    appliedFacetsJsonList.add(appliedFacets);
-                    filterTags1List.add(decodedAppliedTagsFilter1);
-                }
-            }
-        }
-
-        String filter2 = req.getParameter("filter2");
-        List<String> filterTags2List = new ArrayList<String>();
-        if (!StringUtils.isEmpty(filter2) && filter2 != null) {
-            String[] filterTags2 = filter2.split(",");
-            for (String appliedTagsFilter2 : filterTags2) {
-                String decodedAppliedTagsFilter2 = getDecodedString(appliedTagsFilter2);
-                Tag tag = tagManager.resolve(decodedAppliedTagsFilter2);
-                if (tag != null) {
-                    AppliedFacets appliedFacets = new AppliedFacets(tag.getTitle(), appliedTagsFilter2, 0, "filter2");
-                    appliedFacetsJsonList.add(appliedFacets);
-                    filterTags2List.add(decodedAppliedTagsFilter2);
-                }
-            }
-        }
-
-        String filter3 = req.getParameter("filter3");
-        List<String> filterTags3List = new ArrayList<String>();
-        if (!StringUtils.isEmpty(filter3) && filter3 != null) {
-            String[] filterTags3 = filter3.split(",");
-            for (String appliedTagsFilter3 : filterTags3) {
-                String decodedAppliedTagsFilter3 = getDecodedString(appliedTagsFilter3);
-                Tag tag = tagManager.resolve(decodedAppliedTagsFilter3);
-                if (tag != null) {
-                    AppliedFacets appliedFacets = new AppliedFacets(tag.getTitle(), appliedTagsFilter3, 0, "filter3");
-                    appliedFacetsJsonList.add(appliedFacets);
-                    filterTags3List.add(decodedAppliedTagsFilter3);
-                }
-            }
-        }
-
-        String searchText = getEncodedQueryParam(req);
-        String searchSortBy = req.getParameter("sortBy");
-
-        int pageNumber = 1;
-        if (req.getParameter("activePage") != null) {
-            pageNumber = Integer.parseInt(req.getParameter("activePage"));
-        }
-        int pageSize = 6;
-        if (req.getParameter("perPage") != null) {
-            pageSize = Integer.parseInt(req.getParameter("perPage"));
-        }
-
-        String searchPath = "/content/";
-
-        return new ContentSearchBuilder(filterTags1List, filterTags2List, filterTags3List, searchText, searchSortBy, pageNumber, pageSize, searchPath, appliedFacetsJsonList);
-    }
-
-    private SearchResult executeContentSearch(QueryBuilder queryBuilder, final SlingHttpServletRequest req, ContentSearchBuilder contentSearchBuilder, boolean countOnly, boolean allowEmptySearch) {
-        Map<String, String> predicate = new HashMap<String, String>();
-        if (!allowEmptySearch && StringUtils.isEmpty(contentSearchBuilder.getSearchText())) {
-            // No longer allow for empty query searches.
-            return null;
-        }
-        predicate.put("path", contentSearchBuilder.getSearchPath());
-        predicate.put("type", "cq:Page");
-        predicate.put("property", "jcr:content/cq:tags");
-        if (!countOnly) {
-            predicate.put("p.facets", "true");
-        } else {
-            predicate.put("p.limit", "1");
-        }
-
-        predicate.put("fulltext", contentSearchBuilder.getSearchText());
-
-        if (contentSearchBuilder.getFilterTags1List() != null && contentSearchBuilder.getFilterTags1List().size() > 0) {
-            int i = 1;
-            for (String filterTag1 : contentSearchBuilder.getFilterTags1List()) {
-                if (contentSearchBuilder.getFilterTags1List().size() == 1) {
-                    predicate.put("1_property", "jcr:content/@cq:tags");
-                    predicate.put("1_property.value", filterTag1);
-                    break;
-                } else {
-                    predicate.put("1_group." + i + "_property", "jcr:content/@cq:tags");
-                    predicate.put("1_group." + i + "_property.value", filterTag1);
-                    predicate.put("1_group.p.or", "true");
-                }
-                i = i + 1;
-            }
-        }
-
-        if (contentSearchBuilder.getFilterTags2List() != null && contentSearchBuilder.getFilterTags2List().size() > 0) {
-            int i = 1;
-            for (String filterTag2 : contentSearchBuilder.getFilterTags2List()) {
-                if (contentSearchBuilder.getFilterTags2List().size() == 1) {
-                    predicate.put("2_property", "jcr:content/@cq:tags");
-                    predicate.put("2_property.value", filterTag2);
-                    break;
-                } else {
-                    predicate.put("2_group." + i + "_property", "jcr:content/@cq:tags");
-                    predicate.put("2_group." + i + "_property.value", filterTag2);
-                    predicate.put("2_group.p.or", "true");
-                }
-                i = i + 1;
-            }
-        }
-
-        if (contentSearchBuilder.getFilterTags3List() != null && contentSearchBuilder.getFilterTags3List().size() > 0) {
-            int i = 1;
-            for (String filterTag3 : contentSearchBuilder.getFilterTags3List()) {
-                if (contentSearchBuilder.getFilterTags3List().size() == 1) {
-                    predicate.put("3_property", "jcr:content/@cq:tags");
-                    predicate.put("3_property.value", filterTag3);
-                    break;
-                } else {
-                    predicate.put("3_group." + i + "_property", "jcr:content/@cq:tags");
-                    predicate.put("3_group." + i + "_property.value", filterTag3);
-                    predicate.put("3_group.p.or", "true");
-                }
-                i = i + 1;
-            }
-        }
-
-        // exclude non-content or resource pages
-        predicate.put("4_group.1_property", "jcr:content/cq:template");
-        predicate.put("4_group.1_property.value", IngredionConstants.TEMPLATE_ARTICLE_PAGE);
-        predicate.put("4_group.1_property.operation", "unequals");
-        predicate.put("4_group.2_property", "jcr:content/cq:template");
-        predicate.put("4_group.2_property.value", IngredionConstants.TEMPLATE_ERROR_PAGE);
-        predicate.put("4_group.2_property.operation", "unequals");
-        predicate.put("4_group.3_property", "jcr:content/cq:template");
-        predicate.put("4_group.3_property.value", IngredionConstants.TEMPLATE_EVENT_DETAIL);
-        predicate.put("4_group.3_property.operation", "unequals");
-        predicate.put("4_group.4_property", "jcr:content/cq:template");
-        predicate.put("4_group.4_property.value", IngredionConstants.TEMPLATE_INGREDIENT_DETAIL);
-        predicate.put("4_group.4_property.operation", "unequals");
-
-        if (!StringUtils.isEmpty(contentSearchBuilder.getSearchSortBy()) && contentSearchBuilder.getSearchSortBy().equalsIgnoreCase("atoZ")) {
-            predicate.put("orderby", "@jcr:content/teaserName");
-            predicate.put("orderby.sort", SORT_ASCENDING);
-        } else if (!StringUtils.isEmpty(contentSearchBuilder.getSearchSortBy()) && contentSearchBuilder.getSearchSortBy().equalsIgnoreCase("ztoA")) {
-            predicate.put("orderby", "@jcr:content/teaserName");
-            predicate.put("orderby.sort", SORT_DESCENDING);
-        } else {
-            predicate.put("orderby", "@jcr:score");
-            predicate.put("orderby.sort", SORT_ASCENDING);
-        }
-
-        Session session = req.getResourceResolver().adaptTo(Session.class);
-        Query query = queryBuilder.createQuery(PredicateGroup.create(predicate), session);
-        if (contentSearchBuilder.getPageNumber() > 0 && contentSearchBuilder.getPageSize() > 0) {
-            query.setStart((contentSearchBuilder.getPageNumber() - 1) * contentSearchBuilder.getPageSize());
-            query.setHitsPerPage(contentSearchBuilder.getPageSize());
-        }
-
-        return query.getResult();
-    }
-
-    private EventSearchBuilder createEventSearchBuilder(final SlingHttpServletRequest req,  Resource resource, ValueMap componentValueMap) {
-        String year = "";
-        if (req.getParameter("years") != null) {
-            year = req.getParameter("years");
-        }
-        String filter1 = req.getParameter("eventType");
-        // TODO figure out what this parameter should be called
-        String filter2 = req.getParameter("loremIpsum");
-        String searchText = getEncodedQueryParam(req);
-        String searchSortBy = req.getParameter("sortBy");
-
-        int pageNumber = 1;
-        if (req.getParameter("activePage") != null) {
-            pageNumber = Integer.parseInt(req.getParameter("activePage"));
-        }
-        int pageSize = 6;
-        if (req.getParameter("perPage") != null) {
-            pageSize = Integer.parseInt(req.getParameter("perPage"));
-        }
-
-        String eventSearchPath = "";
-        String tagsDropdown1 = "";
-        String tagsDropdown2 = "";
-        if (resource.getResourceType().equals(IngredionConstants.RESOURCE_TYPE_SEARCH_RESULTS)) {
-            if (componentValueMap.get("eventParentPath", String.class) != null) {
-                eventSearchPath = componentValueMap.get("eventParentPath", String.class);
-            }
-            if (componentValueMap.get("filterTags1Tab4", String.class) != null) {
-                tagsDropdown1 = componentValueMap.get("filterTags1Tab4", String.class);
-            }
-            if (componentValueMap.get("filterTags2Tab4", String.class) != null) {
-                tagsDropdown2 = componentValueMap.get("filterTags2Tab4", String.class);
-            }
-        } else {
-            if (componentValueMap.get("eventListingSearchPath", String.class) != null) {
-                eventSearchPath = componentValueMap.get("eventListingSearchPath", String.class);
-            }
-            if (componentValueMap.get("dropdownTags1", String.class) != null) {
-                tagsDropdown1 = componentValueMap.get("dropdownTags1", String.class);
-            }
-            if (componentValueMap.get("dropdownTags2", String.class) != null) {
-                tagsDropdown2 = componentValueMap.get("dropdownTags2", String.class);
-            }
-        }
-
-        List<Page> allEventPages = getAllEventPages(eventSearchPath, req);
-        List<EventFacet> eventYearList = buildEventYears(allEventPages, req);
-
-        JsonObject facetsJsonObject = new JsonObject();
-        JsonObject yearJsonObject = new JsonObject();
-        yearJsonObject.addProperty("label", "Year");
-        yearJsonObject.add("options", gson.toJsonTree(eventYearList));
-        facetsJsonObject.add("years", gson.toJsonTree(yearJsonObject));
-        facetsJsonObject = dropdownEventTagsList(allEventPages, req, tagsDropdown1, tagsDropdown2, facetsJsonObject);
-
-        return new EventSearchBuilder(year, filter1, filter2, searchText, searchSortBy, pageNumber, pageSize, eventSearchPath, facetsJsonObject);
-    }
-
-    private SearchResult executeEventListingSearch(QueryBuilder queryBuilder, final SlingHttpServletRequest req, SearchHelper searchHelper, EventSearchBuilder eventSearchBuilder, boolean countOnly, boolean allowEmptySearch) {
-        Map<String, String> predicate = new HashMap<>();
-        if (!allowEmptySearch && StringUtils.isEmpty(eventSearchBuilder.getSearchText())) {
-            // No longer allow for empty query searches.
-            return null;
-        }
-        predicate.put("path", eventSearchBuilder.getEventSearchPath());
-        predicate.put("type", "cq:Page");
-        predicate.put("property", "jcr:content/cq:template");
-        predicate.put("property.value", "/conf/ingredion-com/settings/wcm/templates/event-detail-page-template");
-        predicate.put("fulltext", eventSearchBuilder.getSearchText());
-        if (countOnly) {
-            predicate.put("p.limit", "1");
-        }
-
-        if (!eventSearchBuilder.getYear().isEmpty()) {
-            if (!eventSearchBuilder.getYear().contains("upcoming") && !eventSearchBuilder.getYear().contains("past")) {
-                predicate.put("daterange.property", "@jcr:content/eventStartDate");
-                predicate.put("daterange.lowerBound", searchHelper.getFrom(Integer.parseInt(eventSearchBuilder.getYear())).toString());
-                predicate.put("daterange.upperBound", searchHelper.getTo(Integer.parseInt(eventSearchBuilder.getYear())).toString());
-            } else if (eventSearchBuilder.getYear().contains("upcoming")) {
-                predicate.put("daterange.property", "@jcr:content/eventStartDate");
-                predicate.put("daterange.lowerBound", searchHelper.getCurrent().toString());
-                predicate.put("daterange.upperBound", searchHelper
-                        .getTo(Integer.parseInt(eventSearchBuilder.getYear().replace("upcoming", ""))).toString());
-            } else if (eventSearchBuilder.getYear().contains("past")) {
-                predicate.put("daterange.property", "@jcr:content/eventStartDate");
-                predicate.put("daterange.lowerBound", searchHelper
-                        .getFrom(Integer.parseInt(eventSearchBuilder.getYear().replace("past", ""))).toString());
-                predicate.put("daterange.upperBound", searchHelper.getCurrent().toString());
-            }
-        }
-
-        if (!StringUtils.isEmpty(eventSearchBuilder.getFilter1())) {
-            predicate.put("1_property", "jcr:content/@eventType");
-            predicate.put("1_property.value", eventSearchBuilder.getFilter1());
-        }
-
-        if (!StringUtils.isEmpty(eventSearchBuilder.getFilter2())) {
-            predicate.put("2_property", "jcr:content/@cq:tags");
-            predicate.put("2_property.value", eventSearchBuilder.getFilter2());
-        }
-
-        if(eventSearchBuilder.getSearchSortBy() == null){
-            predicate.put("orderby", "@jcr:content/eventStartDate");
-            predicate.put("orderby.sort", SORT_DESCENDING);
-        }
-        else if (eventSearchBuilder.getSearchSortBy() != null && eventSearchBuilder.getSearchSortBy().equalsIgnoreCase("oldToNew")) {
-            predicate.put("orderby", "@jcr:content/eventStartDate");
-            predicate.put("orderby.sort", SORT_ASCENDING);
-        } else if (eventSearchBuilder.getSearchSortBy() != null && eventSearchBuilder.getSearchSortBy().equalsIgnoreCase("newToOld")) {
-            predicate.put("orderby", "@jcr:content/eventStartDate");
-            predicate.put("orderby.sort", SORT_DESCENDING);
-        } else if (eventSearchBuilder.getSearchSortBy() != null && eventSearchBuilder.getSearchSortBy().equalsIgnoreCase("aToZ")) {
-            predicate.put("orderby", "@jcr:content/jcr:title");
-            predicate.put("orderby.sort", SORT_ASCENDING);
-        } else if (eventSearchBuilder.getSearchSortBy() != null && eventSearchBuilder.getSearchSortBy().equalsIgnoreCase("zToA")) {
-            predicate.put("orderby", "@jcr:content/jcr:title");
-            predicate.put("orderby.sort", SORT_DESCENDING);
-        } else {
-            predicate.put("orderby", "@jcr:score");
-            predicate.put("orderby.sort", SORT_ASCENDING);
-        }
-
-        Session session = req.getResourceResolver().adaptTo(Session.class);
-        Query query = queryBuilder.createQuery(PredicateGroup.create(predicate), session);
-        if (eventSearchBuilder.getPageNumber() > 0 && eventSearchBuilder.getPageSize() > 0) {
-            query.setStart((eventSearchBuilder.getPageNumber() - 1) * eventSearchBuilder.getPageSize());
-            query.setHitsPerPage(eventSearchBuilder.getPageSize());
-        }
-        return query.getResult();
-    }
-
-    private List<Page> getAllEventPages(String path, SlingHttpServletRequest req) {
-        List<Page> allEventPagesList = new ArrayList<>();
-        PageManager pageManager = req.getResourceResolver().adaptTo(PageManager.class);
-        Page eventContainerRootPage = pageManager.getPage(path);
-        Iterator<Page> eventContainerRootPageIterator = eventContainerRootPage.listChildren();
-        while (eventContainerRootPageIterator.hasNext()) {
-            Page childPage = eventContainerRootPageIterator.next();
-            if (childPage.getTemplate().getPath().equals("/conf/ingredion-com/settings/wcm/templates/event-detail-page-template")) {
-                allEventPagesList.add(childPage);
-            }
-        }
-        return allEventPagesList;
-    }
-
-    private List<EventFacet> buildEventYears(List<Page> allEventPageList, SlingHttpServletRequest req) {
-        List<EventFacet> facetYearList;
-        List<String> yearList = new ArrayList<>();
-        Boolean isUpcoming = false;
-        Boolean isPast = false;
-        ZoneId zoneId = ZoneId.of(req.getCookie("userTimeZone").getValue());
-        ZonedDateTime currentDate = ZonedDateTime.now(zoneId);
-        String currentYear = String.valueOf(currentDate.getYear());
-
-
-        for (Page eventPage : allEventPageList) {
-            ValueMap valueMap = eventPage.getProperties();
-            if (valueMap.get("eventStartDate", Date.class) != null
-                    && valueMap.get("eventEndDate", Date.class) != null) {
-
-                ZonedDateTime startDate = valueMap.get("eventStartDate", Calendar.class).toInstant().atZone(zoneId);
-                ZonedDateTime endDate = valueMap.get("eventEndDate", Calendar.class).toInstant().atZone(zoneId);
-
-                if (startDate.compareTo(currentDate) > 0 && currentYear.equals(String.valueOf(startDate.getYear()))) {
-                    isUpcoming = true;
-                } else if (currentYear.equals(String.valueOf(startDate.getYear()))) {
-                    isPast = true;
-                }
-
-                yearList.add(String.valueOf(startDate.getYear()));
-                yearList.add(String.valueOf(endDate.getYear()));
-            }
-        }
-        java.util.function.Predicate<String> empty = String::isEmpty;
-        java.util.function.Predicate<String> emptyNeg = empty.negate();
-        yearList = yearList.stream().filter(emptyNeg).distinct().collect(Collectors.toList());
-        yearList.sort(Collections.reverseOrder());
-
-        if (yearList.contains(currentYear)) {
-            int currentYearIndex = yearList.indexOf(currentYear);
-            yearList.add(currentYearIndex, currentYear + " - Upcoming");
-            yearList.add(currentYearIndex + 1, currentYear + " - Past");
-            yearList.remove(currentYear);
-
-            if (!isUpcoming) {
-                yearList.remove(currentYear + " - Upcoming");
-            }
-
-            if (!isPast) {
-                yearList.remove(currentYear + " - Past");
-            }
-        }
-
-        facetYearList = yearList.stream().map(year -> {
-            if (year.contains("Upcoming")) {
-                return new EventFacet(year, currentYear + "upcoming");
-            } else if (year.contains("Past")) {
-                return new EventFacet(year, currentYear + "past");
-            } else {
-                return new EventFacet(year, year);
-            }
-        }).collect(Collectors.toList());
-
-
-        return facetYearList;
-    }
-
-    private JsonObject dropdownEventTagsList(List<Page> allEventPagesList, SlingHttpServletRequest req, String dropdownPath1, String dropdownPath2, JsonObject facetsJsonObject) {
-
-        List<Tag> tagsList1 = new ArrayList<>();
-        List<Tag> tagsList2 = new ArrayList<>();
-        Tag dropdownPathTag1 = null;
-        Tag dropdownPathTag2 = null;
-        for (Page eventPage : allEventPagesList) {
-            ValueMap properties = eventPage.getProperties();
-            TagManager tagManager = req.getResourceResolver().adaptTo(TagManager.class);
-            if (properties.get("cq:tags") != null) {
-                String[] tagsNameSpace = properties.get("cq:tags", new String[0]);
-                for (String tagValue : tagsNameSpace) {
-                    Tag tag = tagManager.resolve(tagValue);
-                    dropdownPathTag1 = tagManager.resolve(dropdownPath1);
-                    dropdownPathTag2 = tagManager.resolve(dropdownPath2);
-                    if (tag != null && dropdownPathTag1 != null
-                            && tag.getPath().contains(dropdownPathTag1.getPath())) {
-                        tagsList1.add(tag);
-                    }
-                    if (tag != null && dropdownPathTag2 != null
-                            && tag.getPath().contains(dropdownPathTag2.getPath())) {
-                        tagsList2.add(tag);
-                    }
-                }
-            }
-            if (properties.get("eventType") != null) {
-                String eventType = properties.get("eventType", String.class);
-                Tag tag = tagManager.resolve(eventType);
-                dropdownPathTag1 = tagManager.resolve(dropdownPath1);
-                if (tag != null && dropdownPathTag1 != null
-                        && tag.getPath().contains(dropdownPathTag1.getPath())) {
-                    tagsList1.add(tag);
-                }
-            }
-        }
-        tagsList1 = tagsList1.stream().distinct().collect(Collectors.toList());
-        tagsList2 = tagsList2.stream().distinct().collect(Collectors.toList());
-        List<EventFacet> facetTagsList1 = tagsList1.stream().map(tag -> {
-            EventFacet eventFacet = new EventFacet(tag.getTitle(), tag.getTagID());
-            return eventFacet;
-        }).collect(Collectors.toList());
-        List<EventFacet> facetTagsList2 = tagsList2.stream().map(tag -> {
-            EventFacet eventFacet = new EventFacet(tag.getTitle(), tag.getTagID());
-            return eventFacet;
-        }).collect(Collectors.toList());
-
-        if (dropdownPathTag1 != null) {
-            JsonObject categoriesJsonObject = new JsonObject();
-            categoriesJsonObject.addProperty("label", dropdownPathTag1.getTitle());
-            categoriesJsonObject.add("options", gson.toJsonTree(facetTagsList1));
-            facetsJsonObject.add("eventType", gson.toJsonTree(categoriesJsonObject));
-        }
-
-        if (dropdownPathTag2 != null) {
-            JsonObject tagsJsonObject = new JsonObject();
-            tagsJsonObject.addProperty("label", dropdownPathTag2.getTitle());
-            tagsJsonObject.add("options", gson.toJsonTree(facetTagsList2));
-            facetsJsonObject.add("loremIpsum", gson.toJsonTree(tagsJsonObject));
-        }
-
-        return facetsJsonObject;
     }
 
     private String getEncodedQueryParam(final SlingHttpServletRequest req) {
@@ -1098,25 +653,6 @@ public class SearchRepository {
     public JsonObject GetTabCounts(QueryBuilder queryBuilder, final SlingHttpServletRequest req, Region region, boolean allowEmptySearch) {
         JsonObject tabCounts = new JsonObject();
 
-        SearchHelper searchHelper = new SearchHelper();
-        final Resource resource = req.getResource();
-        ValueMap componentValueMap = resource.getValueMap();
-
-
-        SearchResult contentResult;
-        if (null != req.getAttribute("contentSearchResults")) {
-            contentResult = (SearchResult) req.getAttribute("contentSearchResults");
-        } else {
-            ContentSearchBuilder contentSearchBuilder = createContentSearchBuilder(req);
-            contentResult = executeContentSearch(queryBuilder, req, contentSearchBuilder, true, allowEmptySearch);
-        }
-        long contentCount = 0;
-        if (null != contentResult) {
-            contentCount = contentResult.getTotalMatches();
-        }
-        tabCounts.addProperty("content-listing", contentCount);
-
-
         SearchResult ingredientResult;
         if (null != req.getAttribute("ingredientSearchResults")) {
             ingredientResult = (SearchResult) req.getAttribute("ingredientSearchResults");
@@ -1145,24 +681,8 @@ public class SearchRepository {
         tabCounts.addProperty("technical-documents", documentCount);
 
 
-        SearchResult eventsResult;
-        if (null != req.getAttribute("eventSearchResults")) {
-            eventsResult = (SearchResult) req.getAttribute("eventSearchResults");
-        } else {
-            EventSearchBuilder eventSearchBuilder = createEventSearchBuilder(req,  resource, componentValueMap);
-            eventsResult = executeEventListingSearch(queryBuilder, req, searchHelper, eventSearchBuilder, true, allowEmptySearch);
-        }
-        long eventsCount = 0;
-        if (null != eventsResult) {
-            eventsCount = eventsResult.getTotalMatches();
-        }
-        tabCounts.addProperty("events-listing", eventsCount);
-
-
-        tabCounts.addProperty("totalCount", contentCount
-                + ingredientCount
-                + documentCount
-                + eventsCount);
+        tabCounts.addProperty("totalCount", ingredientCount
+                + documentCount);
 
         return tabCounts;
     }

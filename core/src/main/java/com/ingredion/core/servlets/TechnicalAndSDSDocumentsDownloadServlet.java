@@ -3,9 +3,11 @@ package com.ingredion.core.servlets;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.taxonomy.models.*;
+import com.ingredion.core.util.IngredionConstants;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
+import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Component;
@@ -29,18 +31,20 @@ import java.util.zip.ZipOutputStream;
         service = Servlet.class,
         property = {
                 Constants.SERVICE_DESCRIPTION + "=Ingredient Technical Documents Download",
-                "sling.servlet.methods=" + HttpConstants.METHOD_GET,
-                "sling.servlet.paths=/bin/ingredion-com/techDoc",
-                "sling.servlet.selectors=download",
-                "sling.servlet.extensions=zip"
+                ServletResolverConstants.SLING_SERVLET_METHODS + IngredionConstants.EQUAL + HttpConstants.METHOD_GET,
+                ServletResolverConstants.SLING_SERVLET_PATHS + IngredionConstants.EQUAL + TechnicalAndSDSDocumentsDownloadServlet.PATH,
+                ServletResolverConstants.SLING_SERVLET_SELECTORS + IngredionConstants.EQUAL + IngredionConstants.DOWNLOAD_SELECTOR,
+                ServletResolverConstants.SLING_SERVLET_EXTENSIONS + IngredionConstants.EQUAL + IngredionConstants.ZIP_EXTENSION
         }
 )
 public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
     protected final Logger log = LoggerFactory.getLogger(this.getClass());
 
-   @Reference
-   ProductManager productPageManager;
+    public static final String PATH = "/bin/ingredion-com/techDoc";
+
+    @Reference
+    ProductManager productPageManager;
 
     @Reference
     IngredionAssetManager assetManager;

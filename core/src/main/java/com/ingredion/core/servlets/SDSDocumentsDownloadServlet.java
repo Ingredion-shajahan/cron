@@ -3,9 +3,13 @@ package com.ingredion.core.servlets;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.taxonomy.models.*;
+import com.ingredion.core.util.IngredionConstants;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
+import org.apache.sling.api.servlets.HttpConstants;
+import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
+import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
@@ -20,18 +24,17 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 @Component(
         service = Servlet.class,
         property = {
-                "sling.servlet.paths=/bin/ingredion-com/sdsAssets",
-                "sling.servlet.methods=GET",
-                "sling.servlet.selectors=download",
-                "sling.servlet.extensions=zip",
-                "service.description=Ingredient SDS Documents Download"
+            ServletResolverConstants.SLING_SERVLET_PATHS + IngredionConstants.EQUAL + SDSDocumentsDownloadServlet.PATH,
+            ServletResolverConstants.SLING_SERVLET_METHODS + IngredionConstants.EQUAL + HttpConstants.METHOD_GET,
+            ServletResolverConstants.SLING_SERVLET_SELECTORS + IngredionConstants.EQUAL + IngredionConstants.DOWNLOAD_SELECTOR,
+            ServletResolverConstants.SLING_SERVLET_EXTENSIONS + IngredionConstants.EQUAL + IngredionConstants.ZIP_EXTENSION,
+            Constants.SERVICE_DESCRIPTION + IngredionConstants.EQUAL + "Ingredient SDS Documents Download"
         }
 )
 
@@ -39,6 +42,7 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
     protected final Logger log = LoggerFactory.getLogger(this.getClass());
 
+    public static final String PATH = "/bin/ingredion-com/sdsAssets";
     @Reference
     ProductManager productPageManager;
 

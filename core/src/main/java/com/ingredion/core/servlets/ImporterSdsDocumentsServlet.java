@@ -3,6 +3,7 @@ package com.ingredion.core.servlets;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.sds.models.SdsLocale;
 import com.ingredion.core.services.sds.services.SdsLocaleService;
+import com.ingredion.core.util.IngredionConstants;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
@@ -25,8 +26,8 @@ import java.util.stream.Collectors;
 @Component(
     service = Servlet.class,
     property = {
-        ServletResolverConstants.SLING_SERVLET_PATHS + "=/bin/importer/sds-documents",
-        ServletResolverConstants.SLING_SERVLET_METHODS + "=" + HttpConstants.METHOD_GET
+            ServletResolverConstants.SLING_SERVLET_PATHS + IngredionConstants.EQUAL + ImporterSdsDocumentsServlet.PATH,
+            ServletResolverConstants.SLING_SERVLET_METHODS + IngredionConstants.EQUAL + HttpConstants.METHOD_GET
     }
 )
 public class ImporterSdsDocumentsServlet extends AbstractJsonResponseServlet {
@@ -34,6 +35,8 @@ public class ImporterSdsDocumentsServlet extends AbstractJsonResponseServlet {
     private static final Logger LOG = LoggerFactory.getLogger(ImporterSdsDocumentsServlet.class);
     
     private static final long serialVersionUID = 1L;
+
+    public static final String PATH = "/bin/importer/sds-documents";
 
     @Reference
     private IngredionAssetManager assetManager;

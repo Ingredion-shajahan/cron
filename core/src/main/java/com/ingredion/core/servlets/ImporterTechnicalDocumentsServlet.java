@@ -6,8 +6,11 @@ import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.services.taxonomy.models.TechnicalDocument;
 import com.ingredion.core.services.taxonomy.models.TechnicalDocumentAsset;
 import com.ingredion.core.services.traits.RegionServletTrait;
+import com.ingredion.core.util.IngredionConstants;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
+import org.apache.sling.api.servlets.HttpConstants;
+import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
@@ -32,13 +35,14 @@ import java.util.stream.Collectors;
 @Component(
         service = Servlet.class,
         property = {
-                "sling.servlet.paths=/bin/importer/technical-documents",
-                "sling.servlet.methods=GET"
+                ServletResolverConstants.SLING_SERVLET_PATHS + IngredionConstants.EQUAL + ImporterTechnicalDocumentsServlet.PATH,
+                ServletResolverConstants.SLING_SERVLET_METHODS + IngredionConstants.EQUAL + HttpConstants.METHOD_GET
         }
 )
 public class ImporterTechnicalDocumentsServlet extends AbstractJsonResponseServlet implements RegionServletTrait {
     private static final Logger LOG = LoggerFactory.getLogger(ImporterTechnicalDocumentsServlet.class);
 
+    public static final String PATH = "/bin/importer/technical-documents";
     @Reference
     private IngredionAssetManager assetManager;
 

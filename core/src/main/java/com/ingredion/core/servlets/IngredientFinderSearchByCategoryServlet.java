@@ -9,6 +9,7 @@ import com.ingredion.core.util.IngredionConstants;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
+import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.framework.Constants;
 import org.osgi.service.component.annotations.Component;
@@ -27,17 +28,17 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @Component(
         service = Servlet.class,
         property = {
-                Constants.SERVICE_DESCRIPTION + "=Ingredion Search By Category",
-                "sling.servlet.methods=" + HttpConstants.METHOD_GET,
-                "sling.servlet.paths=/bin/ingredion-com/ingredient-finder/ingredientfinder",
-                "sling.servlet.selectors=" + IngredionConstants.SEARCH_CAT_SELECTOR,
-                "sling.servlet.extensions=" + IngredionConstants.JSON_EXTENSION
+            Constants.SERVICE_DESCRIPTION + "=Ingredion Search By Category",
+            ServletResolverConstants.SLING_SERVLET_METHODS + IngredionConstants.EQUAL + HttpConstants.METHOD_GET,
+            ServletResolverConstants.SLING_SERVLET_PATHS + IngredionConstants.EQUAL + IngredientFinderSearchByCategoryServlet.PATH,
+            ServletResolverConstants.SLING_SERVLET_SELECTORS + IngredionConstants.EQUAL + IngredionConstants.SEARCH_CAT_SELECTOR,
+            ServletResolverConstants.SLING_SERVLET_EXTENSIONS + IngredionConstants.EQUAL + IngredionConstants.JSON_EXTENSION
         }
 )
 public class IngredientFinderSearchByCategoryServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
     private static final Logger log = LoggerFactory.getLogger(IngredientFinderSearchByCategoryServlet.class);
-
+    public static final String PATH = "/bin/ingredion-com/ingredient-finder/ingredientfinder";
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
     private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
 
