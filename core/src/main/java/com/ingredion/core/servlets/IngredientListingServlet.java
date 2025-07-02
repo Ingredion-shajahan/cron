@@ -4,7 +4,6 @@ import com.day.cq.search.QueryBuilder;
 import com.google.gson.JsonObject;
 import com.ingredion.core.helpers.SearchRepository;
 import com.ingredion.core.services.product.ProductManager;
-import com.ingredion.core.services.region.RegionPageService;
 import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -37,9 +36,6 @@ public class IngredientListingServlet extends SlingSafeMethodsServlet {
     private final Logger log = LoggerFactory.getLogger(IngredientListingServlet.class);
 
     @Reference
-    RegionPageService regionPageService;
-
-    @Reference
     ProductManager productPageManager;
 
     @Reference
@@ -62,7 +58,7 @@ public class IngredientListingServlet extends SlingSafeMethodsServlet {
                 region = new Region(regionName,regionName,regionName);
             }
             SearchRepository searchRepository = new SearchRepository();
-            JsonObject ingredientListingJsonObject = searchRepository.GetIngredientListingItems(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, req,  true,region);
+            JsonObject ingredientListingJsonObject = searchRepository.GetIngredientListingItems(queryBuilder, productPageManager, assetManager, sdsLocaleService, req,  true,region);
             resp.setContentType("application/json");
             resp.setCharacterEncoding("UTF-8");
             resp.getWriter().write(ingredientListingJsonObject.toString());

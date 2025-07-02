@@ -20,7 +20,6 @@ import com.ingredion.core.helpers.builders.DocumentSearchBuilder;
 import com.ingredion.core.helpers.builders.EventSearchBuilder;
 import com.ingredion.core.helpers.builders.IngredientSearchBuilder;
 import com.ingredion.core.services.product.ProductManager;
-import com.ingredion.core.services.region.RegionPageService;
 import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -54,17 +53,17 @@ public class SearchRepository {
     private final Logger log = LoggerFactory.getLogger(this.getClass());
     Gson gson = new Gson();
 
-    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req, Region region) throws RepositoryException {
-        return GetIngredientListingItems(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, req,  false,region);
+    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req, Region region) throws RepositoryException {
+        return GetIngredientListingItems(queryBuilder, productPageManager, assetManager, sdsLocaleService, req,  false,region);
     }
 
-    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, RegionPageService regionPageService, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req,  boolean allowEmptySearch,Region region) throws RepositoryException {
+    public JsonObject GetIngredientListingItems(QueryBuilder queryBuilder, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, final SlingHttpServletRequest req,  boolean allowEmptySearch,Region region) throws RepositoryException {
         JsonObject ingredientListingJsonObject = new JsonObject();
 
         IngredientSearchBuilder ingredientSearchBuilder = createIngredientSearchBuilder(req, region);
         SearchResult result = executeIngredientSearch(queryBuilder, req, ingredientSearchBuilder, false, allowEmptySearch);
         req.setAttribute("ingredientSearchResults", result);
-        List<JsonObject> resultJsonObject = getIngredientResults(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, result, req, region);
+        List<JsonObject> resultJsonObject = getIngredientResults(queryBuilder, productPageManager, assetManager, sdsLocaleService, result, req, region);
         JsonObject facetsJsonObject = getIngredientFacets(result, req);
 
         SearchHelper searchHelper = new SearchHelper();
@@ -232,7 +231,7 @@ public class SearchRepository {
         return query.getResult();
     }
 
-    private List<JsonObject> getIngredientResults(QueryBuilder queryBuilder, RegionPageService regionPageService1, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, SearchResult result, SlingHttpServletRequest req,  Region region) {
+    private List<JsonObject> getIngredientResults(QueryBuilder queryBuilder, ProductManager productPageManager, IngredionAssetManager assetManager, SdsLocaleService sdsLocaleService, SearchResult result, SlingHttpServletRequest req,  Region region) {
             List<JsonObject> resultJsonObject = new ArrayList<>();
         if (null == result) {
             return resultJsonObject;
@@ -389,11 +388,11 @@ public class SearchRepository {
         return facetsJsonObject;
     }
 
-    public JsonObject GetSearchListingItemsByTechAndSdsDocuments(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, Region region) throws RepositoryException {
-        return GetSearchListingItemsByTechAndSdsDocuments(queryBuilder, regionPageService, req, region, false);
+    public JsonObject GetSearchListingItemsByTechAndSdsDocuments(QueryBuilder queryBuilder, final SlingHttpServletRequest req, Region region) throws RepositoryException {
+        return GetSearchListingItemsByTechAndSdsDocuments(queryBuilder, req, region, false);
     }
 
-    public JsonObject GetSearchListingItemsByTechAndSdsDocuments(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, Region region, boolean allowEmptySearch) throws RepositoryException {
+    public JsonObject GetSearchListingItemsByTechAndSdsDocuments(QueryBuilder queryBuilder, final SlingHttpServletRequest req, Region region, boolean allowEmptySearch) throws RepositoryException {
         JsonObject searchListingJsonObject = new JsonObject();
 
         DocumentSearchBuilder documentSearchBuilder = createDocumentSearchBuilder(req, region);
@@ -1092,11 +1091,11 @@ public class SearchRepository {
         return decodedString;
     }
 
-    public JsonObject GetTabCounts(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req,Region region) {
-        return GetTabCounts(queryBuilder, regionPageService, req, region, false);
+    public JsonObject GetTabCounts(QueryBuilder queryBuilder, final SlingHttpServletRequest req,Region region) {
+        return GetTabCounts(queryBuilder, req, region, false);
     }
 
-    public JsonObject GetTabCounts(QueryBuilder queryBuilder, RegionPageService regionPageService, final SlingHttpServletRequest req, Region region, boolean allowEmptySearch) {
+    public JsonObject GetTabCounts(QueryBuilder queryBuilder, final SlingHttpServletRequest req, Region region, boolean allowEmptySearch) {
         JsonObject tabCounts = new JsonObject();
 
         SearchHelper searchHelper = new SearchHelper();

@@ -3,7 +3,6 @@ package com.ingredion.core.servlets;
 import com.day.cq.search.QueryBuilder;
 import com.google.gson.JsonObject;
 import com.ingredion.core.helpers.SearchRepository;
-import com.ingredion.core.services.region.RegionPageService;
 import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.util.IngredionConstants;
 
@@ -37,9 +36,6 @@ public class SearchListingTechnicalAndSdsDocumentsServlet extends SlingSafeMetho
     @Reference
     QueryBuilder queryBuilder;
 
-    @Reference
-    RegionPageService regionPageService;
-
     @Override
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {
@@ -53,12 +49,12 @@ public class SearchListingTechnicalAndSdsDocumentsServlet extends SlingSafeMetho
 
             SearchRepository searchRepository = new SearchRepository();
 
-            JsonObject searchListingJsonObject = searchRepository.GetSearchListingItemsByTechAndSdsDocuments(queryBuilder, regionPageService, req, region);
+            JsonObject searchListingJsonObject = searchRepository.GetSearchListingItemsByTechAndSdsDocuments(queryBuilder, req, region);
             if (null != req.getParameter("returnTabCounts")) {
                 String returnTabCountsParam = req.getParameter("returnTabCounts");
                 Boolean returnTabCounts = BooleanUtils.toBoolean(returnTabCountsParam);
                 if (returnTabCounts) {
-                    JsonObject tabCountsJson = searchRepository.GetTabCounts(queryBuilder, regionPageService, req, region);
+                    JsonObject tabCountsJson = searchRepository.GetTabCounts(queryBuilder, req, region);
                     searchListingJsonObject.add("tabCount", tabCountsJson);
                 }
             }

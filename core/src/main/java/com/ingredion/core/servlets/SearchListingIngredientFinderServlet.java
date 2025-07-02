@@ -4,7 +4,6 @@ import com.day.cq.search.QueryBuilder;
 import com.google.gson.JsonObject;
 import com.ingredion.core.helpers.SearchRepository;
 import com.ingredion.core.services.product.ProductManager;
-import com.ingredion.core.services.region.RegionPageService;
 import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -38,9 +37,6 @@ public class SearchListingIngredientFinderServlet extends SlingSafeMethodsServle
     private final Logger log = LoggerFactory.getLogger(SearchListingIngredientFinderServlet.class);
 
     @Reference
-    RegionPageService regionPageService;
-
-    @Reference
     ProductManager productPageManager;
 
     @Reference
@@ -63,12 +59,12 @@ public class SearchListingIngredientFinderServlet extends SlingSafeMethodsServle
                 region = new Region(regionName,regionName,regionName);
             }
             SearchRepository searchRepository = new SearchRepository();
-            JsonObject ingredientListingJsonObject = searchRepository.GetIngredientListingItems(queryBuilder, regionPageService, productPageManager, assetManager, sdsLocaleService, req, region);
+            JsonObject ingredientListingJsonObject = searchRepository.GetIngredientListingItems(queryBuilder, productPageManager, assetManager, sdsLocaleService, req, region);
             if (null != req.getParameter("returnTabCounts")) {
                 String returnTabCountsParam = req.getParameter("returnTabCounts");
                 Boolean returnTabCounts = BooleanUtils.toBoolean(returnTabCountsParam);
                 if (returnTabCounts) {
-                    JsonObject tabCountsJson = searchRepository.GetTabCounts(queryBuilder, regionPageService, req, region);
+                    JsonObject tabCountsJson = searchRepository.GetTabCounts(queryBuilder, req, region);
                     ingredientListingJsonObject.add("tabCount", tabCountsJson);
                 }
             }
