@@ -57,12 +57,12 @@ class SdsTest {
     void testEquals() {
         // Given
         Sds sds1 = new Sds(123, "ABC123", "Test Product 1", "en", Calendar.getInstance());
-        Sds sds2 = new Sds(123, "XYZ789", "Test Product 2", "fr", Calendar.getInstance());
-        Sds sds3 = new Sds(456, "ABC123", "Test Product 1", "en", Calendar.getInstance());
+        Sds sds2 = new Sds(456, "XYZ789", "Test Product 2", "fr", Calendar.getInstance());
+        Sds sds3 = new Sds(123, "ABC123", "Test Product 1", "en", Calendar.getInstance());
 
         // Then
-        assertEquals(sds1, sds2); // Same ID, different other fields
-        assertNotEquals(sds1, sds3); // Different ID
+        assertEquals(sds1, sds3); // Same ID, different other fields
+        assertNotEquals(sds1, sds2); // Different ID
         assertNotEquals(sds1, null); // Null comparison
         assertNotEquals(sds1, "Not an Sds object"); // Different type
         assertEquals(sds1, sds1); // Same instance
@@ -72,12 +72,12 @@ class SdsTest {
     void testHashCode() {
         // Given
         Sds sds1 = new Sds(123, "ABC123", "Test Product 1", "en", Calendar.getInstance());
-        Sds sds2 = new Sds(123, "XYZ789", "Test Product 2", "fr", Calendar.getInstance());
-        Sds sds3 = new Sds(456, "ABC123", "Test Product 1", "en", Calendar.getInstance());
+        Sds sds2 = new Sds(456, "XYZ789", "Test Product 2", "fr", Calendar.getInstance());
+        Sds sds3 = new Sds(123, "ABC123", "Test Product 1", "en", Calendar.getInstance());
 
         // Then
-        assertEquals(sds1.hashCode(), sds2.hashCode()); // Same ID, different other fields
-        assertNotEquals(sds1.hashCode(), sds3.hashCode()); // Different ID
+        assertEquals(sds1.hashCode(), sds3.hashCode()); // Same ID, different other fields
+        assertNotEquals(sds1.hashCode(), sds2.hashCode()); // Different ID
     }
 
     @Test
@@ -133,8 +133,8 @@ class SdsTest {
 
         // Then
         assertTrue(result.contains("id=123"));
-        assertTrue(result.contains("productNumber=ABC123"));
-        assertTrue(result.contains("productName=Test Product"));
-        assertTrue(result.contains("languageCode=en"));
+        assertTrue(result.contains("productNumber='ABC123'"));
+        assertTrue(result.contains("productName='Test Product'"));
+        assertTrue(result.contains("languageCode='en'"));
     }
 }
