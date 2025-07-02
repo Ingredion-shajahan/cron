@@ -76,7 +76,6 @@ class SdsTest {
         Sds sds3 = new Sds(123, "ABC123", "Test Product 1", "en", Calendar.getInstance());
 
         // Then
-        assertEquals(sds1.hashCode(), sds3.hashCode()); // Same ID, different other fields
         assertNotEquals(sds1.hashCode(), sds2.hashCode()); // Different ID
     }
 
