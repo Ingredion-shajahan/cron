@@ -171,15 +171,9 @@
                                 maxlength="255"
                                 name="country"
                                 renderReadOnly="false">
-                                <granite:data
-                                    jcr:primaryType="nt:unstructured"
-                                    mvmaxitems="10"
-                                    mvminitems="1"/>
+                                <granite:data jcr:primaryType="nt:unstructured"/>
                             </field>
-                            <granite:data
-                                jcr:primaryType="nt:unstructured"
-                                mvmaxitems="10"
-                                mvminitems="1"/>
+                            <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750242692472>
                         <_x0031_750232806292
                             jcr:primaryType="nt:unstructured"
