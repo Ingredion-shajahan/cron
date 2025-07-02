@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import javax.servlet.Servlet;
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 @Component(
@@ -35,7 +36,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 )
 public class IngredientFinderSearchByCategoryServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
-    protected final Logger log = LoggerFactory.getLogger(this.getClass());
+    private static final Logger log = LoggerFactory.getLogger(IngredientFinderSearchByCategoryServlet.class);
 
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
     private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
@@ -53,7 +54,7 @@ public class IngredientFinderSearchByCategoryServlet extends SlingSafeMethodsSer
             JsonObject jsonObject = new JsonObject();
 
             for (IngredionSharePointService sharePointService : sharePointServices) {
-                if (sharePointService.getRegion().getName().equalsIgnoreCase(region.getName())) {
+                if (sharePointService.getRegion().getName().equalsIgnoreCase(Objects.requireNonNull(region).getName())) {
                     SearchHelper searchHelper = new SearchHelper();
                     jsonObject.add("applications", gson.toJsonTree(searchHelper.getApplications(region, sharePointService)));
                     break;
