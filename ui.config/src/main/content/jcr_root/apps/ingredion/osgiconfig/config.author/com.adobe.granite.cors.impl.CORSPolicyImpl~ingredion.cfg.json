@@ -1,6 +1,6 @@
 {
   "alloworigin": ["http://localhost:3000"],
-  "allowedpaths": ["/(content|conf)/ingredion.*"],
+  "allowedpaths": ["/(content|conf|bin)/ingredion.*"],
   "supportedheaders": [
     "Authorization",
     "Origin",
