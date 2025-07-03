@@ -142,20 +142,20 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
     private List<ImporterResult> getImporterResults(ImporterOptions options) throws ContentFragmentException, PersistenceException {
         List<ImporterResult> results = new ArrayList<>();
 
-        if (Boolean.TRUE.equals(options.getSds())) {
+        if (options.getSds()) {
             LOG.info("Importer started for sds " );
             results.addAll(sdsImporter.importSdsLocales());
-           results.addAll(sdsImporter.importSdsDocuments(options));
+            results.addAll(sdsImporter.importSdsDocuments(options));
         }
-        if (Boolean.TRUE.equals(options.getTechnicalDocuments())) {
+        if (options.getTechnicalDocuments()) {
             LOG.info("Importer started for td " );
             results.addAll(technicalDocumentsImporter.importTechnicalDocuments(options));
         }
-        if (Boolean.TRUE.equals(options.isProducts())) {
+        if (options.isProducts()) {
             results.addAll(productService.importProductData());
         }
 
-        if (Boolean.TRUE.equals(options.isReplicate())) {
+        if (options.isReplicate()) {
             LOG.info("Importer started for replicate " );
             // adding delay to ensure that asset workflows are started
             try {
