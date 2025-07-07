@@ -3,23 +3,23 @@ version: "1"
 metadata:
   envTypes: ["stage"]
 data:
-  authentication:
-    authenticators:
-      - name: purge-auth
-        type: purge
-        purgeKey1: ${{CDN_PURGEKEY_062725}}
-        purgeKey2: ${{CDN_PURGEKEY_070825}}
-    rules:
-      - name: purge-auth-rule
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "preview.ingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-        action:
-          type: authenticate
-          authenticator: purge-auth
+  # authentication:
+  #   authenticators:
+  #     - name: purge-auth
+  #       type: purge
+  #       purgeKey1: ${{CDN_PURGEKEY_062725}}
+  #       purgeKey2: ${{CDN_PURGEKEY_070825}}
+  #   rules:
+  #     - name: purge-auth-rule
+  #       when:
+  #         allOf:
+  #           - reqProperty: domain
+  #             in: [ "preview.ingredion.com" ]
+  #           - reqProperty: tier
+  #             matches: "publish"
+  #       action:
+  #         type: authenticate
+  #         authenticator: purge-auth
 
   originSelectors:
     rules:
