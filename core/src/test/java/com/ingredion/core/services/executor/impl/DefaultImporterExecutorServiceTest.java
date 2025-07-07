@@ -236,4 +236,30 @@ class DefaultImporterExecutorServiceTest {
         verify(auditService).createAuditRecord(any(Throwable.class));
         verify(notificationService).notify(any(Throwable.class));
     }
+    
+    @Test
+    void testImporterLoggingTrait_LogResults() {
+        // Given
+        List<ImporterResult> results = new ArrayList<>();
+        results.add(new ImporterResult("/path/1", "Item 1", com.ingredion.core.services.enums.ImportStatus.CREATED));
+        results.add(new ImporterResult("/path/2", "Item 2", com.ingredion.core.services.enums.ImportStatus.UPDATED));
+        results.add(new ImporterResult("/path/3", "Item 3", com.ingredion.core.services.enums.ImportStatus.IGNORED));
+        results.add(new ImporterResult("/path/4", "Item 4", com.ingredion.core.services.enums.ImportStatus.DELETED));
+        results.add(new ImporterResult("/path/5", "Item 5", com.ingredion.core.services.enums.ImportStatus.FAILED));
+        
+        // When - Test without elapsed time
+        List<ImporterResult> returnedResults = executorService.logResults(results);
+        
+        // Then
+        assertSame(results, returnedResults, "The logResults method should return the same list that was passed in");
+        assertEquals(5, returnedResults.size(), "The returned list should have the same size as the input list");
+        
+        // When - Test with elapsed time
+        long elapsedTime = 10L;
+        returnedResults = executorService.logResults(results, elapsedTime);
+        
+        // Then
+        assertSame(results, returnedResults, "The logResults method should return the same list that was passed in");
+        assertEquals(5, returnedResults.size(), "The returned list should have the same size as the input list");
+    }
 }

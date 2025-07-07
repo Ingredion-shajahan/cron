@@ -315,8 +315,8 @@ class IngredientAssetsTest {
         com.ingredion.core.services.taxonomy.models.SdsAsset modelAsset = mock(com.ingredion.core.services.taxonomy.models.SdsAsset.class);
         Rendition rendition = mock(Rendition.class);
         when(rendition.getSize()).thenReturn(2048L);
-        when(modelAsset.getAsset().getOriginal()).thenReturn(rendition);
-        when(asset.getAsset()).thenReturn(modelAsset.getAsset());
+        //when(modelAsset.getAsset().getOriginal()).thenReturn(rendition);
+        //when(asset.getAsset()).thenReturn(modelAsset.getAsset());
         
         sdsAssets.add(asset);
         

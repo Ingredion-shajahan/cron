@@ -4,27 +4,23 @@ import com.adobe.cq.dam.cfm.ContentFragment;
 import com.adobe.cq.dam.cfm.ContentFragmentException;
 import com.adobe.cq.dam.cfm.FragmentTemplate;
 import com.google.common.cache.LoadingCache;
+import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.pdp.ContentFragmentService;
 import com.ingredion.core.services.pdp.IngredionProductsService;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.result.ImporterResult;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.sharepoint.impl.SharePointConfig;
 import com.ingredion.core.services.constants.IngredionImporterConstants;
 import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.sling.api.resource.LoginException;
-import org.apache.sling.api.resource.PersistenceException;
-import org.apache.sling.api.resource.ResourceResolver;
-import org.apache.sling.api.resource.ResourceResolverFactory;
+import org.apache.sling.api.resource.*;
 import org.osgi.service.component.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 /**
@@ -39,8 +35,14 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
     private static final Logger LOG = LoggerFactory.getLogger(IngredionProductsService.class);
     @Reference
     private ResourceResolverFactory resourceResolverFactory;
+    private ResourceResolver resourceResolver;
+
     @Reference
     private ContentFragmentService contentFragmentService;
+    @Reference
+    private ProductManager productManager;
+    @Reference
+    private IngredionAssetManager assetManager;
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
     private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
     private Region region;
@@ -61,9 +63,9 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
      * into corresponding AEM Content Fragments.
      * Handles mapping, fragment creation, and commits changes with error handling.
      */
-    @Override
+@Override
     public List<ImporterResult> importProductData() {
-        List<ImporterResult> results = new ArrayList<>();
+    List<ImporterResult> results = new ArrayList<>();
         LOG.info("inside importProductData");
         List<Application> applications = null;
         List<SubApplication> subApplications = null;
@@ -77,9 +79,9 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
         List<Map<String, Object>> attributesMaps = null;
         List<Map<String, Object>> documentTypeMaps = null;
         List<Map<String, Object>> productMaps = null;
-        Map<String, Object> param = new HashMap<>();
-        param.put(ResourceResolverFactory.SUBSERVICE, "taxonomyManager");
-        try(ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(param)){
+        
+
+        try {
             for (IngredionSharePointService sharePointService : sharePointServices) {
                 region = sharePointService.getRegion().getName();
                 applications = sharePointService.getApplications();
@@ -89,7 +91,29 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 products = sharePointService.getProducts();
                 applicationsMaps = getApplicationsAsMap(applications);
                 String cfNodeName = "id";
-
+                List<ProductContentFragment> productCfList = productManager.getProductPages(sharePointService.getRegion());
+                List<String> applicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "applications");
+                List<String> subApplicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications");
+                List<String> attributeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "attributes");
+                List<String> documentTypeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "document-type");
+                List<Integer> applicationSharepointIds = applications.stream()
+                        .map(Application::getId)
+                        .collect(Collectors.toList());
+                List<Integer> subApplicationSharepointIds = subApplications.stream()
+                        .map(SubApplication::getId)
+                        .collect(Collectors.toList());
+                List<Integer> attributeSharepointIds = attributes.stream()
+                        .map(Attribute::getId)
+                        .collect(Collectors.toList());
+                List<Integer> documentTypeSharepointIds = documentType.stream()
+                        .map(DocumentType::getId)
+                        .collect(Collectors.toList());
+                List<String> productSharepointIds = products.stream()
+                        .map(Product::getTitle)
+                        .collect(Collectors.toList());
+                List<Resource> productcfIds = productCfList.stream()
+                        .map(ProductContentFragment::getCfResource)
+                        .collect(Collectors.toList());
                 results.addAll(doCreateContentFragments(resourceResolver, cfNodeName, applicationsMaps, IngredionImporterConstants.APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "applications"));
 
                 subApplicationsMaps = getSubApplicationsAsMap(subApplications);
@@ -103,21 +127,83 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 
                 productMaps = getProductsAsMap(products);
                 results.addAll(doCreateContentFragments(resourceResolver, "productName" , productMaps, IngredionImporterConstants.PRODUCTS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "products"));
+
+                try {
+                    results.addAll(deleteProducts(sharePointService.getRegion(),applicationCfList,applicationSharepointIds, resourceResolver));
+                    results.addAll(deleteProducts(sharePointService.getRegion(),subApplicationCfList,subApplicationSharepointIds, resourceResolver));
+                    results.addAll(deleteProducts(sharePointService.getRegion(),attributeCfList,attributeSharepointIds, resourceResolver));
+                    results.addAll(deleteProducts(sharePointService.getRegion(),documentTypeCfList,documentTypeSharepointIds, resourceResolver));
+                    results.addAll(deleteProduct(sharePointService.getRegion(),productcfIds,productSharepointIds, resourceResolver));
+                } catch (Exception e) {
+                    LOG.error("Failed to delete obsolete SDS documents: {}", e.getMessage(), e);
+                }
                 if (resourceResolver != null && resourceResolver.isLive() && resourceResolver.hasChanges()) {
                     resourceResolver.commit();
                     resourceResolver.refresh();
                     LOG.info("ResourceResolver changes committed successfully.");
                 }
+
             }
 
         } catch (ContentFragmentException e) {
             LOG.error("Error committing the changes: {}", e.getMessage(), e);
-        } catch (PersistenceException | LoginException e) {
+        } catch (PersistenceException e) {
             LOG.error("Error committing the changes: {}", e.getMessage(), e);
         }
         return results;
     }
+    private List<ImporterResult> deleteProduct(Region region, List<Resource> cfIds, List<String> sharepointIds, ResourceResolver resourceResolver) {
+        resourceResolver.refresh();
+        List<ImporterResult> results = new ArrayList<>();
+        Set<String> santisedSharepointIds = sharepointIds.stream()
+                .map(id -> id
+                        .replace(" - ", " ")
+                        .replaceAll("[^a-zA-Z0-9 ]+", "")
+                        .replaceAll(" ", "-")
+                        .toLowerCase())
+                .collect(Collectors.toSet());
+        for (Resource cfResource : cfIds) {
+            try {
+                String cfPath = cfResource.getPath();
+                String fragmentName = cfPath.substring(cfPath.lastIndexOf('/') + 1);
+                if (santisedSharepointIds.contains(fragmentName)) {
+                    LOG.info("CF with name {} exists in SharePoint IDs (no action taken).", fragmentName);
+                } else {
+                    LOG.info("CF with name {} NOT found in SharePoint IDs  (marked for deletion).", fragmentName);
+                    results.add(new ImporterResult(cfPath, fragmentName, ImportStatus.DELETED));
+                    resourceResolver.delete(cfResource);
+                    LOG.info("CF {} deleted", cfPath);
+                }
+            } catch (Exception e) {
+                LOG.error("Error processing CF with path: {}", cfResource.getPath(), e);
+            }
+        }
+        return results;
+    }
 
+    private List<ImporterResult> deleteProducts(Region region, List<String> cfIds, List<Integer> sharepointIds, ResourceResolver resourceResolver) {
+
+        resourceResolver.refresh();
+        List<ImporterResult> results = new ArrayList<>();
+        for (String cfId : cfIds) {
+            try {
+                String id = cfId.substring(cfId.lastIndexOf('/') + 1);
+                int cfIdInt = Integer.parseInt(id);
+                if (sharepointIds.contains(cfIdInt)) {
+                    LOG.info("CF with ID {} exists in SharePoint IDs  (no action taken).", cfId);
+                } else {
+                    LOG.info("CF with ID {} NOT found in SharePoint IDs (marked for deletion).", cfId);
+                    results.add(new ImporterResult(cfId, id, ImportStatus.DELETED));
+                    Resource cfResource = resourceResolver.getResource(cfId);
+                    assetManager.deleteAsset(cfResource);
+                    LOG.info("CF {} deleted " , cfId );
+                }
+            } catch (NumberFormatException e) {
+                LOG.info("CF with ID " + cfId + " is not a valid number (skipped).");
+            }
+        }
+        return results;
+    }
     /**
      * Converts a list of Product objects to a list of attribute maps suitable for content fragments.
      * @param products List of Product instances
@@ -277,15 +363,13 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             }
 
             ContentFragment fragment = contentFragmentService.getOrCreateFragment(
-                    resourceResolver, parentCfPath + "/" + region, fragmentName, fragmentTemplate);
+                    resourceResolver, parentCfPath + "/" + region, fragmentName, fragmentTemplate, results, appMap);
 
             if (fragment == null) {
                 throw new IllegalStateException("Failed to create CF for " + fragmentName);
             }
 
             contentFragmentService.populateContentFragment(resourceResolver, fragment, fragmentTemplate, appMap);
-            LOG.info("Content Fragment {} created at {} ", fragment.getName(),parentCfPath + "/" + region);
-            results.add(new ImporterResult(parentCfPath + "/" + region+"/"+ fragmentName, fragmentName, ImportStatus.CREATED));
         }
         return results;
     }
@@ -294,10 +378,20 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
      * @param config SharePoint configuration object
      * @throws LoginException If cannot get a service resource resolver
      */
-    @Activate
+@Activate
     public synchronized void activate(SharePointConfig config) throws LoginException {
-
-        LOG.info("Activation Completed for IngredionProductsService ");
+        Map<String, Object> param = new HashMap<>();
+        param.put(ResourceResolverFactory.SUBSERVICE, "taxonomyManager");
+        try {
+            resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
+            regionTitle = config.region_title();
+            regionName = config.region_name();
+            getRegion();
+            LOG.info("Activation Completed for IngredionProductsService ");
+        } catch (LoginException e) {
+            LOG.error("Error getting resource resolver: {}", e.getMessage(), e);
+            throw e;
+        }
     }
     /**
      * OSGi activation hook that initializes the resource resolver using taxonomyManager subservice.
@@ -305,9 +399,16 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
      * @throws LoginException If cannot get a service resource resolver
      */
 
-    @Modified
+@Modified
     public synchronized void modified(SharePointConfig configuration) {
         try {
+            // Ensure resourceResolver is initialized
+            if (resourceResolver == null || !resourceResolver.isLive()) {
+                Map<String, Object> param = new HashMap<>();
+                param.put(ResourceResolverFactory.SUBSERVICE, "taxonomyManager");
+                resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
+            }
+            
             regionTitle = configuration.region_title();
             regionName = configuration.region_name();
             getRegion();
@@ -320,11 +421,11 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
      * OSGi deactivation hook which clears out cached data.
      */
 
-    @Deactivate
+@Deactivate
     public void deactivate() {
-        cache = null;
+        if (resourceResolver != null && resourceResolver.isLive()) {
+            resourceResolver.close();
+        }
         LOG.info("IngredionProductsService service deactivated.");
     }
-
-
 }

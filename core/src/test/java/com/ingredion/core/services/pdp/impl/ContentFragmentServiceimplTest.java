@@ -1,6 +1,7 @@
 package com.ingredion.core.services.pdp.impl;
 
 import com.adobe.cq.dam.cfm.*;
+import com.ingredion.core.services.result.ImporterResult;
 import org.apache.sling.api.resource.*;
 import org.apache.sling.jcr.resource.api.JcrResourceConstants;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,6 +70,10 @@ class ContentFragmentServiceimplTest {
         when(contentFragment.getElement(anyString())).thenReturn(contentElement);
         when(contentElement.getValue()).thenReturn(fragmentData);
     }
+    
+    // Define common variables used in tests
+    private List<ImporterResult> results = new ArrayList<>();
+    private Map<String, Object> appMap = new HashMap<>();
 
     @Test
     void testGetFragmentTpl_Success() {
@@ -117,8 +122,8 @@ class ContentFragmentServiceimplTest {
                     resourceResolver,
                     TEST_FRAGMENT_PARENT,
                     TEST_FRAGMENT_NAME,
-                    fragmentTemplate
-            );
+                    fragmentTemplate,
+                    results, appMap);
 
             // Verify
             assertNotNull(result);
@@ -151,8 +156,8 @@ class ContentFragmentServiceimplTest {
                     resourceResolver,
                     TEST_FRAGMENT_PARENT,
                     TEST_FRAGMENT_NAME,
-                    fragmentTemplate
-            );
+                    fragmentTemplate,
+                    results, appMap);
 
             // Verify
             assertNotNull(result);
@@ -185,8 +190,8 @@ class ContentFragmentServiceimplTest {
                     resourceResolver,
                     TEST_FRAGMENT_PARENT,
                     TEST_FRAGMENT_NAME,
-                    fragmentTemplate
-            );
+                    fragmentTemplate,
+                    results, appMap);
 
             // Verify
             assertNotNull(result);
@@ -204,8 +209,8 @@ class ContentFragmentServiceimplTest {
                 resourceResolver,
                 TEST_FRAGMENT_PARENT,
                 "",
-                fragmentTemplate
-        );
+                fragmentTemplate,
+                results, appMap);
 
         // Verify
         assertNull(result);
@@ -230,8 +235,8 @@ class ContentFragmentServiceimplTest {
                     resourceResolver,
                     TEST_FRAGMENT_PARENT,
                     TEST_FRAGMENT_NAME,
-                    fragmentTemplate
-            );
+                    fragmentTemplate,
+                    results, appMap);
 
             // Verify
             assertNull(result);
@@ -260,8 +265,8 @@ class ContentFragmentServiceimplTest {
                     resourceResolver,
                     TEST_FRAGMENT_PARENT,
                     TEST_FRAGMENT_NAME,
-                    fragmentTemplate
-            );
+                    fragmentTemplate,
+                    results, appMap);
 
             // Verify
             assertNull(result);
