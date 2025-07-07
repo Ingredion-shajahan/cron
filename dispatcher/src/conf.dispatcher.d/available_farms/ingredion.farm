@@ -110,6 +110,7 @@
 			"Content-Type"
 			"Expires"
 			"Last-Modified"
+			"Origin"
 			"X-Content-Type-Options"
 			"Access-Control-Allow-Origin"
 			"Access-Control-Expose-Headers"
