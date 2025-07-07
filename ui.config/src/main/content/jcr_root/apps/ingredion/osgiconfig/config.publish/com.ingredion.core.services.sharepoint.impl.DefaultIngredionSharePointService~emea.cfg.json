@@ -1,0 +1,17 @@
+{
+  "sharepoint.title.attributes":"Attributes",
+  "sharepoint.title.technical.documents":"Product",
+  "sharepoint.max.results:Integer":5000,
+  "socketTimeout:Integer":360000,
+  "domain":"ingredion",
+  "username":"Sa_o365_mig_03@ingredion.onmicrosoft.com",
+  "region.name":"emea",
+  "region.title":"Europe, Middle East & Africa",
+  "sharepoint.title.products":"Product Master",
+  "sharepoint.title.document.types":"Product Master Document Types",
+  "sharepoint.title.subapplications":"SubApplicationsMaster",
+  "connectTimeout:Integer":360000,
+  "password":"Ingredion2018",
+  "sharepoint.title.applications":"Applications Master",
+  "sharepoint.url":"https://ingredion.sharepoint.com/sites/Product_quality/EUDocuments"
+}

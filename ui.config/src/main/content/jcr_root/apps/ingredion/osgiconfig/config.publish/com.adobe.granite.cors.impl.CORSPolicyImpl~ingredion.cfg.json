@@ -1,0 +1,26 @@
+{
+  "supportedmethods":[
+    "GET",
+    "HEAD",
+    "POST",
+    "DELETE",
+    "PUT"
+  ],
+  "alloworigin":[
+    "http://localhost:3000"
+  ],
+  "allowedpaths":[
+    ".*",
+    "/content"
+  ],
+  "supportedheaders":[
+    "Origin",
+    "Accept",
+    "X-Requested-With",
+    "Content-Type",
+    "Access-Control-Request-Method",
+    "Access-Control-Request-Headers",
+    "Authorization",
+    "CSRF-Token"
+  ]
+}
