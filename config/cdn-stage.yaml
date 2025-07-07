@@ -1,0 +1,224 @@
+kind: "CDN"
+version: "1"
+metadata:
+  envTypes: ["stage"]
+data:
+  authentication:
+    authenticators:
+      - name: purge-auth
+        type: purge
+        purgeKey1: ${{CDN_PURGEKEY_062725}}
+        purgeKey2: ${{CDN_PURGEKEY_070825}}
+    rules:
+      - name: purge-auth-rule
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+        action:
+          type: authenticate
+          authenticator: purge-auth
+
+  originSelectors:
+    rules:
+      - name: eds-sites
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/en-us(?:$|/.*|\\.html$)"
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+
+      - name: eds-assets
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*|/forms.*|/author.*|/locations.*)"
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+
+      - name: aem65-origin-rule
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: ".*"
+        action:
+          type: selectOrigin
+          originName: aem65-origin
+          skipCache: false
+
+    origins:
+      - name: eds-origin
+        domain: main--ingredion--aemsites.aem.page
+        forwardHost: false
+        forwardCookie: true
+        forwardAuthorization: false
+        timeout: 60
+
+      - name: aem65-origin
+        domain: ingredion65prod.adobecqms.net
+        forwardHost: true
+        forwardCookie: true
+        forwardAuthorization: false
+        timeout: 60
+
+  redirects:
+    rules:
+      - name: redirect-root-to-en-us
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["preview.ingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://preview.ingredion.com/na/en-us/"
+
+      - name: add-trailing-slash-en-us
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/en-us$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/en-us/"
+
+      - name: redirect-ingredient-paths
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/en-us/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/na/en-us/ingredient/"
+                replacement: "/na/en-us/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: normalize-eds-urls
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/na/en-us/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""                
+
+      - name: redirect-en-us-html-to-folder
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/en-us\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/en-us/"
+
+  requestTransformations:
+    removeMarketingParams: true
+    rules:
+      - name: cache-query-params
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: queryString
+              matches: ".+"
+        actions:
+          - type: set
+            var: cache_key
+            value:
+              reqProperty: queryString
+          - type: transform
+            var: cache_key
+            op: replace
+            match: ^(.*)$
+            replacement: "eds-cache-\\1"
+          - type: set
+            reqHeader: X-Cache-Key
+            value:
+              var: cache_key
+      
+  responseTransformations:
+    rules:
+      - name: set-cache-control-json
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/content/ingredion-com.*\\.json($|\\?)"
+        actions:
+          - type: set
+            respHeader: Surrogate-Control
+            # cache for 30 minutes
+            value: "public,max-age=1800"
+      - name: debug-header
+        when:
+          reqProperty: path
+          matches: .*
+        actions:
+          - type: set
+            respHeader: X-CDN-version
+            value: "S-1"                 
