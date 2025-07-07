@@ -5,3 +5,7 @@
 #
 
 $include "./default_clientheaders.any"
+
+   "Origin"
+   "Access-Control-Request-Method"
+   "Access-Control-Request-Headers"
