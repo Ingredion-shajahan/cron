@@ -11,3 +11,5 @@ $include "./default_filters.any"
 
 # Allow manifest.webmanifest files located in the content
 /0102 { /type "allow" /extension "json" /path "/bin/*" }
+
+/0103 { /type "allow" /extension "zip" /path "/bin/*" }
