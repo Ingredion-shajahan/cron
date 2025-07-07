@@ -72,6 +72,20 @@ public class ProductManagerImpl implements ProductManager {
         return productContentFragments;
 
     }
+@Override
+public List<String> getCfIds(Region region, String rootpath) {
+        String cfFolderPath = rootpath +"/"+ region.getName();
+        Resource cfFolder = resourceResolver.getResource(cfFolderPath);
+        List<String> cfIds = new ArrayList<>();
+            if (cfFolder != null) {
+                for (Resource cfResource : cfFolder.getChildren()) {
+                    cfIds.add(cfResource.getPath());
+                        }
+                    }
+
+        return cfIds;
+
+    }
 
     @Override
     public void commit() {

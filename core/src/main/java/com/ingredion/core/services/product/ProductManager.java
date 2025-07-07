@@ -13,6 +13,9 @@ public interface ProductManager {
      * @return list of product pages
      */
     List<ProductContentFragment> getProductPages(Region region);
+
+    List<String> getCfIds(Region region, String rootpath);
+
     /**
      * Persist all changes.
      */
