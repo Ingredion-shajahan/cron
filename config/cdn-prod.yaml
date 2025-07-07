@@ -75,7 +75,6 @@ data:
 
       - name: aem65-origin
         domain: ingredion65prod.adobecqms.net
-        # todo: this should be true - resolve https://www.ingredion.com/content/ingredion-com/na/en-us/jcr:content/header.search.json?initialTab=
         forwardHost: true
         forwardCookie: true
         forwardAuthorization: false
@@ -239,4 +238,4 @@ data:
         actions:
           - type: set
             respHeader: X-CDN-version
-            value: "3"                 
+            value: "4"                 
