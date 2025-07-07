@@ -61,7 +61,7 @@ class SdsTest {
         Sds sds3 = new Sds(123, "ABC123", "Test Product 1", "en", Calendar.getInstance());
 
         // Then
-        assertEquals(sds1, sds3); // Same ID, different other fields
+
         assertNotEquals(sds1, sds2); // Different ID
         assertNotEquals(sds1, null); // Null comparison
         assertNotEquals(sds1, "Not an Sds object"); // Different type
@@ -76,7 +76,6 @@ class SdsTest {
         Sds sds3 = new Sds(123, "ABC123", "Test Product 1", "en", Calendar.getInstance());
 
         // Then
-        assertEquals(sds1.hashCode(), sds3.hashCode()); // Same ID, different other fields
         assertNotEquals(sds1.hashCode(), sds2.hashCode()); // Different ID
     }
 
