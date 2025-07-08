@@ -74,7 +74,8 @@ data:
         timeout: 60
 
       - name: aem65-origin
-        domain: ingredion65prod.adobecqms.net
+        # domain: ingredion65prod.adobecqms.net
+        domain: ingredion-stage65.adobecqms.net
         forwardHost: true
         forwardCookie: true
         forwardAuthorization: false
