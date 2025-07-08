@@ -1,0 +1,9 @@
+{
+  "import.sds":"$[env:IMPORT_SDS;default=TRUE]",
+  "import.replicate":"$[env:IMPORT_REPLICATE;default=TRUE]",
+  "import.products":"$[env:IMPORT_PRODUCTS;default=TRUE]",
+  "import.force":"$[env:IMPORT_FORCE;default=FALSE]",
+  "scheduler.expression":"$[env:IMPORT_CRON_EXP]",
+  "import.technical.documents":"$[env:IMPORT_TECH_DOC;default=TRUE]",
+  "import.enabled":"$[env:IMPORT_ENABLED;default=TRUE]"
+}
