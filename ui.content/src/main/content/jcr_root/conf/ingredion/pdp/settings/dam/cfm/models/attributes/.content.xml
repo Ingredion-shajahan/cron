@@ -40,6 +40,7 @@
                             metaType="text-single"
                             name="title"
                             renderReadOnly="false"
+                            disabled="true"
                             showEmptyInReadOnly="true"
                             valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
@@ -52,6 +53,7 @@
                             metaType="number"
                             name="id"
                             renderReadOnly="false"
+                            disabled="true"
                             showEmptyInReadOnly="true"
                             step="1"
                             typeHint="long"
@@ -67,6 +69,7 @@
                             metaType="text-single"
                             name="subApplicationsId"
                             renderReadOnly="false"
+                            readOnly ="true"
                             showEmptyInReadOnly="true"
                             valueType="string[]">
                             <field
@@ -74,6 +77,7 @@
                                 sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
                                 maxlength="255"
                                 name="subApplicationsId"
+                                disabled="true"
                                 renderReadOnly="false">
                                 <granite:data jcr:primaryType="nt:unstructured"/>
                             </field>
@@ -91,6 +95,7 @@
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
                             type="datetime"
+                            readOnly="true"
                             valueFormat="YYYY-MM-DD[T]HH:mm:ss.000Z"
                             valueType="calendar/datetime">
                             <granite:data

@@ -1,6 +1,20 @@
 package com.ingredion.core.services.constants;
 
 public final class IngredionImporterConstants  {
+    public static final String PRODUCT_NAME = "productName";
+    public static final String DESCRIPTION_OVERRIDE = "descriptionOverride";
+    public static final String DESCRIPTION = "description";
+    public static final String PRODUCT_ID = "productId";
+    public static final String PRODUCT_TYPE = "productType";
+    public static final String HEADING = "heading";
+    public static final String SOLVESFOR = "solvesfor";
+    public static final String RESOURCE_LINKS = "resourceLinks";
+    public static final String ID = "id";
+    public static final String PROPERTY = "property";
+    public static final String APPLICATION_IDS = "applicationIds";
+    public static final String SUB_APPLICATION_IDS = "subApplicationIds";
+    public static final String PRODUCT_FAMILY = "productFamily";
+
     private IngredionImporterConstants() {
 
     }

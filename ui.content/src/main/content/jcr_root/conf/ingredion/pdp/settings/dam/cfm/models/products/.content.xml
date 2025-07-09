@@ -1,324 +1,380 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jcr:root xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0" xmlns:granite="http://www.adobe.com/jcr/granite/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
-    jcr:primaryType="cq:Template"
-    allowedPaths="[/content/entities(/.*)?]"
-    ranking="{Long}100">
+          jcr:primaryType="cq:Template"
+          allowedPaths="[/content/entities(/.*)?]"
+          ranking="{Long}100">
     <jcr:content
-        cq:lastModified="{Date}2025-06-19T22:34:42.420+05:30"
-        cq:lastModifiedBy="admin"
-        cq:scaffolding="/conf/ingredion/pdp/settings/dam/cfm/models/products/jcr:content/model"
-        cq:templateType="/libs/settings/dam/cfm/model-types/fragment"
-        jcr:primaryType="cq:PageContent"
-        jcr:title="products"
-        sling:resourceSuperType="dam/cfm/models/console/components/data/entity"
-        sling:resourceType="dam/cfm/models/console/components/data/entity/default"
-        status="enabled">
+            cq:scaffolding="/conf/ingredion/pdp/settings/dam/cfm/models/products/jcr:content/model"
+            cq:templateType="/libs/settings/dam/cfm/model-types/fragment"
+            jcr:primaryType="cq:PageContent"
+            jcr:title="products"
+            sling:resourceSuperType="dam/cfm/models/console/components/data/entity"
+            sling:resourceType="dam/cfm/models/console/components/data/entity/default"
+            status="enabled">
         <metadata jcr:primaryType="nt:unstructured"/>
         <model
-            cq:targetPath="/content/entities"
-            jcr:primaryType="cq:PageContent"
-            sling:resourceType="wcm/scaffolding/components/scaffolding"
-            dataTypesConfig="/mnt/overlay/settings/dam/cfm/models/formbuilderconfig/datatypes"
-            maxGeneratedOrder="20">
+                cq:targetPath="/content/entities"
+                jcr:primaryType="cq:PageContent"
+                sling:resourceType="wcm/scaffolding/components/scaffolding"
+                dataTypesConfig="/mnt/overlay/settings/dam/cfm/models/formbuilderconfig/datatypes"
+                maxGeneratedOrder="20">
             <cq:dialog
-                jcr:primaryType="nt:unstructured"
-                sling:resourceType="cq/gui/components/authoring/dialog">
-                <content
-                    jcr:lastModified="{Date}2025-06-19T22:34:42.420+05:30"
-                    jcr:lastModifiedBy="admin"
                     jcr:primaryType="nt:unstructured"
-                    sling:resourceType="granite/ui/components/coral/foundation/fixedcolumns">
-                    <items
+                    sling:resourceType="cq/gui/components/authoring/dialog">
+                <content
+                        jcr:lastModified="{Date}2025-06-19T22:34:42.420+05:30"
+                        jcr:lastModifiedBy="admin"
                         jcr:primaryType="nt:unstructured"
-                        maxGeneratedOrder="20">
-                        <_x0031_750232577779
+                        sling:resourceType="granite/ui/components/coral/foundation/fixedcolumns">
+                    <items
                             jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/numberfield"
-                            fieldLabel="ID"
-                            listOrder="3"
-                            metaType="number"
-                            name="id"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            step="1"
-                            typeHint="long"
-                            valueType="long">
+                            maxGeneratedOrder="20">
+                        <_x0031_750232577779
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/numberfield"
+                                fieldLabel="ID"
+                                listOrder="3"
+                                metaType="number"
+                                name="id"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                disabled="true"
+                                step="1"
+                                typeHint="long"
+                                valueType="long">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232577779>
+                        <_x0031_752040495798
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                fieldLabel="SolvesFor"
+                                listOrder="1"
+                                maxlength="255"
+                                metaType="text-single"
+                                name="solvesfor"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                valueType="string">
+                            <granite:data jcr:primaryType="nt:unstructured"/>
+                        </_x0031_752040495798>
+                        <_x0031_752040509011
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                emptyText="Placeholder for product name"
+                                fieldLabel="Heading"
+                                listOrder="1"
+                                maxlength="255"
+                                metaType="text-single"
+                                name="heading"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                valueType="string">
+                            <granite:data jcr:primaryType="nt:unstructured"/>
+                        </_x0031_752040509011>
+                        <_x0031_752040528552
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="dam/cfm/admin/components/authoring/contenteditor/multieditor"
+                                cfm-element="Description Override"
+                                checked="false"
+                                default-mime-type="text/html"
+                                fieldDescription="This field overrides description text"
+                                listOrder="2"
+                                metaType="text-multi"
+                                name="descriptionOverride"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                valueType="string/multiline">
+                            <granite:data jcr:primaryType="nt:unstructured"/>
+                        </_x0031_752040528552>
+                        <_x0031_752040807227
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
+                                fieldLabel="Media Resource Links"
+                                filter="hierarchy"
+                                listOrder="21"
+                                metaType="reference"
+                                name="resourceLinks"
+                                nameSuffix="contentReference"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                showThumbnail="false"
+                                valueType="string/reference[]">
+                            <granite:data
+                                    jcr:primaryType="nt:unstructured"
+                                    thumbnail-validation="cfm.validation.thumbnail.show"/>
+                            <field
+                                    jcr:primaryType="nt:unstructured"
+                                    sling:resourceType="dam/cfm/models/editor/components/contentreference"
+                                    name="resourceLinks"
+                                    renderReadOnly="false">
+                                <granite:data
+                                        jcr:primaryType="nt:unstructured"
+                                        thumbnail-validation="cfm.validation.thumbnail.show"/>
+                            </field>
+                        </_x0031_752040807227>
                         <_x0031_750232701687
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
-                            fieldLabel="Product Name"
-                            listOrder="1"
-                            maxlength="255"
-                            metaType="text-single"
-                            name="productName"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string">
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                fieldLabel="Product Name"
+                                listOrder="1"
+                                maxlength="255"
+                                metaType="text-single"
+                                name="productName"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                disabled="true"
+                                valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232701687>
                         <_x0031_750232687106
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/numberfield"
-                            fieldLabel="Taxonomy Id"
-                            listOrder="3"
-                            metaType="number"
-                            name="taxonomyId"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            step="1"
-                            typeHint="long"
-                            valueType="long">
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/numberfield"
+                                fieldLabel="Taxonomy Id"
+                                listOrder="3"
+                                metaType="number"
+                                name="taxonomyId"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                disabled="true"
+                                step="1"
+                                typeHint="long"
+                                valueType="long">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232687106>
                         <_x0031_750232735525
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="dam/cfm/admin/components/authoring/contenteditor/multieditor"
-                            cfm-element="Description"
-                            checked="false"
-                            default-mime-type="text/html"
-                            listOrder="2"
-                            metaType="text-multi"
-                            name="description"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string/multiline">
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="dam/cfm/admin/components/authoring/contenteditor/multieditor"
+                                cfm-element="Description"
+                                checked="false"
+                                default-mime-type="text/html"
+                                listOrder="2"
+                                metaType="text-multi"
+                                name="description"
+                                renderReadOnly="false"
+                                disabled="true"
+                                showEmptyInReadOnly="true"
+                                valueType="string/multiline">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232735525>
                         <_x0031_750232898170
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="dam/cfm/models/editor/components/datatypes/datepicker"
-                            displayedFormat="YYYY-MM-DD HH:mm"
-                            emptyText="YYYY-MM-DD HH:mm:ss"
-                            fieldLabel="Last Modified"
-                            listOrder="5"
-                            metaType="date"
-                            name="modified"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            type="datetime"
-                            valueFormat="YYYY-MM-DD[T]HH:mm:ss.000Z"
-                            valueType="calendar/datetime">
-                            <granite:data
                                 jcr:primaryType="nt:unstructured"
-                                typeHint="Date"/>
+                                sling:resourceType="dam/cfm/models/editor/components/datatypes/datepicker"
+                                displayedFormat="YYYY-MM-DD HH:mm"
+                                emptyText="YYYY-MM-DD HH:mm:ss"
+                                fieldLabel="Last Modified"
+                                listOrder="5"
+                                metaType="date"
+                                name="modified"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                readOnly="true"
+                                type="datetime"
+                                valueFormat="YYYY-MM-DD[T]HH:mm:ss.000Z"
+                                valueType="calendar/datetime">
+                            <granite:data
+                                    jcr:primaryType="nt:unstructured"
+                                    typeHint="Date"/>
                         </_x0031_750232898170>
                         <_x0031_750232837250
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/checkbox"
-                            listOrder="4"
-                            metaType="boolean"
-                            name="public"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            text="Public"
-                            valueType="boolean">
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/checkbox"
+                                listOrder="4"
+                                metaType="boolean"
+                                name="public"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                disabled="true"
+                                text="Public"
+                                valueType="boolean">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232837250>
                         <_x0031_750232860808
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/checkbox"
-                            listOrder="4"
-                            metaType="boolean"
-                            name="extranet"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            text="Extranet"
-                            valueType="boolean">
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/checkbox"
+                                listOrder="4"
+                                metaType="boolean"
+                                name="extranet"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                disabled="true"
+                                text="Extranet"
+                                valueType="boolean">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232860808>
                         <_x0031_750232711855
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
-                            fieldLabel="Brand Name"
-                            listOrder="1"
-                            maxlength="255"
-                            metaType="text-single"
-                            name="brand"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string">
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                fieldLabel="Brand Name"
+                                listOrder="1"
+                                maxlength="255"
+                                metaType="text-single"
+                                name="brand"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                disabled="true"
+                                valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232711855>
                         <_x0031_750232724062
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
-                            fieldLabel="External URL"
-                            listOrder="1"
-                            maxlength="255"
-                            metaType="text-single"
-                            name="externalUrl"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string">
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                fieldLabel="External URL"
+                                listOrder="1"
+                                maxlength="255"
+                                metaType="text-single"
+                                name="externalUrl"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                disabled="true"
+                                valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232724062>
                         <_x0031_750242692472
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
-                            fieldLabel="Country"
-                            listOrder="1"
-                            maxlength="255"
-                            metaType="text-single"
-                            name="country"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string[]">
-                            <field
                                 jcr:primaryType="nt:unstructured"
-                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
+                                fieldLabel="Country"
+                                listOrder="1"
                                 maxlength="255"
+                                metaType="text-single"
                                 name="country"
-                                renderReadOnly="false">
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                readOnly="true"
+                                valueType="string[]">
+                            <field
+                                    jcr:primaryType="nt:unstructured"
+                                    sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                    maxlength="255"
+                                    name="country"
+                                    renderReadOnly="false">
                                 <granite:data jcr:primaryType="nt:unstructured"/>
                             </field>
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750242692472>
                         <_x0031_750232806292
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
-                            fieldLabel="Product Type"
-                            listOrder="1"
-                            maxlength="255"
-                            metaType="text-single"
-                            name="productType"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string[]">
-                            <field
                                 jcr:primaryType="nt:unstructured"
-                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
+                                fieldLabel="Product Type"
+                                listOrder="1"
                                 maxlength="255"
+                                metaType="text-single"
                                 name="productType"
-                                renderReadOnly="false">
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                readOnly="true"
+                                valueType="string[]">
+                            <field
+                                    jcr:primaryType="nt:unstructured"
+                                    sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                    maxlength="255"
+                                    name="productType"
+                                    renderReadOnly="false">
                                 <granite:data jcr:primaryType="nt:unstructured"/>
                             </field>
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232806292>
                         <_x0031_750232818618
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
-                            fieldLabel="Growth Platform "
-                            listOrder="1"
-                            maxlength="255"
-                            metaType="text-single"
-                            name="growthPlatform"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string[]">
-                            <field
                                 jcr:primaryType="nt:unstructured"
-                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
+                                fieldLabel="Growth Platform "
+                                listOrder="1"
                                 maxlength="255"
+                                metaType="text-single"
                                 name="growthPlatform"
-                                renderReadOnly="false">
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                readOnly="true"
+                                valueType="string[]">
+                            <field
+                                    jcr:primaryType="nt:unstructured"
+                                    sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                    maxlength="255"
+                                    name="growthPlatform"
+                                    renderReadOnly="false">
                                 <granite:data jcr:primaryType="nt:unstructured"/>
                             </field>
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232818618>
                         <_x0031_750232791619
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
-                            fieldLabel="Product Family"
-                            listOrder="1"
-                            maxlength="255"
-                            metaType="text-single"
-                            name="productFamily"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string">
+                                jcr:primaryType="nt:unstructured"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                fieldLabel="Product Family"
+                                listOrder="1"
+                                maxlength="255"
+                                metaType="text-single"
+                                name="productFamily"
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                readOnly="true"
+                                valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750232791619>
                         <_x0031_750250790441
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
-                            fieldLabel="Application Ids"
-                            listOrder="1"
-                            maxlength="255"
-                            metaType="text-single"
-                            name="applicationIds"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string[]">
-                            <field
                                 jcr:primaryType="nt:unstructured"
-                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
+                                fieldLabel="Application Ids"
+                                listOrder="1"
                                 maxlength="255"
+                                metaType="text-single"
                                 name="applicationIds"
-                                renderReadOnly="false">
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                readOnly="true"
+                                valueType="string[]">
+                            <field
+                                    jcr:primaryType="nt:unstructured"
+                                    sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                    maxlength="255"
+                                    name="applicationIds"
+                                    renderReadOnly="false">
                                 <granite:data jcr:primaryType="nt:unstructured"/>
                             </field>
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750250790441>
                         <_x0031_750250893434
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
-                            fieldLabel="Sub Application Ids"
-                            listOrder="1"
-                            maxlength="255"
-                            metaType="text-single"
-                            name="subApplicationIds"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string[]">
-                            <field
                                 jcr:primaryType="nt:unstructured"
-                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
+                                fieldLabel="Sub Application Ids"
+                                listOrder="1"
                                 maxlength="255"
+                                metaType="text-single"
                                 name="subApplicationIds"
-                                renderReadOnly="false">
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                readOnly="true"
+                                valueType="string[]">
+                            <field
+                                    jcr:primaryType="nt:unstructured"
+                                    sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                    maxlength="255"
+                                    name="subApplicationIds"
+                                    renderReadOnly="false">
                                 <granite:data jcr:primaryType="nt:unstructured"/>
                             </field>
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750250893434>
                         <_x0031_750250839016
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
-                            fieldLabel="Attribute Ids"
-                            listOrder="1"
-                            maxlength="255"
-                            metaType="text-single"
-                            name="attributeIds"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            valueType="string[]">
-                            <field
                                 jcr:primaryType="nt:unstructured"
-                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
+                                fieldLabel="Attribute Ids"
+                                listOrder="1"
                                 maxlength="255"
+                                metaType="text-single"
                                 name="attributeIds"
-                                renderReadOnly="false">
+                                renderReadOnly="false"
+                                showEmptyInReadOnly="true"
+                                readOnly="true"
+                                valueType="string[]">
+                            <field
+                                    jcr:primaryType="nt:unstructured"
+                                    sling:resourceType="granite/ui/components/coral/foundation/form/textfield"
+                                    maxlength="255"
+                                    name="attributeIds"
+                                    renderReadOnly="false">
                                 <granite:data jcr:primaryType="nt:unstructured"/>
                             </field>
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750250839016>
-                        <_x0031_750248339682
-                            jcr:primaryType="nt:unstructured"
-                            sling:resourceType="granite/ui/components/coral/foundation/form/multifield"
-                            fieldLabel="Media Resource Links"
-                            filter="hierarchy"
-                            listOrder="11"
-                            metaType="reference-uuid"
-                            name="resourceLinks"
-                            nameSuffix="contentReference"
-                            renderReadOnly="false"
-                            showEmptyInReadOnly="true"
-                            showThumbnail="false"
-                            valueType="string/reference-uuid[]">
-                            <granite:data
-                                jcr:primaryType="nt:unstructured"
-                                thumbnail-validation="cfm.validation.thumbnail.show"/>
-                            <field
-                                jcr:primaryType="nt:unstructured"
-                                sling:resourceType="dam/cfm/models/editor/components/contentreference"
-                                name="resourceLinks"
-                                renderReadOnly="false">
-                                <granite:data
-                                    jcr:primaryType="nt:unstructured"
-                                    thumbnail-validation="cfm.validation.thumbnail.show"/>
-                            </field>
-                        </_x0031_750248339682>
                     </items>
                 </content>
             </cq:dialog>
