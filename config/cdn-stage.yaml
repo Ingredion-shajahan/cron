@@ -216,13 +216,10 @@ data:
             value: "noindex, nofollow, noarchive, nosnippet, noimageindex"
           - type: set
             respHeader: Cache-Control
-            value: "no-cache, no-store, must-revalidate"
-          - type: set
-            respHeader: Pragma
-            value: "no-cache"
+            value: "public, max-age=300, s-maxage=300"
           - type: set
             respHeader: Expires
-            value: "0"
+            value: "300"
       
       - name: set-cache-control-json
         when:
