@@ -46,6 +46,9 @@
             <include10
                     jcr:primaryType="nt:unstructured"
                     path="jcr:content/renditions/cqdam.text.txt/jcr:content"/>
+            <include11
+                    jcr:primaryType="nt:unstructured"
+                    path="jcr:content/data/master/*"/>
         </dam:Asset>
     </aggregates>
     <facets
@@ -422,6 +425,18 @@
                 <productID
                         jcr:primaryType="nt:unstructured"
                         name="jcr:content/metadata/ingredion:productIds"
+                        propertyIndex="{Boolean}true"/>
+                <applicationIds
+                        jcr:primaryType="nt:unstructured"
+                        name="jcr:content/data/master/applicationIds"
+                        propertyIndex="{Boolean}true"/>
+                <subApplicationIds
+                        jcr:primaryType="nt:unstructured"
+                        name="jcr:content/data/master/subApplicationIds"
+                        propertyIndex="{Boolean}true"/>
+                <productType
+                        jcr:primaryType="nt:unstructured"
+                        name="jcr:content/data/master/productType"
                         propertyIndex="{Boolean}true"/>
             </properties>
         </dam:Asset>
