@@ -216,8 +216,8 @@ data:
             respHeader: Cache-Control
             value: "no-store, no-cache, must-revalidate"
           - type: set
-            respProperty: cdnCachePolicy
-            value: "bypass"
+            respHeader: Surrogate-Control
+            value: "max-age=0"
       
       - name: set-cache-control-json
         when:
