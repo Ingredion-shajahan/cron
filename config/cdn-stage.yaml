@@ -218,7 +218,8 @@ data:
           - type: ttl
             value: 0
           - type: set
-            cdnCachePolicy: bypass
+            respProperty: cdnCachePolicy
+            value: "bypass"
       
       - name: set-cache-control-json
         when:
