@@ -79,8 +79,6 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
         List<Map<String, Object>> attributesMaps = null;
         List<Map<String, Object>> documentTypeMaps = null;
         List<Map<String, Object>> productMaps = null;
-        
-
         try {
             for (IngredionSharePointService sharePointService : sharePointServices) {
                 region = sharePointService.getRegion().getName();
@@ -89,31 +87,41 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 attributes = sharePointService.getAttributes();
                 documentType = sharePointService.getDocumentTypes();
                 products = sharePointService.getProducts();
-                applicationsMaps = getApplicationsAsMap(applications);
                 String cfNodeName = "id";
                 List<ProductContentFragment> productCfList = productManager.getProductPages(sharePointService.getRegion());
                 List<String> applicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "applications");
                 List<String> subApplicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications");
                 List<String> attributeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "attributes");
                 List<String> documentTypeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "document-type");
-                List<Integer> applicationSharepointIds = applications.stream()
+                List<String> applicationSharepointIds = applications.stream()
                         .map(Application::getId)
+                        .map(String::valueOf)
                         .collect(Collectors.toList());
-                List<Integer> subApplicationSharepointIds = subApplications.stream()
+                List<String> subApplicationSharepointIds = subApplications.stream()
                         .map(SubApplication::getId)
+                        .map(String::valueOf)
                         .collect(Collectors.toList());
-                List<Integer> attributeSharepointIds = attributes.stream()
+                List<String> attributeSharepointIds = attributes.stream()
                         .map(Attribute::getId)
+                        .map(String::valueOf)
                         .collect(Collectors.toList());
-                List<Integer> documentTypeSharepointIds = documentType.stream()
+                List<String> documentTypeSharepointIds = documentType.stream()
                         .map(DocumentType::getId)
+                        .map(String::valueOf)
                         .collect(Collectors.toList());
                 List<String> productSharepointIds = products.stream()
                         .map(Product::getTitle)
+                        .filter(Objects::nonNull)
+                        .map(title -> title
+                                .replace(" - ", " ")           // Replace " - " with space
+                                .replaceAll("[^a-zA-Z0-9 ]+", "") // Remove non-alphanumeric except space
+                                .trim()                        // Remove leading/trailing space
+                                .replaceAll("\\s+", "-")       // Replace 1+ spaces with single hyphen
+                                .toLowerCase())
                         .collect(Collectors.toList());
-                List<Resource> productcfIds = productCfList.stream()
-                        .map(ProductContentFragment::getCfResource)
-                        .collect(Collectors.toList());
+                List<String> productsCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "products");
+
+                applicationsMaps = getApplicationsAsMap(applications);
                 results.addAll(doCreateContentFragments(resourceResolver, cfNodeName, applicationsMaps, IngredionImporterConstants.APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "applications"));
 
                 subApplicationsMaps = getSubApplicationsAsMap(subApplications);
@@ -128,21 +136,17 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 productMaps = getProductsAsMap(products);
                 results.addAll(doCreateContentFragments(resourceResolver, "productName" , productMaps, IngredionImporterConstants.PRODUCTS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "products"));
 
-                try {
-                    results.addAll(deleteProducts(sharePointService.getRegion(),applicationCfList,applicationSharepointIds, resourceResolver));
-                    results.addAll(deleteProducts(sharePointService.getRegion(),subApplicationCfList,subApplicationSharepointIds, resourceResolver));
-                    results.addAll(deleteProducts(sharePointService.getRegion(),attributeCfList,attributeSharepointIds, resourceResolver));
-                    results.addAll(deleteProducts(sharePointService.getRegion(),documentTypeCfList,documentTypeSharepointIds, resourceResolver));
-                    results.addAll(deleteProduct(sharePointService.getRegion(),productcfIds,productSharepointIds, resourceResolver));
-                } catch (Exception e) {
-                    LOG.error("Failed to delete obsolete SDS documents: {}", e.getMessage(), e);
-                }
+                results.addAll(deleteProducts(applicationCfList,applicationSharepointIds, resourceResolver,IngredionImporterConstants.APPLICATIONS_CFM_PATH));
+                results.addAll(deleteProducts(subApplicationCfList,subApplicationSharepointIds, resourceResolver, IngredionImporterConstants.SUB_APPLICATIONS_CFM_PATH));
+                results.addAll(deleteProducts(attributeCfList,attributeSharepointIds, resourceResolver, IngredionImporterConstants.ATTRIBUTES_CFM_PATH));
+                results.addAll(deleteProducts(documentTypeCfList,documentTypeSharepointIds, resourceResolver, IngredionImporterConstants.DOCTYPE_CFM_PATH));
+                results.addAll(deleteProducts(productsCfList,productSharepointIds, resourceResolver, IngredionImporterConstants.PRODUCTS_CFM_PATH));
+
                 if (resourceResolver != null && resourceResolver.isLive() && resourceResolver.hasChanges()) {
                     resourceResolver.commit();
                     resourceResolver.refresh();
                     LOG.info("ResourceResolver changes committed successfully.");
                 }
-
             }
 
         } catch (ContentFragmentException e) {
@@ -152,54 +156,25 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
         }
         return results;
     }
-    private List<ImporterResult> deleteProduct(Region region, List<Resource> cfIds, List<String> sharepointIds, ResourceResolver resourceResolver) {
+
+    private List<ImporterResult> deleteProducts(List<String> cfIds, List<String> sharepointIds, ResourceResolver resourceResolver, String cqModel) {
         resourceResolver.refresh();
         List<ImporterResult> results = new ArrayList<>();
-        Set<String> santisedSharepointIds = sharepointIds.stream()
-                .map(id -> id
-                        .replace(" - ", " ")
-                        .replaceAll("[^a-zA-Z0-9 ]+", "")
-                        .replaceAll(" ", "-")
-                        .toLowerCase())
-                .collect(Collectors.toSet());
-        for (Resource cfResource : cfIds) {
-            try {
-                String cfPath = cfResource.getPath();
-                String fragmentName = cfPath.substring(cfPath.lastIndexOf('/') + 1);
-                if (santisedSharepointIds.contains(fragmentName)) {
-                    LOG.info("CF with name {} exists in SharePoint IDs (no action taken).", fragmentName);
-                } else {
-                    LOG.info("CF with name {} NOT found in SharePoint IDs  (marked for deletion).", fragmentName);
-                    results.add(new ImporterResult(cfPath, fragmentName, ImportStatus.DELETED));
-                    resourceResolver.delete(cfResource);
-                    LOG.info("CF {} deleted", cfPath);
-                }
-            } catch (Exception e) {
-                LOG.error("Error processing CF with path: {}", cfResource.getPath(), e);
-            }
-        }
-        return results;
-    }
 
-    private List<ImporterResult> deleteProducts(Region region, List<String> cfIds, List<Integer> sharepointIds, ResourceResolver resourceResolver) {
-
-        resourceResolver.refresh();
-        List<ImporterResult> results = new ArrayList<>();
         for (String cfId : cfIds) {
-            try {
-                String id = cfId.substring(cfId.lastIndexOf('/') + 1);
-                int cfIdInt = Integer.parseInt(id);
-                if (sharepointIds.contains(cfIdInt)) {
-                    LOG.info("CF with ID {} exists in SharePoint IDs  (no action taken).", cfId);
-                } else {
-                    LOG.info("CF with ID {} NOT found in SharePoint IDs (marked for deletion).", cfId);
-                    results.add(new ImporterResult(cfId, id, ImportStatus.DELETED));
-                    Resource cfResource = resourceResolver.getResource(cfId);
-                    assetManager.deleteAsset(cfResource);
-                    LOG.info("CF {} deleted " , cfId );
-                }
-            } catch (NumberFormatException e) {
-                LOG.info("CF with ID " + cfId + " is not a valid number (skipped).");
+            Resource cfResource = resourceResolver.getResource(cfId);
+            if (cfResource == null) continue;
+
+            Resource data = cfResource.getChild("jcr:content/data");
+            String modelPath = data == null ? null : data.getValueMap().get("cq:model", String.class);
+            String id = cfId.substring(cfId.lastIndexOf('/') + 1);
+            // If SharePoint does NOT have this ID OR the cqModel does not match, delete the content fragment
+            if (!sharepointIds.contains(id) || (cqModel != null && !cqModel.equals(modelPath))) {
+                results.add(new ImporterResult(cfId, id, ImportStatus.DELETED));
+                LOG.info("CF with ID {} NOT found in SharePoint IDs (marked for deletion).", cfId);
+                assetManager.deleteAsset(cfResource);
+            }else {
+                LOG.info("CF with ID '{}' exists in SharePoint IDs and model matches (no action taken).", cfId);
             }
         }
         return results;
