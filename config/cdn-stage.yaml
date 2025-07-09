@@ -204,8 +204,6 @@ data:
       - name: prevent-crawling-eds-origin
         when:
           allOf:
-            - reqProperty: domain
-              in: [ "preview.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
