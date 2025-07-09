@@ -209,7 +209,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/na/en-us(?:$|/.*|\\.html$)"
+              matches: ".*"
         actions:
           - type: set
             respHeader: X-Robots-Tag
