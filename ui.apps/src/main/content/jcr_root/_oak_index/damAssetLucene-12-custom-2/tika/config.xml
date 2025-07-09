@@ -5,6 +5,7 @@
   <parsers>
     <parser class="org.apache.tika.parser.DefaultParser">
       <mime>text/plain</mime>
+      <mime>text/vtt</mime>
     </parser>
   </parsers>
   <service-loader initializableProblemHandler="ignore" dynamic="true"/>

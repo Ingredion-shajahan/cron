@@ -7,9 +7,13 @@
           async="[async,nrt]"
           compatVersion="{Long}2"
           evaluatePathRestrictions="{Boolean}true"
-          includedPaths="[/content/dam]"
+          includedPaths="[/content/dam,/content/launches]"
           maxFieldLength="{Long}100000"
-          tags="[visualSimilaritySearch,assetsOmnisearch]"
+          merges="[/oak:index/damAssetLucene-12,/oak:index/damAssetLucene-11-custom-1]"
+          reindex="{Boolean}false"
+          reindexCount="{Long}1"
+          seed="{Long}7451572307348900943"
+          tags="[visualSimilaritySearch,assetsOmnisearch,launchesForContentFragments]"
           type="lucene">
     <aggregates jcr:primaryType="nt:unstructured">
         <dam:Asset jcr:primaryType="nt:unstructured">
@@ -47,6 +51,9 @@
                     jcr:primaryType="nt:unstructured"
                     path="jcr:content/renditions/cqdam.text.txt/jcr:content"/>
             <include11
+                    jcr:primaryType="nt:unstructured"
+                    path="subassets/*/jcr:content/renditions/original/jcr:content"/>
+            <include12
                     jcr:primaryType="nt:unstructured"
                     path="jcr:content/data/master/*"/>
         </dam:Asset>
@@ -377,6 +384,14 @@
                         jcr:primaryType="nt:unstructured"
                         name="jcr:content/guidesDirectParentMaps"
                         propertyIndex="{Boolean}true"/>
+                <ditaClass
+                        jcr:primaryType="nt:unstructured"
+                        name="jcr:content/metadata/dita_class"
+                        propertyIndex="{Boolean}true"/>
+                <jcrPath
+                        jcr:primaryType="nt:unstructured"
+                        function="fn:path()"
+                        ordered="{Boolean}true"/>
                 <photoshopDocumentAncestors
                         jcr:primaryType="nt:unstructured"
                         index="{Boolean}false"
@@ -403,6 +418,26 @@
                         name="jcr:content/metadata/dam:activationTarget"
                         notNullCheckEnabled="{Boolean}true"
                         nullCheckEnabled="{Boolean}true"
+                        propertyIndex="{Boolean}true"/>
+                <dcSubject
+                        jcr:primaryType="nt:unstructured"
+                        name="jcr:content/metadata/dc:subject"
+                        nodeScopeIndex="{Boolean}true"
+                        propertyIndex="{Boolean}true"/>
+                <autogenDescription
+                        jcr:primaryType="nt:unstructured"
+                        name="jcr:content/metadata/autogen:description"
+                        nodeScopeIndex="{Boolean}true"
+                        propertyIndex="{Boolean}true"/>
+                <autogenSubject
+                        jcr:primaryType="nt:unstructured"
+                        name="jcr:content/metadata/autogen:subject"
+                        nodeScopeIndex="{Boolean}true"
+                        propertyIndex="{Boolean}true"/>
+                <autogenTitle
+                        jcr:primaryType="nt:unstructured"
+                        name="jcr:content/metadata/autogen:title"
+                        nodeScopeIndex="{Boolean}true"
                         propertyIndex="{Boolean}true"/>
                 <documentTypeId
                         jcr:primaryType="nt:unstructured"
