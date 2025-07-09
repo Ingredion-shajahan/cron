@@ -215,8 +215,8 @@ data:
           - type: set
             respHeader: Cache-Control
             value: "no-store, no-cache, must-revalidate"
-          - type: set
-            ttl: 0
+          - type: ttl
+            value: 0
           - type: set
             cdnCachePolicy: bypass
       
