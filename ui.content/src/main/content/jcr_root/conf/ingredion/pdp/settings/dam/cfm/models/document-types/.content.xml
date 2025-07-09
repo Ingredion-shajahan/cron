@@ -39,6 +39,7 @@
                             maxlength="255"
                             metaType="text-single"
                             name="title"
+                            disabled="true"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
                             valueType="string">
@@ -52,6 +53,7 @@
                             metaType="number"
                             name="id"
                             renderReadOnly="false"
+                            disabled="true"
                             showEmptyInReadOnly="true"
                             step="1"
                             typeHint="long"
@@ -68,6 +70,7 @@
                             metaType="date"
                             name="modified"
                             renderReadOnly="false"
+                            readOnly="true"
                             showEmptyInReadOnly="true"
                             type="datetime"
                             valueFormat="YYYY-MM-DD[T]HH:mm:ss.000Z"
@@ -84,6 +87,7 @@
                             metaType="number"
                             name="taxonomyId"
                             renderReadOnly="false"
+                            disabled="true"
                             showEmptyInReadOnly="true"
                             step="1"
                             typeHint="long"
@@ -100,6 +104,7 @@
                             name="displayName"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
+                            disabled="true"
                             valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750229592593>
@@ -111,6 +116,7 @@
                             name="extranet"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
+                            disabled="true"
                             text="Extranet"
                             valueType="boolean">
                             <granite:data jcr:primaryType="nt:unstructured"/>
@@ -123,6 +129,7 @@
                             name="public"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
+                            disabled="true"
                             text="Public"
                             valueType="boolean">
                             <granite:data jcr:primaryType="nt:unstructured"/>

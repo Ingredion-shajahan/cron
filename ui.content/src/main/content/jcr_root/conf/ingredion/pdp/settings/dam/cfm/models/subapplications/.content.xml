@@ -41,6 +41,7 @@
                             name="title"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
+                            disabled="true"
                             valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750171263450>
@@ -54,6 +55,7 @@
                             name="id"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
+                            disabled="true"
                             valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
                         </_x0031_750250393494>
@@ -67,6 +69,7 @@
                             name="applicationIds"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
+                            readOnly="true"
                             valueType="string[]">
                             <field
                                 jcr:primaryType="nt:unstructured"
@@ -89,6 +92,7 @@
                             name="modified"
                             renderReadOnly="false"
                             showEmptyInReadOnly="true"
+                            readOnly="true"
                             type="datetime"
                             valueFormat="YYYY-MM-DD[T]HH:mm:ss.000Z"
                             valueType="calendar/datetime">

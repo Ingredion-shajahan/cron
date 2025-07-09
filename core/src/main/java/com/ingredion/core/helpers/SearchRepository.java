@@ -9,10 +9,12 @@ import com.day.cq.search.facets.Facet;
 import com.day.cq.search.result.SearchResult;
 import com.google.common.net.MediaType;
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.ingredion.core.bean.*;
 import com.ingredion.core.helpers.builders.DocumentSearchBuilder;
 import com.ingredion.core.helpers.builders.IngredientSearchBuilder;
+import com.ingredion.core.services.constants.IngredionImporterConstants;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
 import com.ingredion.core.util.IngredionConstants;
@@ -81,7 +83,7 @@ public class SearchRepository {
     private IngredientSearchBuilder createIngredientSearchBuilder(final SlingHttpServletRequest req, Region region) {
         String applicationId = req.getParameter("applications");
         String subApplicationId = req.getParameter("subApplications");
-        String productType = req.getParameter("productType");
+        String productType = req.getParameter(IngredionImporterConstants.PRODUCT_TYPE);
         String searchText = getEncodedQueryParam(req);
         String searchSortBy = req.getParameter("sortBy");
         int pageNumber = 1;
@@ -122,7 +124,7 @@ public class SearchRepository {
             for (String prodType : productTypes) {
                 String decodedFacet = getDecodedString(prodType);
                 productTypeList.add(decodedFacet);
-                AppliedFacets appliedFacets = new AppliedFacets(decodedFacet, prodType, 0, "productType");
+                AppliedFacets appliedFacets = new AppliedFacets(decodedFacet, prodType, 0, IngredionImporterConstants.PRODUCT_TYPE);
                 appliedFacetsJsonList.add(appliedFacets);
             }
         }
@@ -140,7 +142,7 @@ public class SearchRepository {
         predicate.put("path", ingredientSearchBuilder.getIngredientSearchPath());
         predicate.put("type", "dam:Asset");
         predicate.put("contentfragment", "true");
-        predicate.put("property", "jcr:content/data/cq:model");
+        predicate.put(IngredionImporterConstants.PROPERTY, "jcr:content/data/cq:model");
         predicate.put("property.value", "/conf/ingredion/pdp/settings/dam/cfm/models/products");
 
         if (countOnly) {
@@ -218,7 +220,6 @@ public class SearchRepository {
             query.setStart((ingredientSearchBuilder.getPageNumber() - 1) * ingredientSearchBuilder.getPageSize());
             query.setHitsPerPage(ingredientSearchBuilder.getPageSize());
         }
-
         return query.getResult();
     }
 
@@ -239,28 +240,49 @@ public class SearchRepository {
                     ValueMap valueMap = masterDataResource.getValueMap();
                     JsonObject resultObject = new JsonObject();
                 String title = "";
-                if (valueMap.get("productName", String.class) != null) {
-                    title = valueMap.get("productName", String.class);
-                    resultObject.addProperty("heading", title);
+                if (valueMap.get(IngredionImporterConstants.PRODUCT_NAME, String.class) != null) {
+                    title = valueMap.get(IngredionImporterConstants.PRODUCT_NAME, String.class);
+                    resultObject.addProperty(IngredionImporterConstants.HEADING, title);
                 }
-                if (valueMap.get("description", String.class) != null) {
-                    String description = "<p>" + valueMap.get("description", String.class).replaceAll("\\<.*?\\>", "").replaceAll("&#160;", " ") + "</p>";
-                    resultObject.addProperty("description", description);
+
+                if (valueMap.get(IngredionImporterConstants.DESCRIPTION_OVERRIDE, String.class) != null) {
+                    String description = valueMap.get(IngredionImporterConstants.DESCRIPTION_OVERRIDE, String.class);
+                    resultObject.addProperty(IngredionImporterConstants.DESCRIPTION, description);
+                } else if (valueMap.get(IngredionImporterConstants.DESCRIPTION, String.class) != null) {
+                    String description = "<p>" + valueMap.get(IngredionImporterConstants.DESCRIPTION, String.class).replaceAll("\\<.*?\\>", "").replaceAll("&#160;", " ") + "</p>";
+                    resultObject.addProperty(IngredionImporterConstants.DESCRIPTION, description);
                 }
-                if (valueMap.get("id", String.class) != null) {
-                    resultObject.addProperty("productId", valueMap.get("id", String.class));
+                if (valueMap.get(IngredionImporterConstants.ID, String.class) != null) {
+                    resultObject.addProperty(IngredionImporterConstants.PRODUCT_ID, valueMap.get(IngredionImporterConstants.ID, String.class));
                 }
-                if (valueMap.get("productType", String.class) != null) {
-                    resultObject.addProperty("productType", valueMap.get("productType", String.class));
+                if (valueMap.get(IngredionImporterConstants.PRODUCT_TYPE, String.class) != null) {
+                    resultObject.addProperty(IngredionImporterConstants.PRODUCT_TYPE, valueMap.get(IngredionImporterConstants.PRODUCT_TYPE, String.class));
                     resultObject.addProperty("productTypeLabel", "Product Type");
                 }
+                if (valueMap.get(IngredionImporterConstants.HEADING, String.class) != null) {
+                    resultObject.addProperty(IngredionImporterConstants.HEADING, valueMap.get(IngredionImporterConstants.HEADING, String.class));
+                }
+                if (valueMap.get(IngredionImporterConstants.SOLVESFOR, String.class) != null) {
+                    resultObject.addProperty("SolvesFor", valueMap.get(IngredionImporterConstants.SOLVESFOR, String.class));
+                }
+                String[] links = valueMap.get(IngredionImporterConstants.RESOURCE_LINKS, String[].class);
+                if (links != null) {
+                    JsonArray resourceLinksArray = new JsonArray();
+                    for (String link : links) {
+                        JsonObject obj = new JsonObject();
+                        obj.addProperty("resourceLink", link);
+                        resourceLinksArray.add(obj);
+                    }
+                    resultObject.add(IngredionImporterConstants.RESOURCE_LINKS, resourceLinksArray);
+                }
+
                 resultObject.addProperty("primaryCtaLabel", "Add Sample");
                 resultObject.addProperty("secondaryCtaLabel", "Learn More");
                 String productName = title.replace(" - ", " ").replaceAll("[^a-zA-Z0-9 ]+", "");
                 resultObject.addProperty("secondaryCtaUrl", productName.replaceAll(" ", "-").toLowerCase());
-                resultObject.addProperty("baseUrl", "/bin/ingredion-com/documents-download."+region.getName() + ".download.zip?documentType=all&productId="+valueMap.get("id", String.class));
-                resultObject.addProperty("documentsUrl", "/bin/ingredion-com/documents."+region.getName() +  ".view.json?productId="+valueMap.get("id", String.class));
-                resultObject.addProperty("productName",productName);
+                resultObject.addProperty("baseUrl", "/bin/ingredion-com/documents-download."+region.getName() + ".download.zip?documentType=all&productId="+valueMap.get(IngredionImporterConstants.ID, String.class));
+                resultObject.addProperty("documentsUrl", "/bin/ingredion-com/documents."+region.getName() +  ".view.json?productId="+valueMap.get(IngredionImporterConstants.ID, String.class));
+                resultObject.addProperty(IngredionImporterConstants.PRODUCT_NAME,productName.replaceAll(" ", "-").toLowerCase());
 
              /*   if (req.getResourceResolver() != null && !StringUtils.isEmpty(cf.getPath())) {
                     Resource childResource = req.getResourceResolver().getResource(page.getPath());
@@ -294,8 +316,8 @@ public class SearchRepository {
                     }
                 }*/
 
-                if (StringUtils.isNotEmpty(valueMap.get("id", String.class))) {
-                    String productId = valueMap.get("id", String.class);
+                if (StringUtils.isNotEmpty(valueMap.get(IngredionImporterConstants.ID, String.class))) {
+                    String productId = valueMap.get(IngredionImporterConstants.ID, String.class);
                     List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
                     List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
                     int productIdInInt = Integer.parseInt(productId);
@@ -335,11 +357,11 @@ public class SearchRepository {
                         Map<String, String> params = bucket.getPredicate().getParameters();
                         String encodedBucketValue = getEncodedString(bucket.getValue());
                         SearchFacet searchFacet = new SearchFacet(bucket.getValue(), encodedBucketValue, bucket.getCount());
-                        if (params != null && params.containsKey("property")) {
-                            if (params.get("property").contains("applicationIds")
-                                    || params.get("property").contains("subApplicationIds")
-                                    || params.get("property").contains("productType")
-                                    || params.get("property").contains("productFamily")) {
+                        if (params != null && params.containsKey(IngredionImporterConstants.PROPERTY)) {
+                            if (params.get(IngredionImporterConstants.PROPERTY).contains(IngredionImporterConstants.APPLICATION_IDS)
+                                    || params.get(IngredionImporterConstants.PROPERTY).contains(IngredionImporterConstants.SUB_APPLICATION_IDS)
+                                    || params.get(IngredionImporterConstants.PROPERTY).contains(IngredionImporterConstants.PRODUCT_TYPE)
+                                    || params.get(IngredionImporterConstants.PROPERTY).contains(IngredionImporterConstants.PRODUCT_FAMILY)) {
                                 facetList.add(searchFacet);
                             }
                         }
@@ -365,12 +387,12 @@ public class SearchRepository {
                     JsonObject prodTypeFacetsJsonObject = new JsonObject();
                     prodTypeFacetsJsonObject.addProperty("label", "Product Type");
                     prodTypeFacetsJsonObject.add("options", gson.toJsonTree(entry.getValue()));
-                    facetsJsonObject.add("productType", gson.toJsonTree(prodTypeFacetsJsonObject));
+                    facetsJsonObject.add(IngredionImporterConstants.PRODUCT_TYPE, gson.toJsonTree(prodTypeFacetsJsonObject));
                 } else if (entry.getKey().contains("4_property")) {
                     JsonObject prodFamilyFacetsJsonObject = new JsonObject();
                     prodFamilyFacetsJsonObject.addProperty("label", "Product Family");
                     prodFamilyFacetsJsonObject.add("options", gson.toJsonTree(entry.getValue()));
-                    facetsJsonObject.add("productFamily", gson.toJsonTree(prodFamilyFacetsJsonObject));
+                    facetsJsonObject.add(IngredionImporterConstants.PRODUCT_FAMILY, gson.toJsonTree(prodFamilyFacetsJsonObject));
                 }
             }
         } catch (RepositoryException e) {
@@ -542,11 +564,11 @@ public class SearchRepository {
                     List<SearchFacet> facetList = new ArrayList<SearchFacet>();
                     for (Bucket bucket : facet.getBuckets()) {
                         Map<String, String> params = bucket.getPredicate().getParameters();
-                        if (params != null && params.containsKey("property")) {
-                            if (params.get("property").contains("documentTypeId")) {
+                        if (params != null && params.containsKey(IngredionImporterConstants.PROPERTY)) {
+                            if (params.get(IngredionImporterConstants.PROPERTY).contains("documentTypeId")) {
                                 SearchFacet searchFacet = new SearchFacet(bucket.getValue(), getEncodedString(bucket.getValue()), bucket.getCount());
                                 facetList.add(searchFacet);
-                            } else if (params.get("property").contains("documentCategory")) {
+                            } else if (params.get(IngredionImporterConstants.PROPERTY).contains("documentCategory")) {
                                 SearchFacet searchFacet = null;
                                 if (bucket.getValue().equals("sds")) {
                                     searchFacet = new SearchFacet("sdsDocFilter", bucket.getValue(), bucket.getCount());

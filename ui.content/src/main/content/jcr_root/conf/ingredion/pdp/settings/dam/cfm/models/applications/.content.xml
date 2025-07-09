@@ -40,6 +40,7 @@
                             metaType="text-single"
                             name="title"
                             renderReadOnly="false"
+                            disabled="true"
                             showEmptyInReadOnly="true"
                             valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
@@ -53,6 +54,7 @@
                             metaType="text-single"
                             name="id"
                             renderReadOnly="false"
+                            disabled="true"
                             showEmptyInReadOnly="true"
                             valueType="string">
                             <granite:data jcr:primaryType="nt:unstructured"/>
@@ -66,7 +68,8 @@
                             listOrder="5"
                             metaType="date"
                             name="modified"
-                            renderReadOnly="false"
+                            renderReadOnly="true"
+                            readOnly="true"
                             showEmptyInReadOnly="true"
                             type="datetime"
                             valueFormat="YYYY-MM-DD[T]HH:mm:ss.000Z"
