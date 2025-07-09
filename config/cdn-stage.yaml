@@ -201,7 +201,7 @@ data:
       
   responseTransformations:
     rules:
-      - name: prevent-crawling-eds-origin
+      - name: prevent-crawling-and-cache
         when:
           allOf:
             - reqProperty: tier
@@ -214,10 +214,7 @@ data:
             value: "noindex, nofollow, noarchive, nosnippet, noimageindex"
           - type: set
             respHeader: Cache-Control
-            value: "public, max-age=300, s-maxage=300"
-          - type: set
-            respHeader: Expires
-            value: "300"
+            value: "public, max-age=15, s-maxage=15"
       
       - name: set-cache-control-json
         when:
