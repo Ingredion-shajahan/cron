@@ -7,8 +7,7 @@
     "PUT"
   ],
   "alloworigin":[
-    "https://author-ingredion-dev65.adobecqms.net",
-    "http://localhost:3000"
+    "https://author-ingredion-dev65.adobecqms.net"
   ],
   "alloworiginregexp":[
     "https://author-ingredion-dev65.adobecqms.net"
