@@ -151,7 +151,7 @@
                                 metaType="text-multi"
                                 name="description"
                                 renderReadOnly="false"
-                                readOnly="true"
+                                disabled="true"
                                 showEmptyInReadOnly="true"
                                 valueType="string/multiline">
                             <granite:data jcr:primaryType="nt:unstructured"/>
@@ -183,7 +183,7 @@
                                 name="public"
                                 renderReadOnly="false"
                                 showEmptyInReadOnly="true"
-                                readOnly="true"
+                                disabled="true"
                                 text="Public"
                                 valueType="boolean">
                             <granite:data jcr:primaryType="nt:unstructured"/>
@@ -196,7 +196,7 @@
                                 name="extranet"
                                 renderReadOnly="false"
                                 showEmptyInReadOnly="true"
-                                readOnly="true"
+                                disabled="true"
                                 text="Extranet"
                                 valueType="boolean">
                             <granite:data jcr:primaryType="nt:unstructured"/>
@@ -261,7 +261,7 @@
                                 name="productType"
                                 renderReadOnly="false"
                                 showEmptyInReadOnly="true"
-                                disabled="true"
+                                readOnly="true"
                                 valueType="string[]">
                             <field
                                     jcr:primaryType="nt:unstructured"
