@@ -215,9 +215,6 @@ data:
           - type: set
             respHeader: Cache-Control
             value: "no-store, no-cache, must-revalidate"
-          - type: set
-            respHeader: Surrogate-Control
-            value: "max-age=0"
       
       - name: set-cache-control-json
         when:
