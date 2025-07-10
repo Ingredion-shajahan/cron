@@ -7,11 +7,15 @@
     "PUT"
   ],
   "alloworigin":[
-    "http://localhost:3000"
+    "http://localhost:3000",
+    "https://main--ingredion--aemsites.aem.live",
+    "https://main--ingredion--aemsites.aem.page"
   ],
   "allowedpaths":[
-    ".*",
-    "/content"
+    ".*"
+  ],
+  "alloworiginregexp":[
+    "https://.*\\.aem\\.page","https://.*\\.aem\\.live"
   ],
   "supportedheaders":[
     "Origin",
