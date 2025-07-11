@@ -251,6 +251,8 @@ public class SearchRepository {
                 } else if (valueMap.get(IngredionImporterConstants.DESCRIPTION, String.class) != null) {
                     String description = "<p>" + valueMap.get(IngredionImporterConstants.DESCRIPTION, String.class).replaceAll("\\<.*?\\>", "").replaceAll("&#160;", " ") + "</p>";
                     resultObject.addProperty(IngredionImporterConstants.DESCRIPTION, description);
+                }else{
+                    resultObject.addProperty(IngredionImporterConstants.DESCRIPTION, "<p></p>");
                 }
                 if (valueMap.get(IngredionImporterConstants.ID, String.class) != null) {
                     resultObject.addProperty(IngredionImporterConstants.PRODUCT_ID, valueMap.get(IngredionImporterConstants.ID, String.class));
