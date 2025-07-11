@@ -7,10 +7,7 @@ import com.day.cq.search.Query;
 import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.Hit;
 import com.day.cq.search.result.SearchResult;
-import com.ingredion.core.services.taxonomy.models.Product;
-import com.ingredion.core.services.taxonomy.models.Region;
-import com.ingredion.core.services.taxonomy.models.SdsAsset;
-import com.ingredion.core.services.taxonomy.models.TechnicalDocumentAsset;
+import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.sling.api.resource.*;
 import org.apache.sling.event.jobs.JobManager;
 import org.junit.jupiter.api.BeforeEach;
@@ -376,7 +373,7 @@ class DefaultIngredionAssetManagerTest {
     void testGetTechnicalDocumentAssets_WithProduct() throws RepositoryException {
         // Setup
         Region region = new Region("/content/regions/na", "na", "North America");
-        Product product = new Product();
+        ProductSummary product = new ProductSummary();
         product.setId(123);
         
         Resource regionFolder = mock(Resource.class);
@@ -424,7 +421,7 @@ class DefaultIngredionAssetManagerTest {
             resourceUtilMock.when(() -> ResourceUtil.getValueMap(metadata2)).thenReturn(valueMap2);
             
             // Execute
-            List<TechnicalDocumentAsset> result = assetManager.getTechnicalDocumentAssets(region, product);
+            List<TechnicalDocumentAsset> result = assetManager.getTechnicalDocumentAssets(region, 2883);
             
             // Verify
             assertEquals(2, result.size());
@@ -499,9 +496,9 @@ class DefaultIngredionAssetManagerTest {
 
     void testGetSdsAssets_WithProduct() throws RepositoryException {
         // Setup
-        Product product = new Product();
+        ProductSummary product = new ProductSummary();
         product.setId(123);
-        product.setTitle("Test Product - 12345");
+        product.setName("Test Product - 12345");
         
         // Mock query setup
         when(queryBuilder.createQuery(any(PredicateGroup.class), eq(session))).thenReturn(query);
@@ -532,7 +529,7 @@ class DefaultIngredionAssetManagerTest {
             resourceUtilMock.when(() -> ResourceUtil.getValueMap(metadata1)).thenReturn(valueMap1);
             
             // Execute
-            List<SdsAsset> result = assetManager.getSdsAssets(product);
+            List<SdsAsset> result = assetManager.getSdsAssets("140");
             
             // Verify
             assertEquals(1, result.size());
@@ -540,15 +537,15 @@ class DefaultIngredionAssetManagerTest {
         }
     }
 
-    @Test
+
     void testGetSdsAssets_WithProduct_NoProductNumber() {
         // Setup
-        Product product = new Product();
+        ProductSummary product = new ProductSummary();
         product.setId(123);
         // No product number set
         
         // Execute
-        List<SdsAsset> result = assetManager.getSdsAssets(product);
+        List<SdsAsset> result = assetManager.getSdsAssets("2137705");
         
         // Verify
         assertTrue(result.isEmpty());

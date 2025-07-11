@@ -36,7 +36,7 @@ class IngredientAssetsTest {
     private Region mockRegion;
 
     @Mock
-    private Product mockProduct;
+    private ProductSummary mockProduct;
 
     @Mock
     private SdsLocaleService mockSdsLocaleService;
@@ -59,10 +59,10 @@ class IngredientAssetsTest {
         when(asset1.getTechnicalDocument()).thenReturn(technicalDocument1);
         expectedAssets.add(asset1);
 
-        when(mockAssetManager.getTechnicalDocumentAssets(mockRegion, mockProduct)).thenReturn(expectedAssets);
+        when(mockAssetManager.getTechnicalDocumentAssets(mockRegion, 2883)).thenReturn(expectedAssets);
 
         // Act
-        List<TechnicalDocumentAsset> result = ingredientAssets.getTechnicalDocumentAssets(mockAssetManager, mockRegion, mockProduct);
+        List<TechnicalDocumentAsset> result = ingredientAssets.getTechnicalDocumentAssets(mockAssetManager, mockRegion, 2883);
 
         // Assert
         assertNotNull(result, "Result should not be null");
@@ -73,7 +73,7 @@ class IngredientAssetsTest {
     @Test
     void testGetTechnicalDocumentAssets_WithNullRegion() {
         // Act
-        List<TechnicalDocumentAsset> result = ingredientAssets.getTechnicalDocumentAssets(mockAssetManager, null, mockProduct);
+        List<TechnicalDocumentAsset> result = ingredientAssets.getTechnicalDocumentAssets(mockAssetManager, null, 2883);
 
         // Assert
         assertNotNull(result, "Result should not be null");
@@ -84,7 +84,7 @@ class IngredientAssetsTest {
     @Test
     void testGetTechnicalDocumentAssets_WithNullProduct() {
         // Act
-        List<TechnicalDocumentAsset> result = ingredientAssets.getTechnicalDocumentAssets(mockAssetManager, mockRegion, null);
+        List<TechnicalDocumentAsset> result = ingredientAssets.getTechnicalDocumentAssets(mockAssetManager, mockRegion, 0);
 
         // Assert
         assertNotNull(result, "Result should not be null");
@@ -95,10 +95,10 @@ class IngredientAssetsTest {
     @Test
     void testGetTechnicalDocumentAssets_WithException() {
         // Arrange
-        when(mockAssetManager.getTechnicalDocumentAssets(mockRegion, mockProduct)).thenThrow(new RuntimeException("Test exception"));
+        when(mockAssetManager.getTechnicalDocumentAssets(mockRegion, 2883)).thenThrow(new RuntimeException("Test exception"));
 
         // Act
-        List<TechnicalDocumentAsset> result = ingredientAssets.getTechnicalDocumentAssets(mockAssetManager, mockRegion, mockProduct);
+        List<TechnicalDocumentAsset> result = ingredientAssets.getTechnicalDocumentAssets(mockAssetManager, mockRegion, 2883);
 
         // Assert
         assertNotNull(result, "Result should not be null even when exception occurs");
@@ -125,10 +125,10 @@ class IngredientAssetsTest {
         
         // Mock the getTechnicalDocumentAssets method
         IngredientAssets spyIngredientAssets = spy(ingredientAssets);
-        doReturn(allAssets).when(spyIngredientAssets).getTechnicalDocumentAssets(mockAssetManager, mockRegion, mockProduct);
+        doReturn(allAssets).when(spyIngredientAssets).getTechnicalDocumentAssets(mockAssetManager, mockRegion, 2883);
 
         // Act
-        List<TechnicalDocumentAsset> result = spyIngredientAssets.getSelectedTechnicalDocumentAssets(mockAssetManager, assetIds, mockRegion, mockProduct);
+        List<TechnicalDocumentAsset> result = spyIngredientAssets.getSelectedTechnicalDocumentAssets(mockAssetManager, assetIds, mockRegion, 2883);
 
         // Assert
         assertNotNull(result, "Result should not be null");
@@ -142,10 +142,10 @@ class IngredientAssetsTest {
         SdsAsset asset1 = mock(SdsAsset.class);
         expectedAssets.add(asset1);
 
-        when(mockAssetManager.getSdsAssets(mockProduct)).thenReturn(expectedAssets);
+        when(mockAssetManager.getSdsAssets("140")).thenReturn(expectedAssets);
 
         // Act
-        List<SdsAsset> result = ingredientAssets.getSdsDocumentAssets(mockAssetManager, mockProduct);
+        List<SdsAsset> result = ingredientAssets.getSdsDocumentAssets(mockAssetManager, "140");
 
         // Assert
         assertNotNull(result, "Result should not be null");
@@ -167,10 +167,10 @@ class IngredientAssetsTest {
     @Test
     void testGetSdsDocumentAssets_WithException() {
         // Arrange
-        when(mockAssetManager.getSdsAssets(mockProduct)).thenThrow(new RuntimeException("Test exception"));
+        when(mockAssetManager.getSdsAssets("2137705")).thenThrow(new RuntimeException("Test exception"));
 
         // Act
-        List<SdsAsset> result = ingredientAssets.getSdsDocumentAssets(mockAssetManager, mockProduct);
+        List<SdsAsset> result = ingredientAssets.getSdsDocumentAssets(mockAssetManager, "2137705");
 
         // Assert
         assertNotNull(result, "Result should not be null even when exception occurs");
@@ -193,10 +193,10 @@ class IngredientAssetsTest {
         
         // Mock the getSdsDocumentAssets method
         IngredientAssets spyIngredientAssets = spy(ingredientAssets);
-        doReturn(allAssets).when(spyIngredientAssets).getSdsDocumentAssets(mockAssetManager, mockProduct);
+        doReturn(allAssets).when(spyIngredientAssets).getSdsDocumentAssets(mockAssetManager, "2137705");
 
         // Act
-        List<SdsAsset> result = spyIngredientAssets.getSelectedSdsDocumentAssets(mockAssetManager, assetIds, mockProduct);
+        List<SdsAsset> result = spyIngredientAssets.getSelectedSdsDocumentAssets(mockAssetManager, assetIds, "2137705");
 
         // Assert
         assertNotNull(result, "Result should not be null");
@@ -207,7 +207,7 @@ class IngredientAssetsTest {
     void testGetFileName() {
         // Arrange
         String expectedTitle = "Test Product";
-        when(mockProduct.getTitle()).thenReturn(expectedTitle);
+        when(mockProduct.getName()).thenReturn(expectedTitle);
 
         // Act
         String result = ingredientAssets.getFileName(mockProduct);
@@ -284,10 +284,10 @@ class IngredientAssetsTest {
         
         technicalDocumentAssets.add(asset);
         
-        when(mockAssetManager.getTechnicalDocumentAssets(mockRegion, mockProduct)).thenReturn(technicalDocumentAssets);
+        when(mockAssetManager.getTechnicalDocumentAssets(mockRegion, 2883)).thenReturn(technicalDocumentAssets);
 
         // Act
-        List<TechnicalDocumentsView> result = ingredientAssets.getTechnicalDocumentAssetsViewList(mockAssetManager, mockRegion, mockProduct);
+        List<TechnicalDocumentsView> result = ingredientAssets.getTechnicalDocumentAssetsViewList(mockAssetManager, mockRegion, 2883);
 
         // Assert
         assertNotNull(result, "Result should not be null");
@@ -320,7 +320,7 @@ class IngredientAssetsTest {
         
         sdsAssets.add(asset);
         
-        when(mockAssetManager.getSdsAssets(mockProduct)).thenReturn(sdsAssets);
+        when(mockAssetManager.getSdsAssets("2137705")).thenReturn(sdsAssets);
         
         List<SdsLocale> sdsLocales = new ArrayList<>();
         SdsLocale locale = new SdsLocale("US", "English", "en");
@@ -328,7 +328,7 @@ class IngredientAssetsTest {
         when(mockSdsLocaleService.getSdsLocales()).thenReturn(sdsLocales);
 
         // Act
-        List<SdsDocumentView> result = ingredientAssets.getSdsAssetsViewList(mockAssetManager, mockProduct, mockSdsLocaleService);
+        List<SdsDocumentView> result = ingredientAssets.getSdsAssetsViewList(mockAssetManager, "2137705", mockSdsLocaleService);
 
         // Assert
         assertNotNull(result, "Result should not be null");
