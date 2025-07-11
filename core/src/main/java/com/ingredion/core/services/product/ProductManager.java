@@ -20,9 +20,7 @@ public interface ProductManager {
     List<String> getCfIds(Region region, String rootpath);
 
     ProductSummary getProduct(String region, String id, QueryBuilder queryBuilder, SlingHttpServletRequest request);
-
-    List<ProductSummary> getProducts(String region, QueryBuilder queryBuilder, SlingHttpServletRequest request);
-
+    List<ProductSummary> getProducts(String region, String id, QueryBuilder queryBuilder, SlingHttpServletRequest request);
     /**
      * Persist all changes.
      */

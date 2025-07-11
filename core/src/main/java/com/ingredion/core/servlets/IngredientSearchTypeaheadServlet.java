@@ -1,7 +1,9 @@
 package com.ingredion.core.servlets;
 
+import com.day.cq.search.QueryBuilder;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
+import com.ingredion.core.services.taxonomy.models.ProductSummary;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.taxonomy.models.Region;
 import org.apache.sling.api.SlingHttpServletRequest;
@@ -42,6 +44,9 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
     @Reference
     ProductManager productPageManager;
 
+    @Reference
+    QueryBuilder queryBuilder;
+
     @Override
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {
@@ -53,15 +58,15 @@ public class IngredientSearchTypeaheadServlet extends SlingSafeMethodsServlet {
                 String regionName = selectors[0];
                 region = new Region(regionName,regionName,regionName);
             }
-            List<ProductContentFragment> results = productPageManager.getProductPages(region);
+            List<ProductSummary> results = productPageManager.getProducts(region.getName(), "", queryBuilder, req );
 
-            results.sort(Comparator.comparing(p -> p.getProduct().getTitle()));
+            results.sort(Comparator.comparing(p -> p.getName()));
             JSONArray productDetailsJsonArray = new JSONArray();
-            for (ProductContentFragment  productPage : results) {
+            for (ProductSummary  productPage : results) {
                 JSONObject productDetailsJson = new JSONObject();
-                productDetailsJson.put("path", productPage.getCfResource().getPath());
-                productDetailsJson.put("name", productPage.getProduct().getTitle());
-                productDetailsJson.put("id", productPage.getProduct().getId());
+                productDetailsJson.put("path", productPage.getCfPath());
+                productDetailsJson.put("name", productPage.getName());
+                productDetailsJson.put("id", productPage.getId());
                 productDetailsJson.put("href", "");
                 productDetailsJsonArray.put(productDetailsJson);
             }

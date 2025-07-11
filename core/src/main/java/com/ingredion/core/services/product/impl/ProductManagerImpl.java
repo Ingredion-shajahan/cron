@@ -85,11 +85,11 @@ public class ProductManagerImpl implements ProductManager {
 
     @Override
     public ProductSummary getProduct(String region, String id, QueryBuilder queryBuilder, final SlingHttpServletRequest req) {
-        List<ProductSummary> products = getProductSummary(region, id, queryBuilder, req);
+        List<ProductSummary> products = getProducts(region, id, queryBuilder, req);
         return (id != null && !id.trim().isEmpty() && !products.isEmpty()) ? products.get(0) : null;
     }
-
-    public List<ProductSummary> getProductSummary(String region, String id, QueryBuilder queryBuilder, final SlingHttpServletRequest req) {
+    @Override
+    public List<ProductSummary> getProducts(String region, String id, QueryBuilder queryBuilder, final SlingHttpServletRequest req) {
         String productsCfPath = IngredionImporterConstants.CONTENT_FRAGMENTS_PRODUCTS + region;
         Map<String, String> predicates = new HashMap<>();
         predicates.put("path", productsCfPath);
@@ -152,7 +152,7 @@ public class ProductManagerImpl implements ProductManager {
 
         return cfIds;
     }
-    
+
     @Override
     public void commit() {
         LOG.info("committing...");
