@@ -1,19 +1,10 @@
 package com.ingredion.core.services.constants;
 
+import com.ingredion.core.services.product.impl.ProductManagerImpl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public final class IngredionImporterConstants  {
-    public static final String PRODUCT_NAME = "productName";
-    public static final String DESCRIPTION_OVERRIDE = "descriptionOverride";
-    public static final String DESCRIPTION = "description";
-    public static final String PRODUCT_ID = "productId";
-    public static final String PRODUCT_TYPE = "productType";
-    public static final String HEADING = "heading";
-    public static final String SOLVESFOR = "solvesfor";
-    public static final String RESOURCE_LINKS = "resourceLinks";
-    public static final String ID = "id";
-    public static final String PROPERTY = "property";
-    public static final String APPLICATION_IDS = "applicationIds";
-    public static final String SUB_APPLICATION_IDS = "subApplicationIds";
-    public static final String PRODUCT_FAMILY = "productFamily";
 
     private IngredionImporterConstants() {
 
@@ -65,6 +56,10 @@ public final class IngredionImporterConstants  {
     public static final String DOCTYPE_CFM_PATH = "/conf/ingredion/pdp/settings/dam/cfm/models/document-types";
     public static final String PRODUCTS_CFM_PATH = "/conf/ingredion/pdp/settings/dam/cfm/models/products";
     public static final  String CF_PARENT_FOLDER = "/content/dam/content-fragments/";
-
+    public static final String CONTENT_FRAGMENTS_APPLICATIONS = "/content/dam/content-fragments/applications/";
+    public static final String CONTENT_FRAGMENTS_ATTRIBUTES = "/content/dam/content-fragments/attributes/";
+    public static final String CONTENT_FRAGMENTS_SUB_APPLICATIONS = "/content/dam/content-fragments/sub-applications/";
+    public static final String CONTENT_FRAGMENTS_DOCUMENT_TYPE = "/content/dam/content-fragments/document-type/";
+    public static final String CONTENT_FRAGMENTS_PRODUCTS = "/content/dam/content-fragments/products/";
 
 }

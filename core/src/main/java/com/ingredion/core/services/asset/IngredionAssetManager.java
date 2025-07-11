@@ -24,11 +24,11 @@ public interface IngredionAssetManager {
 
     public abstract List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region);
 
-    public abstract List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region, Product product);
+    public abstract List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region, Integer productId);
 
     public abstract List<SdsAsset> getSdsAssets();
 
-    public abstract List<SdsAsset> getSdsAssets(Product product);
+    public abstract List<SdsAsset> getSdsAssets(String productNumber);
 
     public abstract void deleteAsset(Resource assetResource);
 

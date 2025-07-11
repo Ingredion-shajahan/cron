@@ -200,7 +200,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         return technicalDocumentAssets;
     }
     @Override
-    public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(final Region region, Product product) {
+    public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(final Region region, Integer productId) {
         resourceResolver.refresh();
         Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
         List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
@@ -224,26 +224,26 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         if (regionFolder != null) {
             String PROPERTY_PRODUCTIDS = "jcr:content/metadata/ingredion:productIds";
             String PATH_TECHDOC = regionFolder.getPath();
-            String PRODUCT_ID = String.valueOf(product.getId());
+            String PRODUCT_ID = String.valueOf(productId);
 
             PredicateGroup predicateGroup = new PredicateGroup();
             predicateGroup.add(new Predicate(PATH).set(PATH, PATH_TECHDOC));
             predicateGroup.add(new Predicate("type").set("type", "dam:Asset"));
             predicateGroup.add(new Predicate(PROPERTY).set(PROPERTY, PROPERTY_PRODUCTIDS).set(VALUE, PRODUCT_ID));
-            LOG.debug("-----predicateGroup is printing {}", predicateGroup);
+            LOG.info("-----predicateGroup is printing {}", predicateGroup);
 
             Query query = queryBuilder.createQuery(predicateGroup, resourceResolver.adaptTo(Session.class));
             query.setStart(0);
             query.setHitsPerPage(100);
             SearchResult searchResult = query.getResult();
 
-            LOG.debug("-------query printing for TECHDOC {}", query);
-            LOG.debug("---------------searchResult.getHits().size() for TECHDOC {}", searchResult.getHits().size());
+            LOG.info("-------query printing for TECHDOC {}", query);
+            LOG.info("---------------searchResult.getHits().size() for TECHDOC {}", searchResult.getHits().size());
 
             for (Hit hit : searchResult.getHits()) {
                 try {
                     String path = hit.getPath();
-                    LOG.debug("-------path printing for TECHDOC {}", path);
+                    LOG.info("-------path printing for TECHDOC {}", path);
                     Resource rs = resourceResolver.getResource(path);
                     if (rs != null) {
                         Asset asset = rs.adaptTo(Asset.class);
@@ -285,10 +285,9 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
 
     @Override
-    public List<SdsAsset> getSdsAssets(Product product) {
+    public List<SdsAsset> getSdsAssets(String productNumber) {
         List<SdsAsset> sdsAssetList = new ArrayList<>();
 
-        String productNumber = product.getProductNumber();
         if (productNumber != null && !productNumber.isEmpty()) {
             String PROPERTY_PRODUCTNUMBER = "jcr:content/metadata/ingredion:productNumber";
             PredicateGroup predicateGroup = new PredicateGroup();

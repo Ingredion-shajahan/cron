@@ -1,5 +1,6 @@
 package com.ingredion.core.servlets;
 
+import com.day.cq.search.QueryBuilder;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.taxonomy.models.*;
@@ -45,6 +46,8 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
     public static final String PATH = "/bin/ingredion-com/sdsAssets";
     @Reference
     ProductManager productPageManager;
+    @Reference
+    QueryBuilder queryBuilder;
 
     @Reference
     IngredionAssetManager assetManager;
@@ -65,14 +68,10 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
 
             if (!productId.isEmpty()) {
                 int productIdInInt = Integer.parseInt(productId);
-                List<ProductContentFragment> productPageList = productPageManager.getProductPages(region);
-                product = productPageList.stream()
-                        .filter(product -> product.getProduct().getId().equals(productIdInInt))
-                        .findAny()
-                        .orElse(null).getProduct();
+                ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
 
-                List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(product);
-                String fileName = getFileName(product);
+                List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(product.getProductNumber());
+                String fileName = product.getCfName();
                 //ZIP up the AEM DAM Assets
                 byte[] zip = getOutputStream(sdsDocumentAssets);
                 ServletOutputStream sos = resp.getOutputStream();
@@ -87,10 +86,10 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
         }
     }
 
-    private List<SdsAsset> getSdsDocumentAssets(Product product) {
+    private List<SdsAsset> getSdsDocumentAssets(String productNumber) {
         List<SdsAsset> sdsDocumentAssets = new ArrayList<>();
         if (product != null) {
-            sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssets(product));
+            sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssets(productNumber));
         }
         return sdsDocumentAssets;
     }

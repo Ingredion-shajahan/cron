@@ -1,7 +1,10 @@
 package com.ingredion.core.services.product;
 
+import com.day.cq.search.QueryBuilder;
 import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
+import com.ingredion.core.services.taxonomy.models.ProductSummary;
 import com.ingredion.core.services.taxonomy.models.Region;
+import org.apache.sling.api.SlingHttpServletRequest;
 
 import java.util.List;
 
@@ -15,6 +18,10 @@ public interface ProductManager {
     List<ProductContentFragment> getProductPages(Region region);
 
     List<String> getCfIds(Region region, String rootpath);
+
+    ProductSummary getProduct(String region, String id, QueryBuilder queryBuilder, SlingHttpServletRequest request);
+
+    List<ProductSummary> getProducts(String region, QueryBuilder queryBuilder, SlingHttpServletRequest request);
 
     /**
      * Persist all changes.

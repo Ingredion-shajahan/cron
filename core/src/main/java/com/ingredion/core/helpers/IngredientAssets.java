@@ -6,10 +6,7 @@ import com.ingredion.core.bean.TechnicalDocumentsView;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.sds.models.SdsLocale;
 import com.ingredion.core.services.sds.services.SdsLocaleService;
-import com.ingredion.core.services.taxonomy.models.Product;
-import com.ingredion.core.services.taxonomy.models.Region;
-import com.ingredion.core.services.taxonomy.models.SdsAsset;
-import com.ingredion.core.services.taxonomy.models.TechnicalDocumentAsset;
+import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -30,11 +27,11 @@ public class IngredientAssets {
 
     protected final Logger log = LoggerFactory.getLogger(this.getClass());
 
-    public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(IngredionAssetManager assetManager, Region region, Product product) {
+    public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(IngredionAssetManager assetManager, Region region, int productId) {
         List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<TechnicalDocumentAsset>();
-        if (region != null && product != null) {
+        if (region != null && productId != 0) {
             try {
-                technicalDocumentAssets = assetManager.getTechnicalDocumentAssets(region, product).stream()
+                technicalDocumentAssets = assetManager.getTechnicalDocumentAssets(region, productId).stream()
                         .filter(asset -> asset.getTechnicalDocument().getDocumentType() != null && asset.getTechnicalDocument().getDocumentType().isPublick()).collect(Collectors.toList());
             } catch (Exception e) {
                 /*
@@ -52,11 +49,11 @@ public class IngredientAssets {
         return technicalDocumentAssets;
     }
 
-    public List<TechnicalDocumentAsset> getSelectedTechnicalDocumentAssets(IngredionAssetManager assetManager, List<String> assetIds, Region region, Product product) {
+    public List<TechnicalDocumentAsset> getSelectedTechnicalDocumentAssets(IngredionAssetManager assetManager, List<String> assetIds, Region region, Integer productId) {
         List<TechnicalDocumentAsset> selectedTechnicalDocumentAssets = new ArrayList<TechnicalDocumentAsset>();
-        List<TechnicalDocumentAsset> technicalDocumentAssets = getTechnicalDocumentAssets(assetManager, region, product);
+        List<TechnicalDocumentAsset> technicalDocumentAssets = getTechnicalDocumentAssets(assetManager, region, productId);
         if (assetIds != null) {
-            if (region != null && product != null) {
+            if (region != null && productId != null) {
                 for (String asset : assetIds) {
                     TechnicalDocumentAsset techDocs = technicalDocumentAssets.stream().filter(p -> p.getTechnicalDocument().getId().toString().equals(asset)).findFirst().orElse(null);
                     selectedTechnicalDocumentAssets.add(techDocs);
@@ -66,11 +63,11 @@ public class IngredientAssets {
         return selectedTechnicalDocumentAssets;
     }
 
-    public List<SdsAsset> getSdsDocumentAssets(IngredionAssetManager assetManager, Product product) {
+    public List<SdsAsset> getSdsDocumentAssets(IngredionAssetManager assetManager, String productNumber) {
         List<SdsAsset> sdsDocumentAssets = new ArrayList<SdsAsset>();
-        if (product != null) {
+        if (!StringUtils.isEmpty(productNumber)) {
             try {
-                sdsDocumentAssets = assetManager.getSdsAssets(product).stream().collect(Collectors.toList());
+                sdsDocumentAssets = assetManager.getSdsAssets(productNumber).stream().collect(Collectors.toList());
             } catch (Exception e) {
                 /*
                  * Do nothing. There is a known issue with DefaultIngredionAssetManager
@@ -87,11 +84,11 @@ public class IngredientAssets {
         return sdsDocumentAssets;
     }
 
-    public List<SdsAsset> getSelectedSdsDocumentAssets(IngredionAssetManager assetManager, List<String> assetIds, Product product) {
+    public List<SdsAsset> getSelectedSdsDocumentAssets(IngredionAssetManager assetManager, List<String> assetIds, String productNumber) {
         List<SdsAsset> sdsSelectedDocumentAssets = new ArrayList<SdsAsset>();
-        List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(assetManager, product);
+        List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(assetManager, productNumber);
         if (assetIds != null) {
-            if (product != null) {
+            if (!StringUtils.isEmpty(productNumber)) {
                 for (String asset : assetIds) {
                     SdsAsset sdsAsset = sdsDocumentAssets.stream().filter(p -> p.getId().toString().equals(asset)).findFirst().orElse(null);
                     sdsSelectedDocumentAssets.add(sdsAsset);
@@ -176,15 +173,15 @@ public class IngredientAssets {
         return baos.toByteArray();
     }
 
-    public String getFileName(Product product) {
-        return product.getTitle();
+    public String getFileName(ProductSummary product) {
+        return product.getName();
     }
 
-    public List<TechnicalDocumentsView> getTechnicalDocumentAssetsViewList(IngredionAssetManager assetManager, Region region, Product product) {
+    public List<TechnicalDocumentsView> getTechnicalDocumentAssetsViewList(IngredionAssetManager assetManager, Region region, Integer productId) {
         List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
-        if (region != null && product != null) {
+        if (region != null && productId != null) {
             try {
-                List<TechnicalDocumentAsset> technicalDocumentAssets = assetManager.getTechnicalDocumentAssets(region, product).stream()
+                List<TechnicalDocumentAsset> technicalDocumentAssets = assetManager.getTechnicalDocumentAssets(region, productId).stream()
                         .filter(asset -> asset.getTechnicalDocument().getDocumentType() != null && asset.getTechnicalDocument().getDocumentType().isPublick()).collect(Collectors.toList());
                 for (TechnicalDocumentAsset asset : technicalDocumentAssets) {
                     TechnicalDocumentsView technicalDocumentsView = new TechnicalDocumentsView();
@@ -213,12 +210,12 @@ public class IngredientAssets {
         return technicalDocumentAssetsViewList;
     }
 
-    public List<SdsDocumentView> getSdsAssetsViewList(IngredionAssetManager assetManager, Product product, SdsLocaleService sdsLocaleService) {
+    public List<SdsDocumentView> getSdsAssetsViewList(IngredionAssetManager assetManager, String productNumber, SdsLocaleService sdsLocaleService) {
         List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
         List<SdsLocale> sdsLocaleList = sdsLocaleService.getSdsLocales();
-        if (product != null) {
+        if (!StringUtils.isEmpty(productNumber)) {
             try {
-                List<SdsAsset> sdsAssets = assetManager.getSdsAssets(product);
+                List<SdsAsset> sdsAssets = assetManager.getSdsAssets(productNumber);
                 for (SdsAsset asset : sdsAssets) {
                     SdsDocumentView sdsDocumentView = new SdsDocumentView();
                     SdsLocale sdsLocale = sdsLocaleList.stream().filter(locale -> locale.getLanguageCode().

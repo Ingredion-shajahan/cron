@@ -1,9 +1,11 @@
 package com.ingredion.core.servlets;
 
+import com.day.cq.search.QueryBuilder;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.taxonomy.models.*;
 import com.ingredion.core.util.IngredionConstants;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
@@ -48,6 +50,8 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
 
     @Reference
     IngredionAssetManager assetManager;
+    @Reference
+    QueryBuilder queryBuilder;
 
     Product product;
 
@@ -66,15 +70,10 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
 
             if (!productId.isEmpty()) {
                 int productIdInInt = Integer.parseInt(productId);
-                List<ProductContentFragment> productPageList = productPageManager.getProductPages(region);
-                product = productPageList.stream()
-                        .filter(product -> product.getProduct().getId().equals(productIdInInt))
-                        .findAny()
-                        .orElse(null).getProduct();
-
-                List<TechnicalDocumentAsset> technicalDocumentAssets = getTechnicalDocumentAssets(region, product);
-                List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(product);
-                String fileName = getFileName(product);
+                ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
+               List<TechnicalDocumentAsset> technicalDocumentAssets = getTechnicalDocumentAssets(region, Integer.parseInt(productId));
+                List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(product.getProductNumber());
+                String fileName = product.getName();
                 //ZIP up the AEM DAM Assets
                 byte[] zip = getOutputStream(technicalDocumentAssets, sdsDocumentAssets);
                 ServletOutputStream sos = resp.getOutputStream();
@@ -89,18 +88,18 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
         }
     }
 
-    private List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region, Product product) {
+    private List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region, Integer productId) {
         List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
-        if (region != null && product != null) {
-            technicalDocumentAssets = assetManager.getTechnicalDocumentAssets(region, product);
+        if (region != null && productId != null) {
+            technicalDocumentAssets = assetManager.getTechnicalDocumentAssets(region, productId);
         }
         return technicalDocumentAssets;
     }
 
-    private List<SdsAsset> getSdsDocumentAssets(Product product) {
+    private List<SdsAsset> getSdsDocumentAssets(String productNumber) {
         List<SdsAsset> sdsDocumentAssets = new ArrayList<>();
-        if (product != null) {
-            sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssets(product));
+        if (!StringUtils.isEmpty(productNumber)) {
+            sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssets(productNumber));
         }
         return sdsDocumentAssets;
     }

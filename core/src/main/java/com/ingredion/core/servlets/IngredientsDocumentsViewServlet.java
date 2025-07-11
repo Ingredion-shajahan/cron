@@ -1,5 +1,6 @@
 package com.ingredion.core.servlets;
 
+import com.day.cq.search.QueryBuilder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -53,6 +54,8 @@ public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
 
     @Reference
     SdsLocaleService sdsLocaleService;
+    @Reference
+    QueryBuilder queryBuilder;
 
     Product product;
 
@@ -77,8 +80,8 @@ public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
                         .findAny()
                         .orElse(null).getProduct();
                 IngredientAssets ingredientAssets = new IngredientAssets();
-                technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, product);
-                sdsAssetsViewList = ingredientAssets.getSdsAssetsViewList(assetManager, product, sdsLocaleService);
+                technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, Integer.parseInt(productId));
+                sdsAssetsViewList = ingredientAssets.getSdsAssetsViewList(assetManager, product.getProductNumber(), sdsLocaleService);
             }
             JsonObject documentsListJsonObject = new JsonObject();
             resp.setContentType("application/json");
