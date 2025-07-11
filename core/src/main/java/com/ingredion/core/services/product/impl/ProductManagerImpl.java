@@ -82,31 +82,46 @@ public class ProductManagerImpl implements ProductManager {
         return productContentFragments;
 
     }
+
     @Override
     public ProductSummary getProduct(String region, String id, QueryBuilder queryBuilder, final SlingHttpServletRequest req) {
+        List<ProductSummary> products = getProductSummary(region, id, queryBuilder, req);
+        return (id != null && !id.trim().isEmpty() && !products.isEmpty()) ? products.get(0) : null;
+    }
 
+    public List<ProductSummary> getProductSummary(String region, String id, QueryBuilder queryBuilder, final SlingHttpServletRequest req) {
         String productsCfPath = IngredionImporterConstants.CONTENT_FRAGMENTS_PRODUCTS + region;
         Map<String, String> predicates = new HashMap<>();
-        predicates.put("type", "dam:Asset");
-        predicates.put("property", "jcr:content/data/master/id");
-        predicates.put("property.value", id);
         predicates.put("path", productsCfPath);
-        predicates.put("p.limit", "1");
-        LOG.info("Query generated getProduct() --- {}", Collections.singletonList(predicates));
+        predicates.put("type", "dam:Asset");
+        if (id != null && !id.trim().isEmpty()) {
+            predicates.put("property", "jcr:content/data/master/id");
+            predicates.put("property.value", id);
+            predicates.put("p.limit", "1");
+        } else {
+            predicates.put("property", "jcr:content/contentFragment");
+            predicates.put("property.value", "true");
+            predicates.put("p.limit", "-1");
+        }
+        LOG.info("Query generated for getProduct() --- {}", predicates);
+
         Session session = req.getResourceResolver().adaptTo(Session.class);
         Query query = queryBuilder.createQuery(PredicateGroup.create(predicates), session);
         SearchResult result = query.getResult();
+        List<ProductSummary> products = new ArrayList<>();
 
         for (Hit hit : result.getHits()) {
-            Resource cfResource = null;
             try {
-                cfResource = hit.getResource();
+                Resource cfResource = hit.getResource();
+                ProductSummary summary = mapResourceToProductSummary(cfResource);
+                if (summary != null) {
+                    products.add(summary);
+                }
             } catch (RepositoryException e) {
                 throw new RuntimeException(e);
             }
-            return mapResourceToProductSummary(cfResource);
         }
-        return null;
+        return products;
     }
 
     private ProductSummary mapResourceToProductSummary(Resource cfResource) {
@@ -123,62 +138,21 @@ public class ProductManagerImpl implements ProductManager {
 
         return new ProductSummary(id, name, cfName, cfPath);
     }
-    public List<ProductSummary> getProducts(String region, QueryBuilder queryBuilder, SlingHttpServletRequest request) {
-        Session session = request.adaptTo(Session.class);
-
-        String appsCfPath = IngredionImporterConstants.CONTENT_FRAGMENTS_APPLICATIONS + region;
-        String attrsCfPath = IngredionImporterConstants.CONTENT_FRAGMENTS_ATTRIBUTES + region;
-        String docTypeCfPath = IngredionImporterConstants.CONTENT_FRAGMENTS_DOCUMENT_TYPE + region;
-        String subApplicationsCfPath = IngredionImporterConstants.CONTENT_FRAGMENTS_SUB_APPLICATIONS + region;
-        String productsCfPath = IngredionImporterConstants.CONTENT_FRAGMENTS_PRODUCTS + region;
-
-        Map<String, String> predicates = new HashMap<>();
-        predicates.put("type", "dam:Asset");
-        predicates.put("property", "jcr:content/contentFragment");
-        predicates.put("property.value", "true");
-        predicates.put("group.p.or", "true");
-        predicates.put("group.1_path", appsCfPath);
-        predicates.put("group.2_path", attrsCfPath);
-        predicates.put("group.3_path", docTypeCfPath);
-        predicates.put("group.4_path", subApplicationsCfPath);
-        predicates.put("group.5_path", productsCfPath);
-
-        predicates.put("p.limit", "-1");
-
-        Query query = queryBuilder.createQuery(PredicateGroup.create(predicates), session);
-        SearchResult result = query.getResult();
-
-        List<ProductSummary> products = new ArrayList<>();
-        for (Hit hit : result.getHits()) {
-            try {
-                Resource cfResource = hit.getResource();
-                ProductSummary summary = mapResourceToProductSummary(cfResource);
-                if (summary != null) {
-                    products.add(summary);
-                }
-            } catch (RepositoryException e) {
-                throw new RuntimeException(e);
-            }
-        }
-        return products;
-    }
 
     @Override
-public List<String> getCfIds(Region region, String rootpath) {
+    public List<String> getCfIds(Region region, String rootpath) {
         String cfFolderPath = rootpath +"/"+ region.getName();
         Resource cfFolder = resourceResolver.getResource(cfFolderPath);
         List<String> cfIds = new ArrayList<>();
-            if (cfFolder != null) {
-                for (Resource cfResource : cfFolder.getChildren()) {
-                    cfIds.add(cfResource.getPath());
-                        }
-                    }
+        if (cfFolder != null) {
+            for (Resource cfResource : cfFolder.getChildren()) {
+                cfIds.add(cfResource.getPath());
+            }
+        }
 
         return cfIds;
-
     }
-
-
+    
     @Override
     public void commit() {
         LOG.info("committing...");

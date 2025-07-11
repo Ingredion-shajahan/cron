@@ -1,5 +1,6 @@
 package com.ingredion.core.servlets;
 
+import com.adobe.xfa.ut.StringUtils;
 import com.day.cq.search.QueryBuilder;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -67,11 +68,10 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
             String productId = req.getParameter("productId");
 
             if (!productId.isEmpty()) {
-                int productIdInInt = Integer.parseInt(productId);
                 ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
 
                 List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(product.getProductNumber());
-                String fileName = product.getCfName();
+                String fileName = getFileName(product);
                 //ZIP up the AEM DAM Assets
                 byte[] zip = getOutputStream(sdsDocumentAssets);
                 ServletOutputStream sos = resp.getOutputStream();
@@ -88,7 +88,7 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
 
     private List<SdsAsset> getSdsDocumentAssets(String productNumber) {
         List<SdsAsset> sdsDocumentAssets = new ArrayList<>();
-        if (product != null) {
+        if (!StringUtils.isEmpty(productNumber)) {
             sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssets(productNumber));
         }
         return sdsDocumentAssets;
@@ -122,7 +122,7 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
         return baos.toByteArray();
     }
 
-    private String getFileName(Product product) {
-        return product.getTitle();
+    private String getFileName(ProductSummary product) {
+        return product.getName();
     }
 }
