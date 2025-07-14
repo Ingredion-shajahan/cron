@@ -67,8 +67,8 @@ data:
 
     origins:
       - name: eds-origin
-        domain: api-preview--ingredion--aemsites.aem.page
-        #domain: apichange--ingredion--aemsites.aem.page
+        domain: api-preview--ingredion--aemsites.aem.live
+        #domain: apichange--ingredion--aemsites.aem.live
         forwardHost: false
         forwardCookie: true
         forwardAuthorization: false
@@ -78,7 +78,7 @@ data:
         # domain: ingredion65prod.adobecqms.net
         domain: ingredion-stage65.adobecqms.net
         forwardHost: true
-        forwardCookie: true
+        forwardCookie: false
         forwardAuthorization: false
         timeout: 60
 
