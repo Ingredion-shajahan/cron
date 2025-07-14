@@ -199,6 +199,34 @@ data:
             reqHeader: X-Cache-Key
             value:
               var: cache_key
+      - name: cache-json-with-query
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/content/ingredion-com.*\\.json"
+            - reqProperty: queryString
+              matches: ".+"
+        actions:
+          - type: set
+            var: json_cache_key
+            value:
+              reqProperty: queryString
+          - type: transform
+            var: json_cache_key
+            op: replace
+            match: ^(.*)$
+            replacement: "json-cache-\\1"
+          - type: set
+            reqHeader: X-Cache-Key
+            value:
+              var: json_cache_key
+          - type: set
+            reqHeader: X-Cache-Control
+            value: "public, max-age=1800"
       
   responseTransformations:
     rules:
@@ -209,6 +237,8 @@ data:
               matches: "publish"
             - reqProperty: path
               matches: ".*"
+            - reqProperty: path
+              notMatches: "^/content/ingredion-com.*\\.json"
         actions:
           - type: set
             respHeader: X-Robots-Tag
@@ -231,6 +261,30 @@ data:
             respHeader: Surrogate-Control
             # cache for 30 minutes
             value: "public,max-age=1800"
+          - type: set
+            respHeader: Cache-Control
+            value: "public, max-age=1800, s-maxage=1800"
+      - name: set-cache-control-json-with-query
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/content/ingredion-com.*\\.json"
+            - reqProperty: queryString
+              matches: ".+"
+        actions:
+          - type: set
+            respHeader: Surrogate-Control
+            value: "public,max-age=1800"
+          - type: set
+            respHeader: Cache-Control
+            value: "public, max-age=1800, s-maxage=1800"
+          - type: set
+            respHeader: Vary
+            value: "Accept-Encoding"
       - name: debug-header
         when:
           reqProperty: path
