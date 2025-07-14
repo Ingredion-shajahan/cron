@@ -237,15 +237,13 @@ data:
               matches: "publish"
             - reqProperty: path
               matches: ".*"
-            - reqProperty: path
-              notMatches: "^/content/ingredion-com.*\\.json"
         actions:
           - type: set
             respHeader: X-Robots-Tag
             value: "noindex, nofollow, noarchive, nosnippet, noimageindex"
-          - type: set
-            respHeader: Cache-Control
-            value: "no-store, no-cache, must-revalidate"
+          # - type: set
+          #   respHeader: Cache-Control
+          #   value: "no-store, no-cache, must-revalidate"
       
       - name: set-cache-control-json
         when:
