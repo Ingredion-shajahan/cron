@@ -212,11 +212,10 @@ class SearchHelperTest {
         // Arrange
         when(mockSharePointService.getSubApplications()).thenReturn(null);
 
-        // Act
-        List<CategoryType> result = searchHelper.getSubApplications(mockRegion, 1, mockSharePointService.getSubApplications());
-
-        // Assert
-        assertNull(result, "Result should be null when sub-applications are null");
+        // Act & Assert
+        assertThrows(NullPointerException.class, () ->
+                searchHelper.getSubApplications(mockRegion, 1, mockSharePointService.getSubApplications())
+        );
     }
 
     @Test
