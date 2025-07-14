@@ -35,20 +35,30 @@ public class SearchHelper {
             log.trace("Getting Applications from region {}", region.getName());
         }
         List<Application> applications = sharepointService.getApplications();
+        List<SubApplication> subApplications = sharepointService.getSubApplications();
+        List<SubApplication> cleanedSubApplications = new ArrayList<SubApplication>();
+        if (null != subApplications) {
+            Iterator<SubApplication> itr = subApplications.iterator();
+            while (itr.hasNext()) {
+                SubApplication item = itr.next();
+                if (null != item.getApplications() && item.getApplications().size() > 0) {
+                    cleanedSubApplications.add(item);
+                }
+            }
+        }
+        List<Attribute> attributes = sharepointService.getAttributes();
         List<CategoryType> applicationList = null;
         if (null != applications) {
             applicationList = applications.stream().map(app -> {
                 CategoryType type = new CategoryType(app.getId(), app.getTitle());
-                return type;
-            }).collect(Collectors.toList());
-            for (CategoryType application : applicationList) {
-                List<CategoryType> subApplications = getSubApplications(region, application.getKey(), sharepointService);
-                for (CategoryType subApplication : subApplications) {
-                    List<CategoryType> productTypes = getAttributes(region, subApplication.getKey(), sharepointService);
+                List<CategoryType> subApplicationsList = getSubApplications(region, app.getId(), cleanedSubApplications);
+                for (CategoryType subApplication : subApplicationsList) {
+                    List<CategoryType> productTypes = getAttributes(region, subApplication.getKey(), attributes);
                     subApplication.setChildren(productTypes);
                 }
-                application.setChildren(subApplications);
-            }
+                type.setChildren(subApplicationsList);
+                return type;
+            }).collect(Collectors.toList());
             applicationList.sort(Comparator.comparing(CategoryType::getValue));
             if (log.isTraceEnabled()) {
                 log.trace("Found {} applications for region {}", applicationList.size(), region.getName());
@@ -61,33 +71,8 @@ public class SearchHelper {
         return applicationList;
     }
 
-    public List<CategoryType> getSubApplications(Region region, int applicationId, IngredionSharePointService sharepointService) {
-        if (log.isTraceEnabled()) {
-            log.trace("Getting SubApplications from region {} and application {}.", region.getName(), applicationId);
-        }
-        List<SubApplication> subApplications = sharepointService.getSubApplications();
-        List<SubApplication> cleanedSubApplications = new ArrayList<SubApplication>();
+    public List<CategoryType> getSubApplications(Region region, int applicationId, List<SubApplication> cleanedSubApplications) {
         List<CategoryType> subApplicationList = null;
-        if (null != subApplications) {
-            if (log.isTraceEnabled()) {
-                log.trace("TaxonomyManager found {} subapplications for region {}", subApplications.size(),
-                    region.getName());
-            }
-            Iterator<SubApplication> itr = subApplications.iterator();
-            while (itr.hasNext()) {
-                SubApplication item = itr.next();
-                if (null != item.getApplications() && item.getApplications().size() > 0) {
-                    cleanedSubApplications.add(item);
-                } else {
-                    if (log.isInfoEnabled()) {
-                        log.info("Subapplication {} for region {} does not have Application data", item, region.getName());
-                    }
-                }
-            }
-            if (log.isTraceEnabled()) {
-                log.trace("After clearing subapplications without applications {} subapplications remain for region {}",
-                    cleanedSubApplications.size(), region.getName());
-            }
             subApplicationList = cleanedSubApplications.stream()
                     .filter(p -> p.getApplications().get(0).getId().equals(applicationId)).map(subApp -> {
                         CategoryType type = new CategoryType(subApp.getId(), subApp.getTitle());
@@ -98,31 +83,22 @@ public class SearchHelper {
                 log.trace("Found {} subapplications for region {} and application {}", subApplicationList.size(),
                     region.getName(), applicationId);
             }
-        } else {
-            if (log.isTraceEnabled()) {
-                 log.trace("No subapplications found for region {} and application {}", region.getName(), applicationId);
-            }
-        }
         return subApplicationList;
     }
 
     public List<CategoryType> getAttributes(Region region, int subApplicationID,
-                                            IngredionSharePointService taxonomyManager) {
-        if (log.isTraceEnabled()) {
-            log.trace("Getting Attributes from region {} and subapplication {}.", region.getName(), subApplicationID);
-        }
-        List<Attribute> attributes = taxonomyManager.getAttributes();
+                                            List<Attribute> attributes) {
         List<CategoryType> attributeList = null;
         if (null != attributes) {
             attributeList = new ArrayList<>();
-            for (int i = 0; i < attributes.size(); i++) {
-                if (attributes.get(i).getSubApplications() != null
-                        && attributes.get(i).getSubApplications().size() > 0) {
-                    List<SubApplication> subApps = attributes.get(i).getSubApplications();
-                    for (int x = 0; x < subApps.size(); x++) {
-                        if (subApps.get(x) != null && subApps.get(x).getId().equals(subApplicationID)) {
-                            CategoryType type = new CategoryType(attributes.get(i).getId(),
-                                    attributes.get(i).getTitle());
+            for(Attribute attribute :attributes){
+                if (attribute.getSubApplications() != null
+                        && attribute.getSubApplications().size() > 0) {
+                    List<SubApplication> subApps = attribute.getSubApplications();
+                    for(SubApplication subApp :subApps){
+                        if (subApp != null && subApp.getId().equals(subApplicationID)) {
+                            CategoryType type = new CategoryType(attribute.getId(),
+                                    attribute.getTitle());
                             attributeList.add(type);
                         }
                     }

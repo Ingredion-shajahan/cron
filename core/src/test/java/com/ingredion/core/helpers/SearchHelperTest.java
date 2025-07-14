@@ -198,7 +198,7 @@ class SearchHelperTest {
         when(mockSharePointService.getSubApplications()).thenReturn(subApps);
 
         // Act
-        List<CategoryType> result = searchHelper.getSubApplications(mockRegion, applicationId, mockSharePointService);
+        List<CategoryType> result = searchHelper.getSubApplications(mockRegion, applicationId, mockSharePointService.getSubApplications());
 
         // Assert
         assertNotNull(result, "Result should not be null");
@@ -213,7 +213,7 @@ class SearchHelperTest {
         when(mockSharePointService.getSubApplications()).thenReturn(null);
 
         // Act
-        List<CategoryType> result = searchHelper.getSubApplications(mockRegion, 1, mockSharePointService);
+        List<CategoryType> result = searchHelper.getSubApplications(mockRegion, 1, mockSharePointService.getSubApplications());
 
         // Assert
         assertNull(result, "Result should be null when sub-applications are null");
@@ -248,7 +248,7 @@ class SearchHelperTest {
         when(mockSharePointService.getAttributes()).thenReturn(attributes);
 
         // Act
-        List<CategoryType> result = searchHelper.getAttributes(mockRegion, subApplicationId, mockSharePointService);
+        List<CategoryType> result = searchHelper.getAttributes(mockRegion, subApplicationId, mockSharePointService.getAttributes());
 
         // Assert
         assertNotNull(result, "Result should not be null");
@@ -263,7 +263,7 @@ class SearchHelperTest {
         when(mockSharePointService.getAttributes()).thenReturn(null);
 
         // Act
-        List<CategoryType> result = searchHelper.getAttributes(mockRegion, 101, mockSharePointService);
+        List<CategoryType> result = searchHelper.getAttributes(mockRegion, 101, mockSharePointService.getAttributes());
 
         // Assert
         assertNull(result, "Result should be null when attributes are null");

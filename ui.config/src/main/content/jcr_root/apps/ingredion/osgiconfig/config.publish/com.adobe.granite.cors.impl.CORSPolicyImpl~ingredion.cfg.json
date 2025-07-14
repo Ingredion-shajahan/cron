@@ -15,7 +15,8 @@
     ".*"
   ],
   "alloworiginregexp":[
-    "https://.*\\.aem\\.page","https://.*\\.aem\\.live"
+    "https://.*\\.aem\\.page",
+    "https://.*\\.aem\\.live"
   ],
   "supportedheaders":[
     "Origin",
