@@ -51,6 +51,20 @@ data:
           originName: eds-origin
           skipCache: false
 
+      - name: eds-json-content
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/content/ingredion-com.*\\.json"
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+
       - name: aem65-origin-rule
         when:
           allOf:
@@ -176,29 +190,6 @@ data:
   requestTransformations:
     removeMarketingParams: true
     rules:
-      - name: cache-query-params
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "preview.ingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: queryString
-              matches: ".+"
-        actions:
-          - type: set
-            var: cache_key
-            value:
-              reqProperty: queryString
-          - type: transform
-            var: cache_key
-            op: replace
-            match: ^(.*)$
-            replacement: "eds-cache-\\1"
-          - type: set
-            reqHeader: X-Cache-Key
-            value:
-              var: cache_key
       - name: cache-json-with-query
         when:
           allOf:
@@ -209,7 +200,7 @@ data:
             - reqProperty: path
               matches: "^/content/ingredion-com.*\\.json"
             - reqProperty: queryString
-              matches: ".+"
+              matches: ".*"
         actions:
           - type: set
             var: json_cache_key
@@ -227,6 +218,32 @@ data:
           - type: set
             reqHeader: X-Cache-Control
             value: "public, max-age=1800"
+      
+      - name: cache-query-params
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^(?!.*\\.json).*"
+            - reqProperty: queryString
+              matches: ".+"
+        actions:
+          - type: set
+            var: cache_key
+            value:
+              reqProperty: queryString
+          - type: transform
+            var: cache_key
+            op: replace
+            match: ^(.*)$
+            replacement: "eds-cache-\\1"
+          - type: set
+            reqHeader: X-Cache-Key
+            value:
+              var: cache_key
       
   responseTransformations:
     rules:
@@ -257,7 +274,7 @@ data:
             - reqProperty: path
               matches: "^/content/ingredion-com.*\\.json"
             - reqProperty: queryString
-              matches: ".+"
+              matches: ".*"
         actions:
           - type: set
             respHeader: Surrogate-Control
