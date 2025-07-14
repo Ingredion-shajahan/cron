@@ -291,4 +291,4 @@ data:
         actions:
           - type: set
             respHeader: X-CDN-version
-            value: "S-3"                 
+            value: "S-4"                 
