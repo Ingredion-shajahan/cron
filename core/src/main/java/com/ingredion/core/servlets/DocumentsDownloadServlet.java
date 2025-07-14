@@ -1,5 +1,6 @@
 package com.ingredion.core.servlets;
 
+import com.day.cq.dam.api.Asset;
 import com.day.cq.search.QueryBuilder;
 import com.ingredion.core.helpers.IngredientAssets;
 import com.ingredion.core.services.product.ProductManager;
@@ -10,6 +11,7 @@ import com.ingredion.core.util.IngredionConstants;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
+import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.servlets.HttpConstants;
 import org.apache.sling.api.servlets.ServletResolverConstants;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
@@ -23,6 +25,7 @@ import javax.servlet.Servlet;
 import javax.servlet.ServletOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Component(service = Servlet.class,
@@ -84,22 +87,21 @@ public class DocumentsDownloadServlet extends SlingSafeMethodsServlet {
             }
             if (productSummary!=null && assetsList.size() == 0 && documentType.equalsIgnoreCase("all")) {
                 //download combined list of technical and SDS document
-                List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
-                List<SdsAsset> sdsDocumentAssets = new ArrayList<>();
-                technicalDocumentAssets = ingredientAssets.getTechnicalDocumentAssets(assetManager, region, Integer.parseInt(productId));
-                sdsDocumentAssets = ingredientAssets.getSdsDocumentAssets(assetManager, productSummary.getProductNumber());
-                zip = ingredientAssets.getOutputStream(technicalDocumentAssets, sdsDocumentAssets);
+                List<Asset> documentList = new ArrayList<>();
+                documentList.addAll( ingredientAssets.getTechnicalDocuments(assetManager, region, Integer.parseInt(productId), assetsList));
+                documentList.addAll( ingredientAssets.getSdsDocuments(assetManager, productSummary.getProductNumber(), assetsList));
+                zip = ingredientAssets.getOutputStream(documentList);
             } else if(productSummary!=null && assetsList.size()>0 && documentType.equalsIgnoreCase("technical")) {
                 // download technical documents
-                List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
-                technicalDocumentAssets = ingredientAssets.getSelectedTechnicalDocumentAssets(assetManager, assetsList, region, Integer.parseInt(productId));
-                zip = ingredientAssets.getOutputStream(technicalDocumentAssets,null);
+                List<Asset> technicalDocumentAssets = new ArrayList<>();
+                technicalDocumentAssets = ingredientAssets.getSelectedTechnicalDocuments(assetManager, assetsList, region, Integer.parseInt(productId));
+                zip = ingredientAssets.getOutputStream(technicalDocumentAssets);
             }
             else if(productSummary!=null && assetsList.size()>0 && documentType.equalsIgnoreCase("sds")) {
                 //download SDS documents
-                List<SdsAsset> sdsDocumentAssets = new ArrayList<>();
-                sdsDocumentAssets = ingredientAssets.getSelectedSdsDocumentAssets(assetManager, assetsList, productSummary.getProductNumber());
-                zip = ingredientAssets.getOutputStream(null,sdsDocumentAssets);
+                List<Asset> sdsDocumentAssets = new ArrayList<>();
+                sdsDocumentAssets = ingredientAssets.getSelectedSdsDocuments(assetManager, assetsList, productSummary.getProductNumber());
+                zip = ingredientAssets.getOutputStream(sdsDocumentAssets);
             }
             //ZIP up the AEM DAM Assets
             ServletOutputStream sos = resp.getOutputStream();

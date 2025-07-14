@@ -1,5 +1,6 @@
 package com.ingredion.core.helpers;
 
+import com.day.cq.dam.api.Asset;
 import com.google.common.net.MediaType;
 import com.ingredion.core.bean.SdsDocumentView;
 import com.ingredion.core.bean.TechnicalDocumentsView;
@@ -9,6 +10,7 @@ import com.ingredion.core.services.sds.services.SdsLocaleService;
 import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.sling.api.resource.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.Collections;
@@ -48,7 +50,25 @@ public class IngredientAssets {
         }
         return technicalDocumentAssets;
     }
-
+    public List<Asset> getTechnicalDocuments(IngredionAssetManager assetManager, Region region, int productId, List<String> assetIds) {
+        if (region != null && productId != 0) {
+            try {
+                return assetManager.getTechnicalDocuments(region, productId, assetIds);
+            } catch (Exception e) {
+                /*
+                 * Do nothing. There is a known issue with DefaultIngredionAssetManager
+                 * and how it's handling some poorly imported documents.
+                 *
+                 * Surrounding this call with a try/catch to handle IllegalStateExceptions
+                 * more gracefully
+                 */
+                if (log.isWarnEnabled()) {
+                    log.warn(e.getLocalizedMessage(), e);
+                }
+            }
+        }
+        return null;
+    }
     public List<TechnicalDocumentAsset> getSelectedTechnicalDocumentAssets(IngredionAssetManager assetManager, List<String> assetIds, Region region, Integer productId) {
         List<TechnicalDocumentAsset> selectedTechnicalDocumentAssets = new ArrayList<TechnicalDocumentAsset>();
         List<TechnicalDocumentAsset> technicalDocumentAssets = getTechnicalDocumentAssets(assetManager, region, productId);
@@ -61,6 +81,9 @@ public class IngredientAssets {
             }
         }
         return selectedTechnicalDocumentAssets;
+    }
+    public List<Asset> getSelectedTechnicalDocuments(IngredionAssetManager assetManager, List<String> assetIds, Region region, Integer productId) {
+        return getTechnicalDocuments(assetManager, region, productId, assetIds);
     }
 
     public List<SdsAsset> getSdsDocumentAssets(IngredionAssetManager assetManager, String productNumber) {
@@ -83,7 +106,26 @@ public class IngredientAssets {
         }
         return sdsDocumentAssets;
     }
-
+    public List<Asset> getSdsDocuments(IngredionAssetManager assetManager, String productNumber, List<String> assetIds) {
+        List<SdsAsset> sdsDocumentAssets = new ArrayList<SdsAsset>();
+        if (!StringUtils.isEmpty(productNumber)) {
+            try {
+                return assetManager.getSdsAssetList(productNumber, assetIds);
+            } catch (Exception e) {
+                /*
+                 * Do nothing. There is a known issue with DefaultIngredionAssetManager
+                 * and how it's handling some poorly imported documents.
+                 *
+                 * Surrounding this call with a try/catch to handle IllegalStateExceptions
+                 * more gracefully
+                 */
+                if (log.isWarnEnabled()) {
+                    log.warn(e.getLocalizedMessage(), e);
+                }
+            }
+        }
+        return null;
+    }
     public List<SdsAsset> getSelectedSdsDocumentAssets(IngredionAssetManager assetManager, List<String> assetIds, String productNumber) {
         List<SdsAsset> sdsSelectedDocumentAssets = new ArrayList<SdsAsset>();
         List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(assetManager, productNumber);
@@ -96,6 +138,10 @@ public class IngredientAssets {
             }
         }
         return sdsSelectedDocumentAssets;
+    }
+    public List<Asset> getSelectedSdsDocuments(IngredionAssetManager assetManager, List<String> assetIds, String productNumber) {
+       return getSdsDocuments(assetManager, productNumber, assetIds);
+
     }
 
 
@@ -171,6 +217,38 @@ public class IngredientAssets {
         }
         return baos.toByteArray();
     }
+
+    public byte[] getOutputStream(List<Asset> technicalDocumentsList) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ZipOutputStream zos = new ZipOutputStream(baos);
+        byte[] bytes = new byte[2048];
+        try {
+            if (technicalDocumentsList != null) {
+                for (Asset techDocsAsset : technicalDocumentsList) {
+                    InputStream is1 = techDocsAsset.getOriginal().getStream();
+                    BufferedInputStream bis = new BufferedInputStream(is1);
+                    ZipEntry entry = new ZipEntry(techDocsAsset.getName());
+                    zos.putNextEntry(entry);
+                    int bytesRead;
+                    while ((bytesRead = bis.read(bytes)) != -1) {
+                        zos.write(bytes, 0, bytesRead);
+                    }
+                    bis.close();
+                    is1.close();
+                }
+            }
+
+            zos.closeEntry();
+            zos.flush();
+            baos.flush();
+            zos.close();
+            baos.close();
+        } catch (IOException e) {
+            log.error("exception" + e.getMessage());
+        }
+        return baos.toByteArray();
+    }
+
 
     public String getFileName(ProductSummary product) {
         return product.getName();

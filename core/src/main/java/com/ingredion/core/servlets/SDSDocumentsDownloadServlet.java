@@ -1,6 +1,7 @@
 package com.ingredion.core.servlets;
 
 import com.adobe.xfa.ut.StringUtils;
+import com.day.cq.dam.api.Asset;
 import com.day.cq.search.QueryBuilder;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -66,11 +67,11 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
                 region = new Region(regionName,regionName,regionName);
             }
             String productId = req.getParameter("productId");
-
+            List<String> assetIds =  new ArrayList<>();
             if (!productId.isEmpty()) {
                 ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
 
-                List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(product.getProductNumber());
+                List<Asset> sdsDocumentAssets = getSdsDocumentAssets(product.getProductNumber(), assetIds);
                 String fileName = getFileName(product);
                 //ZIP up the AEM DAM Assets
                 byte[] zip = getOutputStream(sdsDocumentAssets);
@@ -86,38 +87,41 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
         }
     }
 
-    private List<SdsAsset> getSdsDocumentAssets(String productNumber) {
-        List<SdsAsset> sdsDocumentAssets = new ArrayList<>();
+    private List<Asset> getSdsDocumentAssets(String productNumber, List<String> assetIds) {
+        List<Asset> sdsDocumentAssets = new ArrayList<>();
         if (!StringUtils.isEmpty(productNumber)) {
-            sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssets(productNumber));
+            sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssetList(productNumber, assetIds));
         }
         return sdsDocumentAssets;
     }
 
-    private byte[] getOutputStream(List<SdsAsset> sdsDocumentsList) {
+    public byte[] getOutputStream(List<Asset> technicalDocumentsList) {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         ZipOutputStream zos = new ZipOutputStream(baos);
-        byte bytes[] = new byte[2048];
+        byte[] bytes = new byte[2048];
         try {
-            for (SdsAsset sdsAsset : sdsDocumentsList) {
-                InputStream is1 = sdsAsset.getAsset().getOriginal().getStream();
-                BufferedInputStream bis = new BufferedInputStream(is1);
-                ZipEntry entry = new ZipEntry(sdsAsset.getName());
-                zos.putNextEntry(entry);
-                int bytesRead;
-                while ((bytesRead = bis.read(bytes)) != -1) {
-                    zos.write(bytes, 0, bytesRead);
+            if (technicalDocumentsList != null) {
+                for (Asset techDocsAsset : technicalDocumentsList) {
+                    InputStream is1 = techDocsAsset.getOriginal().getStream();
+                    BufferedInputStream bis = new BufferedInputStream(is1);
+                    ZipEntry entry = new ZipEntry(techDocsAsset.getName());
+                    zos.putNextEntry(entry);
+                    int bytesRead;
+                    while ((bytesRead = bis.read(bytes)) != -1) {
+                        zos.write(bytes, 0, bytesRead);
+                    }
+                    bis.close();
+                    is1.close();
                 }
-                zos.closeEntry();
-                bis.close();
-                is1.close();
             }
+
+            zos.closeEntry();
             zos.flush();
             baos.flush();
             zos.close();
             baos.close();
         } catch (IOException e) {
-            log.error("exception {}", e.getMessage());
+            log.error("exception" + e.getMessage());
         }
         return baos.toByteArray();
     }
