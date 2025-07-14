@@ -223,7 +223,7 @@ data:
           - type: set
             reqHeader: X-Cache-Key
             value:
-              var: json_cache_key
+              var: "set-cache-control-json-with-query"
           - type: set
             reqHeader: X-Cache-Control
             value: "public, max-age=1800"
