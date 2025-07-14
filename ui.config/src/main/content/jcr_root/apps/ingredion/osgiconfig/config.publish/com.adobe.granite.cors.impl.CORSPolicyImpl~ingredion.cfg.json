@@ -18,6 +18,10 @@
     "https://.*\\.aem\\.page",
     "https://.*\\.aem\\.live"
   ],
+  "exposedheaders": [
+    "Access-Control-Allow-Origin",
+    "Access-Control-Allow-Credentials"
+  ],
   "supportedheaders":[
     "Origin",
     "Accept",

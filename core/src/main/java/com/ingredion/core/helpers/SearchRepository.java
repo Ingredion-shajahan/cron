@@ -245,9 +245,14 @@ public class SearchRepository {
                     title = valueMap.get("productName", String.class);
                     resultObject.addProperty("heading", title);
                 }
-                if (valueMap.get("description", String.class) != null) {
-                    String description = "<p>" + valueMap.get("description", String.class).replaceAll("\\<.*?\\>", "").replaceAll("&#160;", " ") + "</p>";
-                    resultObject.addProperty("description", description);
+                if (valueMap.get(IngredionImporterConstants.DESCRIPTION_OVERRIDE, String.class) != null) {
+                    String description = valueMap.get(IngredionImporterConstants.DESCRIPTION_OVERRIDE, String.class);
+                    resultObject.addProperty(IngredionImporterConstants.DESCRIPTION, description);
+                } else if (valueMap.get(IngredionImporterConstants.DESCRIPTION, String.class) != null) {
+                    String description = "<p>" + valueMap.get(IngredionImporterConstants.DESCRIPTION, String.class).replaceAll("\\<.*?\\>", "").replaceAll("&#160;", " ") + "</p>";
+                    resultObject.addProperty(IngredionImporterConstants.DESCRIPTION, description);
+                }else{
+                    resultObject.addProperty(IngredionImporterConstants.DESCRIPTION, "<p></p>");
                 }
                 if (valueMap.get("id", String.class) != null) {
                     resultObject.addProperty("productId", valueMap.get("id", String.class));

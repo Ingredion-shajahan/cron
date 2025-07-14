@@ -11,7 +11,7 @@ Include conf.d/variables/custom.vars
 <VirtualHost *:80>
 	ServerName	"publish"
 	# Put names of which domains are used for your published site/content here
-	ServerAlias	 "*"
+	ServerAlias	 ".adobeaemcloud.com" "localhost"
 	# Use a document root that matches the one in conf.dispatcher.d/default.farm
 	DocumentRoot "${DOCROOT}"
 	# URI dereferencing algorithm is applied at Sling's level, do not decode parameters here
