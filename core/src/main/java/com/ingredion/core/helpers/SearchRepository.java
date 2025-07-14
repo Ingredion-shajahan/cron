@@ -269,38 +269,6 @@ public class SearchRepository {
                 resultObject.addProperty("documentsUrl", "/bin/ingredion-com/documents."+region.getName() +  ".view.json?productId="+valueMap.get("id", String.class));
                 resultObject.addProperty("productName",productName);
 
-             /*   if (req.getResourceResolver() != null && !StringUtils.isEmpty(cf.getPath())) {
-                    Resource childResource = req.getResourceResolver().getResource(page.getPath());
-                    Node childNode = null;
-                    if (childResource != null) {
-                        childNode = childResource.adaptTo(Node.class);
-                    }
-                    Node jcrContent = null;
-                    if (childNode != null) {
-                        jcrContent = childNode.getNode("jcr:content");
-                        NodeIterator childrenNodes = jcrContent.getNodes();
-                        while (childrenNodes.hasNext()) {
-                            Node next = childrenNodes.nextNode();
-                            if (next.hasProperty("sling:resourceType")) {
-                                String resourceType = next.getProperty("sling:resourceType").getString();
-                                if (resourceType.equalsIgnoreCase("ingredion-com/components/content/productDetailHeader")) {
-                                    if (next.hasProperty("solvesFor")) {
-                                        resultObject.addProperty("solvesFor", next.getProperty("solvesFor").getString());
-                                        resultObject.addProperty("solvesForLabel", i18n.get("Solves For"));
-                                    }
-                                    if (next.hasProperty("heading")) {
-                                        title = next.getProperty("heading").getString();
-                                        resultObject.addProperty("heading", title);
-                                    }
-                                    if (next.hasProperty("description")) {
-                                        resultObject.addProperty("description", next.getProperty("description").getString());
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }*/
-
                 if (StringUtils.isNotEmpty(valueMap.get("id", String.class))) {
                     String productId = valueMap.get("id", String.class);
                     ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
