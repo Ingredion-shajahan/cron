@@ -230,21 +230,6 @@ data:
       
   responseTransformations:
     rules:
-      - name: prevent-crawling-and-cache
-        when:
-          allOf:
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: ".*"
-        actions:
-          - type: set
-            respHeader: X-Robots-Tag
-            value: "noindex, nofollow, noarchive, nosnippet, noimageindex"
-          # - type: set
-          #   respHeader: Cache-Control
-          #   value: "no-store, no-cache, must-revalidate"
-      
       - name: set-cache-control-json
         when:
           allOf:
@@ -253,7 +238,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/content/ingredion-com.*\\.json($|\\?)"
+              matches: "^/content/ingredion-com.*\.json($|\?)"
         actions:
           - type: set
             respHeader: Surrogate-Control
@@ -270,7 +255,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/content/ingredion-com.*\\.json"
+              matches: "^/content/ingredion-com.*\.json"
             - reqProperty: queryString
               matches: ".+"
         actions:
@@ -283,6 +268,20 @@ data:
           - type: set
             respHeader: Vary
             value: "Accept-Encoding"
+      - name: prevent-crawling-and-cache
+        when:
+          allOf:
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: ".*"
+        actions:
+          - type: set
+            respHeader: X-Robots-Tag
+            value: "noindex, nofollow, noarchive, nosnippet, noimageindex"
+          # - type: set
+          #   respHeader: Cache-Control
+          #   value: "no-store, no-cache, must-revalidate"
       - name: debug-header
         when:
           reqProperty: path
