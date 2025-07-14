@@ -7,7 +7,7 @@
         cq:lastModifiedBy="admin"
         cq:template="/libs/cq/workflow/templates/model"
         jcr:primaryType="cq:PageContent"
-        jcr:title="Brand Portal - Bulk Activation"
+        jcr:title="Bulk Activation"
         sling:resourceType="cq/workflow/components/pages/model"
         lastSynced="{Date}2025-05-16T10:55:35.895+05:30">
         <flow
@@ -23,8 +23,8 @@
                 sling:resourceType="cq/workflow/components/model/process">
                 <metaData
                     jcr:primaryType="nt:unstructured"
-                    PROCESS="com.tmh.core.workflow.BrandPortalActivationProcess"
-                    PROCESS_ARGS="publishAgent=bpdistributionagent0,assetPath=0"
+                    PROCESS="com.ingredion.core.workflow.BulkAssetActivation"
+                    PROCESS_ARGS="publishAgent=publish,assetPath=1"
                     PROCESS_AUTO_ADVANCE="true"/>
             </process>
         </flow>

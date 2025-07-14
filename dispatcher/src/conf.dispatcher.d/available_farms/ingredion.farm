@@ -111,12 +111,6 @@
 			"Expires"
 			"Last-Modified"
 			"X-Content-Type-Options"
-			"Access-Control-Allow-Origin"
-			"Access-Control-Expose-Headers"
-			"Access-Control-Max-Age"
-			"Access-Control-Allow-Credentials"
-			"Access-Control-Allow-Methods"
-			"Access-Control-Allow-Headers"
 		}
 		# A grace period defines the number of seconds a stale, auto-invalidated
 		# resource may still be served from the cache after the last activation
