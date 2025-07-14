@@ -220,7 +220,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         }
         
         List<Product> products = regionSharePointServices.getProducts();
-        List<DocumentType> documentTypes = regionSharePointServices.getDocumentTypes();
+       List<DocumentType> documentTypes = regionSharePointServices.getDocumentTypes();
         if (regionFolder != null) {
             String PROPERTY_PRODUCTIDS = "jcr:content/metadata/ingredion:productIds";
             String PATH_TECHDOC = regionFolder.getPath();
@@ -260,6 +260,77 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
         return technicalDocumentAssets;
     }
+    @Override
+    public List<Asset> getTechnicalDocuments(final Region region, Integer productId, List<String> assetIds) {
+        resourceResolver.refresh();
+        Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
+      List<Asset> assets = new ArrayList<>();
+        IngredionSharePointService regionSharePointServices = null;
+        for (IngredionSharePointService sharePointService : sharePointServices) {
+            LOG.info("Region name {}", sharePointService.getRegion().getName());
+            if(region.getName().equals(sharePointService.getRegion().getName())){
+                regionSharePointServices = sharePointService;
+                break;
+            }
+        }
+        List<String> documentTypes = regionSharePointServices.getDocumentTypes().stream().map(d->d.getDisplayName()).collect(Collectors.toList());
+
+        if (regionFolder != null) {
+            String PROPERTY_PRODUCTIDS = "jcr:content/metadata/ingredion:productIds";
+            String PATH_TECHDOC = regionFolder.getPath();
+            String PRODUCT_ID = String.valueOf(productId);
+
+            Map<String, String> predicates = new HashMap<>();
+            predicates.put("path", PATH_TECHDOC);
+            predicates.put("type", "dam:Asset");
+            predicates.put("property", "jcr:content/metadata/ingredion:productIds");
+            predicates.put("property.value", String.valueOf(productId));
+
+            if (assetIds != null && !assetIds.isEmpty()) {
+                int i = 1;
+                for (String doc : assetIds) {
+                    if (assetIds.size() == 1) {
+                        predicates.put("1_property", "jcr:content/metadata/ingredion:id");
+                        predicates.put("1_property.value", doc);
+                    } else {
+                        predicates.put("1_group." + i + "_property", "jcr:content/metadata/ingredion:id");
+                        predicates.put("1_group." + i + "_property.value", doc);
+                        predicates.put("1_group.p.or", "true");
+                    }
+                    i = i + 1;
+                }
+            }
+            LOG.info("Query generated for getTechnicalDocuments() --- {}", predicates);
+
+            Query query = queryBuilder.createQuery(PredicateGroup.create(predicates), resourceResolver.adaptTo(Session.class));
+            query.setStart(0);
+            query.setHitsPerPage(100);
+            SearchResult searchResult = query.getResult();
+
+            LOG.info("-------query printing for TECHDOC {}", query);
+            LOG.info("---------------searchResult.getHits().size() for TECHDOC {}", searchResult.getHits().size());
+
+            for (Hit hit : searchResult.getHits()) {
+                try {
+                    String path = hit.getPath();
+                    LOG.info("-------path printing for TECHDOC {}", path);
+                    Resource rs = resourceResolver.getResource(path);
+                    Asset asset = rs.adaptTo(Asset.class);
+                    Map<String, Object> metadataProperties = getMetadataProperties(asset);
+                    Object docTypeObj = metadataProperties.getOrDefault(PROPERTY_DOCUMENT_TYPE_ID, "");
+                    String docType = docTypeObj != null ? docTypeObj.toString() : "";
+                    if(null != asset && documentTypes.contains(docType)){
+                        assets.add(asset);
+                    }
+                } catch (Exception e) {
+                    LOG.error("Error processing technical document hit at path {}",
+                            e.getMessage(), e);
+                }
+            }
+        }
+
+        return assets;
+    }
 
     @Override
     public List<SdsAsset> getSdsAssets() {
@@ -282,7 +353,62 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         return assets;
     }
 
+    @Override
+    public List<Asset> getSdsAssetList(String productNumber, List<String> assetIds) {
+        List<Asset> assets = new ArrayList<>();
 
+        if (productNumber != null && !productNumber.isEmpty()) {
+            String PROPERTY_PRODUCTNUMBER = "jcr:content/metadata/ingredion:productNumber";
+            Map<String, String> predicates = new HashMap<>();
+
+            predicates.put("path", PATH_SDS);
+            predicates.put("type", "dam:Asset");
+            predicates.put("property", PROPERTY_PRODUCTNUMBER);
+            predicates.put("property.value", productNumber);
+            if (assetIds != null && !assetIds.isEmpty()) {
+                int i = 1;
+                for (String doc : assetIds) {
+                    if (assetIds.size() == 1) {
+                        predicates.put("1_property", "jcr:content/metadata/ingredion:id");
+                        predicates.put("1_property.value", doc);
+                    } else {
+                        predicates.put("1_group." + i + "_property", "jcr:content/metadata/ingredion:id");
+                        predicates.put("1_group." + i + "_property.value", doc);
+                        predicates.put("1_group.p.or", "true");
+                    }
+                    i = i + 1;
+                }
+            }
+
+            Query query = queryBuilder.createQuery(PredicateGroup.create(predicates), resourceResolver.adaptTo(Session.class));            query.setStart(0);
+            query.setHitsPerPage(100);
+            SearchResult searchResult = query.getResult();
+
+            LOG.info("----query  for getSdsAssetList{}", predicates);
+            LOG.info("----query printing for SDS{}", query);
+            LOG.info("---------------searchResult.getHits().size() for SDS{}", searchResult.getHits().size());
+
+            for (Hit hit : searchResult.getHits()) {
+                String path = null;
+                try {
+                    path = hit.getPath();
+                } catch (RepositoryException e) {
+                    throw new RuntimeException(e);
+                }
+                String newPath = path.replace("/jcr:content/metadata", "");
+                LOG.debug("-------path printing for SDS{}-- newpath printing SDS-{} ", path, newPath);
+                Resource rs = resourceResolver.getResource(newPath);
+                if (rs != null) {
+                    Asset asset = rs.adaptTo(Asset.class);
+                    if (asset != null) {
+                        assets.add(asset);
+                    }
+                }
+            }
+        }
+
+        return assets;
+    }
 
     @Override
     public List<SdsAsset> getSdsAssets(String productNumber) {

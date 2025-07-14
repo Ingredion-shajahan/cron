@@ -11,7 +11,7 @@ Include conf.d/variables/custom.vars
 <VirtualHost *:80>
 	ServerName	"publish"
 	# Put names of which domains are used for your published site/content here
-	ServerAlias	 ".adobeaemcloud.com" "localhost"
+	ServerAlias	 "localhost" "127.0.0.1" "*.adobeaemcloud.com"
 	# Use a document root that matches the one in conf.dispatcher.d/default.farm
 	DocumentRoot "${DOCROOT}"
 	# URI dereferencing algorithm is applied at Sling's level, do not decode parameters here
@@ -57,4 +57,19 @@ Include conf.d/variables/custom.vars
 		RewriteEngine	on
 		Include conf.d/rewrites/rewrite.rules
 	</IfModule>
+    <LocationMatch "^/bin/ingredion-com/.*.json$">
+        Header set Cache-Control "max-age=300,stale-while-revalidate=3600" "expr=%{REQUEST_STATUS} < 400"
+        Header set Surrogate-Control "stale-while-revalidate=43200,stale-if-error=43200" "expr=%{REQUEST_STATUS} < 400"
+        Header set Age 0
+    </LocationMatch>
+    <LocationMatch "^/bin/ingredion-com/.*.zip$">
+        Header set Cache-Control "max-age=300,stale-while-revalidate=3600" "expr=%{REQUEST_STATUS} < 400"
+        Header set Surrogate-Control "stale-while-revalidate=43200,stale-if-error=43200" "expr=%{REQUEST_STATUS} < 400"
+        Header set Age 0
+    </LocationMatch>
+    # Images/Video from DAM: cache mutable resources for max 24h on CDN and background refresh after 12h to avoid MISS
+    <LocationMatch "^/content/dam/.*\.(?i:jpe?g|gif|js|mov|mp4|png|svg|txt|zip|ico|webp|pdf)$">
+        Header set Cache-Control "max-age=43200,stale-while-revalidate=43200,stale-if-error=43200" "expr=%{REQUEST_STATUS} < 400"
+        Header set Age 0
+    </LocationMatch>
 </VirtualHost>

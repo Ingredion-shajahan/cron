@@ -16,7 +16,8 @@
   ],
   "alloworiginregexp":[
     "https://.*\\.aem\\.page",
-    "https://.*\\.aem\\.live"
+    "https://.*\\.aem\\.live",
+    "http://localhost:.*"
   ],
   "exposedheaders": [
     "Access-Control-Allow-Origin",

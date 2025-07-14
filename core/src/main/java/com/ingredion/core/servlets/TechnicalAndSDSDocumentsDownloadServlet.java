@@ -1,5 +1,6 @@
 package com.ingredion.core.servlets;
 
+import com.day.cq.dam.api.Asset;
 import com.day.cq.search.QueryBuilder;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.product.ProductManager;
@@ -70,11 +71,12 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
 
             if (!productId.isEmpty()) {
                 ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
-               List<TechnicalDocumentAsset> technicalDocumentAssets = getTechnicalDocumentAssets(region, Integer.parseInt(productId));
-                List<SdsAsset> sdsDocumentAssets = getSdsDocumentAssets(product.getProductNumber());
+                List<Asset> documentList = new ArrayList<>();
+                documentList.addAll(getTechnicalDocumentAssets(region, Integer.parseInt(productId)));
+                documentList.addAll(getSdsDocumentAssets(product.getProductNumber()));
                 String fileName = product.getName();
                 //ZIP up the AEM DAM Assets
-                byte[] zip = getOutputStream(technicalDocumentAssets, sdsDocumentAssets);
+                byte[] zip = getOutputStream(documentList);
                 ServletOutputStream sos = resp.getOutputStream();
                 resp.setContentType("application/zip");
                 resp.setHeader("Content-Disposition", "attachment;filename=" + fileName + ".zip");
@@ -87,21 +89,54 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
         }
     }
 
-    private List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region, Integer productId) {
-        List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
+    private List<Asset> getTechnicalDocumentAssets(Region region, Integer productId) {
+        List<String> assetIds = new ArrayList<>();
+        List<Asset> technicalDocumentAssets = new ArrayList<>();
         if (region != null && productId != null) {
-            technicalDocumentAssets = assetManager.getTechnicalDocumentAssets(region, productId);
+            technicalDocumentAssets = assetManager.getTechnicalDocuments(region, productId,assetIds);
         }
         return technicalDocumentAssets;
     }
 
-    private List<SdsAsset> getSdsDocumentAssets(String productNumber) {
-        List<SdsAsset> sdsDocumentAssets = new ArrayList<>();
+    private List<Asset> getSdsDocumentAssets(String productNumber) {
+        List<String> assetIds = new ArrayList<>();
+        List<Asset> sdsDocumentAssets = new ArrayList<>();
         if (!StringUtils.isEmpty(productNumber)) {
-            sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssets(productNumber));
+            sdsDocumentAssets = new ArrayList<>(assetManager.getSdsAssetList(productNumber, assetIds));
         }
         return sdsDocumentAssets;
     }
+    public byte[] getOutputStream(List<Asset> technicalDocumentsList) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ZipOutputStream zos = new ZipOutputStream(baos);
+        byte[] bytes = new byte[2048];
+        try {
+            if (technicalDocumentsList != null) {
+                for (Asset techDocsAsset : technicalDocumentsList) {
+                    InputStream is1 = techDocsAsset.getOriginal().getStream();
+                    BufferedInputStream bis = new BufferedInputStream(is1);
+                    ZipEntry entry = new ZipEntry(techDocsAsset.getName());
+                    zos.putNextEntry(entry);
+                    int bytesRead;
+                    while ((bytesRead = bis.read(bytes)) != -1) {
+                        zos.write(bytes, 0, bytesRead);
+                    }
+                    bis.close();
+                    is1.close();
+                }
+            }
+
+            zos.closeEntry();
+            zos.flush();
+            baos.flush();
+            zos.close();
+            baos.close();
+        } catch (IOException e) {
+            log.error("exception" + e.getMessage());
+        }
+        return baos.toByteArray();
+    }
+
 
     private byte[] getOutputStream(List<TechnicalDocumentAsset> technicalDocumentsList, List<SdsAsset> sdsDocumentsList) {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
