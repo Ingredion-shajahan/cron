@@ -263,8 +263,8 @@ public class SearchRepository {
                 }
                 resultObject.addProperty("primaryCtaLabel", "Add Sample");
                 resultObject.addProperty("secondaryCtaLabel", "Learn More");
-                String productName = title.replace(" - ", " ").replaceAll("[^a-zA-Z0-9 ]+", "");
-                resultObject.addProperty("secondaryCtaUrl", productName.replaceAll(" ", "-").toLowerCase());
+                String productName = title.replace(" - ", " ").replaceAll("[^a-zA-Z0-9 ]+", "").replaceAll(" ", "-").toLowerCase();
+                resultObject.addProperty("secondaryCtaUrl", productName);
                 resultObject.addProperty("baseUrl", "/bin/ingredion-com/documents-download."+region.getName() + ".download.zip?documentType=all&productId="+valueMap.get("id", String.class));
                 resultObject.addProperty("documentsUrl", "/bin/ingredion-com/documents."+region.getName() +  ".view.json?productId="+valueMap.get("id", String.class));
                 resultObject.addProperty("productName",productName);
