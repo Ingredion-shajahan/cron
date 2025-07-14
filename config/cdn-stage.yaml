@@ -238,15 +238,15 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/content/ingredion-com.*\.json($|\?)"
+              matches: "^/content/ingredion-com.*\\.json($|\\?)"
         actions:
           - type: set
             respHeader: Surrogate-Control
-            # cache for 30 minutes
             value: "public,max-age=1800"
           - type: set
             respHeader: Cache-Control
             value: "public, max-age=1800, s-maxage=1800"
+
       - name: set-cache-control-json-with-query
         when:
           allOf:
@@ -255,7 +255,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/content/ingredion-com.*\.json"
+              matches: "^/content/ingredion-com.*\\.json"
             - reqProperty: queryString
               matches: ".+"
         actions:
@@ -268,6 +268,7 @@ data:
           - type: set
             respHeader: Vary
             value: "Accept-Encoding"
+
       - name: prevent-crawling-and-cache
         when:
           allOf:
@@ -282,10 +283,11 @@ data:
           # - type: set
           #   respHeader: Cache-Control
           #   value: "no-store, no-cache, must-revalidate"
+
       - name: debug-header
         when:
           reqProperty: path
-          matches: .*
+          matches: ".*"
         actions:
           - type: set
             respHeader: X-CDN-version
