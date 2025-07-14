@@ -12,6 +12,7 @@ import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.sds.services.SdsLocaleService;
 import com.ingredion.core.services.taxonomy.models.Product;
 import com.ingredion.core.services.taxonomy.models.ProductContentFragment;
+import com.ingredion.core.services.taxonomy.models.ProductSummary;
 import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.util.IngredionConstants;
 import org.apache.commons.lang3.StringUtils;
@@ -57,8 +58,8 @@ public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
     @Reference
     QueryBuilder queryBuilder;
 
-    Product product;
 
+    ProductSummary productSummary;
     @Override
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {
@@ -73,15 +74,10 @@ public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
             List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
             List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
             if (!StringUtils.isEmpty(productId)) {
-                int productIdInInt = Integer.parseInt(productId);
-                List<ProductContentFragment> productPageList = productPageManager.getProductPages(region);
-                product = productPageList.stream()
-                        .filter(product -> product.getProduct().getId().equals(productIdInInt))
-                        .findAny()
-                        .orElse(null).getProduct();
+                productSummary = productPageManager.getProduct(region.getName(), productId, queryBuilder, req);
                 IngredientAssets ingredientAssets = new IngredientAssets();
                 technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, Integer.parseInt(productId));
-                sdsAssetsViewList = ingredientAssets.getSdsAssetsViewList(assetManager, product.getProductNumber(), sdsLocaleService);
+                sdsAssetsViewList = ingredientAssets.getSdsAssetsViewList(assetManager, productSummary.getProductNumber(), sdsLocaleService);
             }
             JsonObject documentsListJsonObject = new JsonObject();
             resp.setContentType("application/json");

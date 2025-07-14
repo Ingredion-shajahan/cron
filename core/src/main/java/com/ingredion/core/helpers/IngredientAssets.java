@@ -139,7 +139,6 @@ public class IngredientAssets {
                     BufferedInputStream bis = new BufferedInputStream(is1);
                     ZipEntry entry = new ZipEntry(techDocsAsset.getName());
                     zos.putNextEntry(entry);
-                    techDocsAsset.getAsset().getOriginal().getStream();
                     int bytesRead;
                     while ((bytesRead = bis.read(bytes)) != -1) {
                         zos.write(bytes, 0, bytesRead);

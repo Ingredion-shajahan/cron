@@ -94,13 +94,14 @@ public class ProductManagerImpl implements ProductManager {
         Map<String, String> predicates = new HashMap<>();
         predicates.put("path", productsCfPath);
         predicates.put("type", "dam:Asset");
+        predicates.put("contentfragment", "true");
+        predicates.put("property", "jcr:content/data/cq:model");
+        predicates.put("property.value", "/conf/ingredion/pdp/settings/dam/cfm/models/products");
         if (id != null && !id.trim().isEmpty()) {
             predicates.put("property", "jcr:content/data/master/id");
             predicates.put("property.value", id);
             predicates.put("p.limit", "1");
         } else {
-            predicates.put("property", "jcr:content/contentFragment");
-            predicates.put("property.value", "true");
             predicates.put("p.limit", "-1");
         }
         LOG.info("Query generated for getProduct() --- {}", predicates);
