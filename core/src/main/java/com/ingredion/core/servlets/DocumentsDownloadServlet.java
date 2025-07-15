@@ -81,7 +81,6 @@ public class DocumentsDownloadServlet extends SlingSafeMethodsServlet {
                 }
             }
             if (!StringUtils.isEmpty(productId)){
-                int productIdInInt = Integer.parseInt(productId);
                 productSummary = productPageManager.getProduct(region.getName(), productId, queryBuilder, req);
                 fileName = ingredientAssets.getFileName(productSummary);
             }
@@ -93,14 +92,12 @@ public class DocumentsDownloadServlet extends SlingSafeMethodsServlet {
                 zip = ingredientAssets.getOutputStream(documentList);
             } else if(productSummary!=null && assetsList.size()>0 && documentType.equalsIgnoreCase("technical")) {
                 // download technical documents
-                List<Asset> technicalDocumentAssets = new ArrayList<>();
-                technicalDocumentAssets = ingredientAssets.getSelectedTechnicalDocuments(assetManager, assetsList, region, Integer.parseInt(productId));
+                List<Asset> technicalDocumentAssets = ingredientAssets.getSelectedTechnicalDocuments(assetManager, assetsList, region, Integer.parseInt(productId));
                 zip = ingredientAssets.getOutputStream(technicalDocumentAssets);
             }
             else if(productSummary!=null && assetsList.size()>0 && documentType.equalsIgnoreCase("sds")) {
                 //download SDS documents
-                List<Asset> sdsDocumentAssets = new ArrayList<>();
-                sdsDocumentAssets = ingredientAssets.getSelectedSdsDocuments(assetManager, assetsList, productSummary.getProductNumber());
+                List<Asset> sdsDocumentAssets = ingredientAssets.getSelectedSdsDocuments(assetManager, assetsList, productSummary.getProductNumber());
                 zip = ingredientAssets.getOutputStream(sdsDocumentAssets);
             }
             //ZIP up the AEM DAM Assets
