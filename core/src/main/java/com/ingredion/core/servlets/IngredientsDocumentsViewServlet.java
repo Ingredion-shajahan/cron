@@ -45,7 +45,7 @@ import java.util.List;
 public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
 
     private static final long serialVersionUID = 1L;
-    protected final Logger log = LoggerFactory.getLogger(IngredientsDocumentsViewServlet.class);
+    private static final Logger log = LoggerFactory.getLogger(IngredientsDocumentsViewServlet.class);
     public static final String PATH = "/bin/ingredion-com/documents";
     @Reference
     private transient ProductManager productPageManager;

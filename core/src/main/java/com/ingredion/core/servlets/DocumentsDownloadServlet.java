@@ -40,7 +40,7 @@ import java.util.List;
 )
 public class DocumentsDownloadServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
-    protected final Logger log = LoggerFactory.getLogger(DocumentsDownloadServlet.class);
+    private static final Logger log = LoggerFactory.getLogger(DocumentsDownloadServlet.class);
 
     public static final String PATH = "/bin/ingredion-com/documents-download";
 
