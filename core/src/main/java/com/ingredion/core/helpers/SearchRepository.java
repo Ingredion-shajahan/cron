@@ -1,6 +1,7 @@
 package com.ingredion.core.helpers;
 
 import com.day.cq.dam.api.Asset;
+import com.day.cq.dam.api.DamConstants;
 import com.day.cq.search.PredicateGroup;
 import com.day.cq.search.Query;
 import com.day.cq.search.QueryBuilder;
@@ -141,7 +142,7 @@ public class SearchRepository {
             return null;
         }
         predicate.put("path", ingredientSearchBuilder.getIngredientSearchPath());
-        predicate.put("type", "dam:Asset");
+        predicate.put("type", DamConstants.NT_DAM_ASSET);
         predicate.put("contentfragment", "true");
         predicate.put("property", "jcr:content/data/cq:model");
         predicate.put("property.value", "/conf/ingredion/pdp/settings/dam/cfm/models/products");
@@ -218,7 +219,7 @@ public class SearchRepository {
         Query query = queryBuilder.createQuery(PredicateGroup.create(predicate), session);
 
         if (ingredientSearchBuilder.getPageNumber() > 0 && ingredientSearchBuilder.getPageSize() > 0) {
-            query.setStart((ingredientSearchBuilder.getPageNumber() - 1) * ingredientSearchBuilder.getPageSize());
+            query.setStart((long) (ingredientSearchBuilder.getPageNumber() - 1) * ingredientSearchBuilder.getPageSize());
             query.setHitsPerPage(ingredientSearchBuilder.getPageSize());
         }
 
@@ -436,7 +437,7 @@ public class SearchRepository {
         predicate.put("group.p.or", "true");
         predicate.put("group.1_path", documentSearchBuilder.getResourceSearchPath1());
         predicate.put("group.2_path", documentSearchBuilder.getResourceSearchPath2());
-        predicate.put("type", "dam:Asset");
+        predicate.put("type", DamConstants.NT_DAM_ASSET);
         if (!countOnly) {
             predicate.put("p.facets", "true");
         } else {
@@ -482,7 +483,7 @@ public class SearchRepository {
         Session session = req.getResourceResolver().adaptTo(Session.class);
         Query query = queryBuilder.createQuery(PredicateGroup.create(predicate), session);
         if (documentSearchBuilder.getPageNumber() > 0 && documentSearchBuilder.getPageSize() > 0) {
-            query.setStart((documentSearchBuilder.getPageNumber() - 1) * documentSearchBuilder.getPageSize());
+            query.setStart((long) (documentSearchBuilder.getPageNumber() - 1) * documentSearchBuilder.getPageSize());
             query.setHitsPerPage(documentSearchBuilder.getPageSize());
         }
 
@@ -584,7 +585,7 @@ public class SearchRepository {
         if (StringUtils.equals(searchText, "*")) {
             return StringUtils.EMPTY;
         }
-        return StringUtils.replaceAll(searchText, " ", "+");
+        return searchText.replaceAll(" ", "+");
     }
 
     private String getEncodedString(String string) {

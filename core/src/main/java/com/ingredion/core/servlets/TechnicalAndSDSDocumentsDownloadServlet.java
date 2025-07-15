@@ -7,6 +7,7 @@ import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.taxonomy.models.*;
 import com.ingredion.core.util.IngredionConstants;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.jackrabbit.vault.packaging.JcrPackage;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.HttpConstants;
@@ -77,7 +78,7 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
                 //ZIP up the AEM DAM Assets
                 byte[] zip = getOutputStream(documentList);
                 ServletOutputStream sos = resp.getOutputStream();
-                resp.setContentType("application/zip");
+                resp.setContentType(JcrPackage.MIME_TYPE);
                 resp.setHeader("Content-Disposition", "attachment;filename=" + fileName + ".zip");
                 // Write bytes to tmp file.
                 sos.write(zip);

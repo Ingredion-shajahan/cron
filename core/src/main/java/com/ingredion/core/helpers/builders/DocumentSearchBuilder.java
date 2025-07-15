@@ -26,8 +26,8 @@ public class DocumentSearchBuilder {
 		this.pageSize = pageSize;
 		this.resourceSearchPath1 = resourceSearchPath1;
 		this.resourceSearchPath2 = resourceSearchPath2;
-		this.appliedFacetsJsonList = appliedFacetsJsonList;
-		this.documentTypeList = documentTypeList;
+		this.appliedFacetsJsonList = List.copyOf(appliedFacetsJsonList);
+		this.documentTypeList = List.copyOf(documentTypeList);
 	}
 
 	public String getDocumentCategory() {
@@ -87,18 +87,18 @@ public class DocumentSearchBuilder {
 	}
 
 	public List<AppliedFacets> getAppliedFacetsJsonList() {
-		return appliedFacetsJsonList;
+		return List.copyOf(appliedFacetsJsonList);
 	}
 
 	public void setAppliedFacetsJsonList(List<AppliedFacets> appliedFacetsJsonList) {
-		this.appliedFacetsJsonList = appliedFacetsJsonList;
+		this.appliedFacetsJsonList = List.copyOf(appliedFacetsJsonList);
 	}
 
 	public List<String> getDocumentTypeList() {
-		return documentTypeList;
+		return List.copyOf(documentTypeList);
 	}
 
 	public void setDocumentTypeList(List<String> documentTypeList) {
-		this.documentTypeList = documentTypeList;
+		this.documentTypeList = List.copyOf(documentTypeList);
 	}
 }
