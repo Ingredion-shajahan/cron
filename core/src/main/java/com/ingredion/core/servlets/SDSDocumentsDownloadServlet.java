@@ -67,7 +67,7 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
             }
             String productId = req.getParameter("productId");
             List<String> assetIds =  new ArrayList<>();
-            if (!productId.isEmpty()) {
+            if (!productId.isEmpty() && Objects.nonNull(region)) {
                 ProductSummary product = productPageManager.getProduct(Objects.requireNonNull(region.getName()), productId, queryBuilder, req );
 
                 List<Asset> sdsDocumentAssets = getSdsDocumentAssets(product.getProductNumber(), assetIds);

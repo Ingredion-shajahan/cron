@@ -74,7 +74,7 @@ public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
             String productId = req.getParameter("productId");
             List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
             List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
-            if (!StringUtils.isEmpty(productId)) {
+            if (!StringUtils.isEmpty(productId) && Objects.nonNull(region)) {
                 productSummary = productPageManager.getProduct(Objects.requireNonNull(region.getName()), productId, queryBuilder, req);
                 IngredientAssets ingredientAssets = new IngredientAssets();
                 technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, Integer.parseInt(productId));

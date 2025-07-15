@@ -68,7 +68,7 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
 
             String productId = req.getParameter("productId");
 
-            if (!productId.isEmpty()) {
+            if (!productId.isEmpty() && Objects.nonNull(region)) {
                 ProductSummary product = productPageManager.getProduct(Objects.requireNonNull(region.getName()), productId, queryBuilder, req );
                 List<Asset> documentList = new ArrayList<>();
                 documentList.addAll(getTechnicalDocumentAssets(region, Integer.parseInt(productId)));

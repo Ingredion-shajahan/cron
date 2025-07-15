@@ -81,7 +81,7 @@ public class DocumentsDownloadServlet extends SlingSafeMethodsServlet {
                     assetsList.add(s);
                 }
             }
-            if (!StringUtils.isEmpty(productId)){
+            if (!StringUtils.isEmpty(productId) && Objects.nonNull(region)){
                 productSummary = productPageManager.getProduct(Objects.requireNonNull(region.getName()), productId, queryBuilder, req);
                 fileName = ingredientAssets.getFileName(productSummary);
             }
