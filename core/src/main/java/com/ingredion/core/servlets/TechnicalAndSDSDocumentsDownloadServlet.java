@@ -42,19 +42,17 @@ import java.util.zip.ZipOutputStream;
 )
 public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
-    protected final Logger log = LoggerFactory.getLogger(this.getClass());
+    protected final Logger log = LoggerFactory.getLogger(TechnicalAndSDSDocumentsDownloadServlet.class);
 
     public static final String PATH = "/bin/ingredion-com/techDoc";
 
     @Reference
-    ProductManager productPageManager;
+    private transient ProductManager productPageManager;
 
     @Reference
-    IngredionAssetManager assetManager;
+    private transient IngredionAssetManager assetManager;
     @Reference
-    QueryBuilder queryBuilder;
-
-    Product product;
+    private transient QueryBuilder queryBuilder;
 
     @Override
     protected void doGet(final SlingHttpServletRequest req,

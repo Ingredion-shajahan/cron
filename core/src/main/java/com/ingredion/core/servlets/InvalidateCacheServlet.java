@@ -5,6 +5,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpHost;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.HttpClient;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.message.BasicHttpRequest;
 import org.apache.sling.api.SlingHttpServletRequest;
@@ -40,7 +42,7 @@ public class InvalidateCacheServlet extends SlingSafeMethodsServlet {
     public static final String PATH = "/bin/ingredion-com/cache/invalidate";
     private static final String PUBLISH_AGENT = "publish";
     @Reference
-    private Distributor distributor;
+    private transient Distributor distributor;
 
     @Override
     protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response)
@@ -95,8 +97,15 @@ public class InvalidateCacheServlet extends SlingSafeMethodsServlet {
         String PURGE_KEY = request.getParameter("purgeKey");
         String METHOD_PURGE = "PURGE";
 
+        int timeout = 120;
+        RequestConfig config = RequestConfig.custom()
+                .setConnectTimeout(timeout * 1000)
+                .setConnectionRequestTimeout(timeout * 1000)
+                .setSocketTimeout(timeout * 1000).build();
+        CloseableHttpClient httpclient =
+                HttpClientBuilder.create().setDefaultRequestConfig(config).build();
+
         HttpHost host = new HttpHost(CDN_PUBLISH_HOST,443,"https");
-        HttpClient httpclient = HttpClientBuilder.create().build();
 
         BasicHttpRequest purgeRequest = new BasicHttpRequest(METHOD_PURGE, path);
         purgeRequest.addHeader("x-aem-purge-key", PURGE_KEY);

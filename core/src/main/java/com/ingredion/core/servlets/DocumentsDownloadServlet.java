@@ -40,22 +40,22 @@ import java.util.List;
 )
 public class DocumentsDownloadServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
-    protected final Logger log = LoggerFactory.getLogger(this.getClass());
+    protected final Logger log = LoggerFactory.getLogger(DocumentsDownloadServlet.class);
 
     public static final String PATH = "/bin/ingredion-com/documents-download";
 
     @Reference
-    ProductManager productPageManager;
+    private transient ProductManager productPageManager;
     @Reference
-    QueryBuilder queryBuilder;
+    private transient QueryBuilder queryBuilder;
 
 
     @Reference
-    IngredionAssetManager assetManager;
+    private transient IngredionAssetManager assetManager;
 
-    ProductSummary productSummary;
+    private transient ProductSummary productSummary;
 
-    IngredientAssets ingredientAssets = new IngredientAssets();
+    private transient IngredientAssets ingredientAssets = new IngredientAssets();
 
     @Override
     protected void doGet(final SlingHttpServletRequest req,

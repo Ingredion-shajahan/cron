@@ -45,21 +45,21 @@ import java.util.List;
 public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
 
     private static final long serialVersionUID = 1L;
-    protected final Logger log = LoggerFactory.getLogger(this.getClass());
+    protected final Logger log = LoggerFactory.getLogger(IngredientsDocumentsViewServlet.class);
     public static final String PATH = "/bin/ingredion-com/documents";
     @Reference
-    ProductManager productPageManager;
+    private transient ProductManager productPageManager;
 
     @Reference
-    IngredionAssetManager assetManager;
+    private transient IngredionAssetManager assetManager;
 
     @Reference
-    SdsLocaleService sdsLocaleService;
+    private transient SdsLocaleService sdsLocaleService;
     @Reference
-    QueryBuilder queryBuilder;
+    private transient QueryBuilder queryBuilder;
 
 
-    ProductSummary productSummary;
+    private transient ProductSummary productSummary;
     @Override
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {

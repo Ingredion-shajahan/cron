@@ -43,18 +43,16 @@ import java.util.zip.ZipOutputStream;
 
 public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
-    protected final Logger log = LoggerFactory.getLogger(this.getClass());
+    protected final Logger log = LoggerFactory.getLogger(SDSDocumentsDownloadServlet.class);
 
     public static final String PATH = "/bin/ingredion-com/sdsAssets";
     @Reference
-    ProductManager productPageManager;
+    private transient ProductManager productPageManager;
     @Reference
-    QueryBuilder queryBuilder;
+    private transient QueryBuilder queryBuilder;
 
     @Reference
-    IngredionAssetManager assetManager;
-
-    Product product;
+    private transient IngredionAssetManager assetManager;
 
     @Override
     protected void doGet(final SlingHttpServletRequest req,
