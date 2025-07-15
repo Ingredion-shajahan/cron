@@ -31,6 +31,7 @@ import javax.servlet.Servlet;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Component(
         service = Servlet.class,
@@ -45,21 +46,21 @@ import java.util.List;
 public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
 
     private static final long serialVersionUID = 1L;
-    protected final Logger log = LoggerFactory.getLogger(this.getClass());
+    private static final Logger log = LoggerFactory.getLogger(IngredientsDocumentsViewServlet.class);
     public static final String PATH = "/bin/ingredion-com/documents";
     @Reference
-    ProductManager productPageManager;
+    private transient ProductManager productPageManager;
 
     @Reference
-    IngredionAssetManager assetManager;
+    private transient IngredionAssetManager assetManager;
 
     @Reference
-    SdsLocaleService sdsLocaleService;
+    private transient SdsLocaleService sdsLocaleService;
     @Reference
-    QueryBuilder queryBuilder;
+    private transient QueryBuilder queryBuilder;
 
 
-    ProductSummary productSummary;
+    private transient ProductSummary productSummary;
     @Override
     protected void doGet(final SlingHttpServletRequest req,
                          final SlingHttpServletResponse resp) {
@@ -73,8 +74,8 @@ public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
             String productId = req.getParameter("productId");
             List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
             List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
-            if (!StringUtils.isEmpty(productId)) {
-                productSummary = productPageManager.getProduct(region.getName(), productId, queryBuilder, req);
+            if (!StringUtils.isEmpty(productId) && Objects.nonNull(region)) {
+                productSummary = productPageManager.getProduct(Objects.requireNonNull(region.getName()), productId, queryBuilder, req);
                 IngredientAssets ingredientAssets = new IngredientAssets();
                 technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, Integer.parseInt(productId));
                 sdsAssetsViewList = ingredientAssets.getSdsAssetsViewList(assetManager, productSummary.getProductNumber(), sdsLocaleService);

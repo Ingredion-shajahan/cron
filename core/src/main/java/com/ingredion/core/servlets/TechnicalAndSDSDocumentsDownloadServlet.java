@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -42,19 +43,17 @@ import java.util.zip.ZipOutputStream;
 )
 public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
     private static final long serialVersionUID = 1L;
-    protected final Logger log = LoggerFactory.getLogger(this.getClass());
+    private static final Logger log = LoggerFactory.getLogger(TechnicalAndSDSDocumentsDownloadServlet.class);
 
     public static final String PATH = "/bin/ingredion-com/techDoc";
 
     @Reference
-    ProductManager productPageManager;
+    private transient ProductManager productPageManager;
 
     @Reference
-    IngredionAssetManager assetManager;
+    private transient IngredionAssetManager assetManager;
     @Reference
-    QueryBuilder queryBuilder;
-
-    Product product;
+    private transient QueryBuilder queryBuilder;
 
     @Override
     protected void doGet(final SlingHttpServletRequest req,
@@ -69,8 +68,8 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
 
             String productId = req.getParameter("productId");
 
-            if (!productId.isEmpty()) {
-                ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
+            if (!productId.isEmpty() && Objects.nonNull(region)) {
+                ProductSummary product = productPageManager.getProduct(Objects.requireNonNull(region.getName()), productId, queryBuilder, req );
                 List<Asset> documentList = new ArrayList<>();
                 documentList.addAll(getTechnicalDocumentAssets(region, Integer.parseInt(productId)));
                 documentList.addAll(getSdsDocumentAssets(product.getProductNumber()));

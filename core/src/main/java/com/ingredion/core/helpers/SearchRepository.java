@@ -273,19 +273,14 @@ public class SearchRepository {
                     String productId = valueMap.get("id", String.class);
                     ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
 
-                    List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
-                    List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
-
                     IngredientAssets ingredientAssets = new IngredientAssets();
-                    technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, product.getId());
-                    sdsAssetsViewList = ingredientAssets.getSdsAssetsViewList(assetManager, product.getProductNumber(), sdsLocaleService);
-                    resultObject.addProperty("numberOfDocuments", technicalDocumentAssetsViewList.size() + sdsAssetsViewList.size());
+                    resultObject.addProperty("numberOfDocuments",  ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, product.getId()).size() + ingredientAssets.getSdsAssetsViewList(assetManager, product.getProductNumber(), sdsLocaleService).size());
                 }
 
                 resultJsonObject.add(resultObject);
             }
             if (!resources.hasNext()) {
-                resource.getResourceResolver().close();
+                Objects.requireNonNull(resource).getResourceResolver().close();
                 log.debug(" -- resource resolver is closed in getIngredientResults method - {}", resource);
             }
         }
@@ -362,13 +357,6 @@ public class SearchRepository {
         DocumentSearchBuilder documentSearchBuilder = createDocumentSearchBuilder(req, region);
         SearchResult result = executeDocumentSearch(queryBuilder, req, documentSearchBuilder, false, allowEmptySearch);
         req.setAttribute("documentSearchResults", result);
-
-        final Resource resource = req.getResource();
-        ValueMap componentValueMap = resource.getValueMap();
-        String noResultMessage = "";
-        if (componentValueMap.get("noResultSuggestion", String.class) != null) {
-            noResultMessage = componentValueMap.get("noResultSuggestion", String.class);
-        }
 
         JsonObject facetsJsonObject = getSearchListingFacetsByTechnicalandSdsDocuments(result);
         List<JsonObject> resultJsonObject = getSearchListingResultsByTechnicalAndSdsDocuments(result);
