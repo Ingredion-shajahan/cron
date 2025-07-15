@@ -108,10 +108,10 @@ class IngredientSearchBuilderTest {
                 0,
                 0,
                 null,
-                null,
-                null,
-                null,
-                null
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>()
         );
 
         // Assert
@@ -120,10 +120,10 @@ class IngredientSearchBuilderTest {
         assertEquals(0, builder.getPageNumber(), "Page number should be 0");
         assertEquals(0, builder.getPageSize(), "Page size should be 0");
         assertNull(builder.getIngredientSearchPath(), "Ingredient search path should be null");
-        assertNull(builder.getApplicationIdList(), "Application ID list should be null");
-        assertNull(builder.getAppliedFacetsJsonList(), "Applied facets should be null");
-        assertNull(builder.getSubApplicationIdList(), "Sub application ID list should be null");
-        assertNull(builder.getProductTypeList(), "Product type list should be null");
+        assertTrue(builder.getApplicationIdList().isEmpty(), "Application ID list should be null");
+        assertTrue(builder.getAppliedFacetsJsonList().isEmpty(), "Applied facets should be null");
+        assertTrue(builder.getSubApplicationIdList().isEmpty(), "Sub application ID list should be null");
+        assertTrue(builder.getProductTypeList().isEmpty(), "Product type list should be null");
     }
 
     @Test
