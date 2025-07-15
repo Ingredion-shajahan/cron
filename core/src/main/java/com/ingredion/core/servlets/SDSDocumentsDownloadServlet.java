@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -67,7 +68,7 @@ public class SDSDocumentsDownloadServlet extends SlingSafeMethodsServlet {
             String productId = req.getParameter("productId");
             List<String> assetIds =  new ArrayList<>();
             if (!productId.isEmpty()) {
-                ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
+                ProductSummary product = productPageManager.getProduct(Objects.requireNonNull(region.getName()), productId, queryBuilder, req );
 
                 List<Asset> sdsDocumentAssets = getSdsDocumentAssets(product.getProductNumber(), assetIds);
                 String fileName = getFileName(product);

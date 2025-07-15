@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 @Component(service = Servlet.class,
         property = {
@@ -81,7 +82,7 @@ public class DocumentsDownloadServlet extends SlingSafeMethodsServlet {
                 }
             }
             if (!StringUtils.isEmpty(productId)){
-                productSummary = productPageManager.getProduct(region.getName(), productId, queryBuilder, req);
+                productSummary = productPageManager.getProduct(Objects.requireNonNull(region.getName()), productId, queryBuilder, req);
                 fileName = ingredientAssets.getFileName(productSummary);
             }
             if (productSummary!=null && assetsList.size() == 0 && documentType.equalsIgnoreCase("all")) {

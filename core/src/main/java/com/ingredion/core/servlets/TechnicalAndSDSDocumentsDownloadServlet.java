@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -68,7 +69,7 @@ public class TechnicalAndSDSDocumentsDownloadServlet extends SlingSafeMethodsSer
             String productId = req.getParameter("productId");
 
             if (!productId.isEmpty()) {
-                ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
+                ProductSummary product = productPageManager.getProduct(Objects.requireNonNull(region.getName()), productId, queryBuilder, req );
                 List<Asset> documentList = new ArrayList<>();
                 documentList.addAll(getTechnicalDocumentAssets(region, Integer.parseInt(productId)));
                 documentList.addAll(getSdsDocumentAssets(product.getProductNumber()));

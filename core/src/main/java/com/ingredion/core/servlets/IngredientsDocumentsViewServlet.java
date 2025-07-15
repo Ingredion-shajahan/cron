@@ -31,6 +31,7 @@ import javax.servlet.Servlet;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Component(
         service = Servlet.class,
@@ -74,7 +75,7 @@ public class IngredientsDocumentsViewServlet extends SlingSafeMethodsServlet {
             List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
             List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
             if (!StringUtils.isEmpty(productId)) {
-                productSummary = productPageManager.getProduct(region.getName(), productId, queryBuilder, req);
+                productSummary = productPageManager.getProduct(Objects.requireNonNull(region.getName()), productId, queryBuilder, req);
                 IngredientAssets ingredientAssets = new IngredientAssets();
                 technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, Integer.parseInt(productId));
                 sdsAssetsViewList = ingredientAssets.getSdsAssetsViewList(assetManager, productSummary.getProductNumber(), sdsLocaleService);
