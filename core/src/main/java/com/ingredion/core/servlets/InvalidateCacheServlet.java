@@ -75,7 +75,7 @@ public class InvalidateCacheServlet extends SlingSafeMethodsServlet {
                 clearDispatcherCache(resolver, path, writer);
                 clearCDNCache(path, writer, request) ;
             }
-        }catch(Exception e){
+        }catch(IOException e){
             throw new ServletException("Error", e);
         }
     }
@@ -92,7 +92,7 @@ public class InvalidateCacheServlet extends SlingSafeMethodsServlet {
         }
     }
 
-    private void clearCDNCache(String path, PrintWriter writer, SlingHttpServletRequest request ) throws Exception{
+    private void clearCDNCache(String path, PrintWriter writer, SlingHttpServletRequest request ) throws IOException {
         String CDN_PUBLISH_HOST = request.getParameter("publishHost");
         String PURGE_KEY = request.getParameter("purgeKey");
         String METHOD_PURGE = "PURGE";
