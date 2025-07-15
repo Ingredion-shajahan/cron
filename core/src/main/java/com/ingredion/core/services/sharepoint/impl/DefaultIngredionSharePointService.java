@@ -338,6 +338,11 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
         modified(this.config);
         LOG.info("Activation Completed ");
+        this.getApplications();
+        this.getSubApplications();
+        this.getAttributes();
+        this.getDocumentTypes();
+        this.getProducts();
     }
     private Object getListItemsAsJson(String title) {
 

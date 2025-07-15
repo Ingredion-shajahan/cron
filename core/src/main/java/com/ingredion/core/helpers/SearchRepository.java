@@ -267,7 +267,7 @@ public class SearchRepository {
                 resultObject.addProperty("secondaryCtaUrl", productName.replaceAll(" ", "-").toLowerCase());
                 resultObject.addProperty("baseUrl", "/bin/ingredion-com/documents-download."+region.getName() + ".download.zip?documentType=all&productId="+valueMap.get("id", String.class));
                 resultObject.addProperty("documentsUrl", "/bin/ingredion-com/documents."+region.getName() +  ".view.json?productId="+valueMap.get("id", String.class));
-                resultObject.addProperty("productName",productName);
+                resultObject.addProperty("productName", productName);
 
                 if (StringUtils.isNotEmpty(valueMap.get("id", String.class))) {
                     String productId = valueMap.get("id", String.class);
@@ -275,7 +275,6 @@ public class SearchRepository {
 
                     List<TechnicalDocumentsView> technicalDocumentAssetsViewList = new ArrayList<>();
                     List<SdsDocumentView> sdsAssetsViewList = new ArrayList<>();
-                    int productIdInInt = Integer.parseInt(productId);
 
                     IngredientAssets ingredientAssets = new IngredientAssets();
                     technicalDocumentAssetsViewList = ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, product.getId());
