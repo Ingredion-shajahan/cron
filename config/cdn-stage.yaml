@@ -209,7 +209,7 @@ data:
             - reqProperty: path
               matches: "^/content/ingredion-com.*\\.json"
             - reqProperty: queryString
-              matches: ".+"
+              matches: ".*"
         actions:
           - type: set
             var: json_cache_key
@@ -223,12 +223,9 @@ data:
           - type: set
             reqHeader: X-Cache-Key
             value:
-              var: "set-cache-control-json-with-query"
-          - type: set
-            reqHeader: X-Cache-Control
-            value: "public, max-age=1800"
+              var: json_cache_key
       
-  responseTransformations:
+  originResponseTransformations:
     rules:
       - name: cache-json
         when:
@@ -260,7 +257,7 @@ data:
             - reqProperty: path
               matches: "^/content/ingredion-com.*\\.json"
             - reqProperty: queryString
-              matches: ".+"
+              matches: ".*"
         actions:
           - type: set
             respHeader: Surrogate-Control
@@ -272,6 +269,8 @@ data:
             respHeader: Vary
             value: "Accept-Encoding"
 
+  responseTransformations:
+    rules:
       - name: prevent-crawling-and-cache
         when:
           allOf:
