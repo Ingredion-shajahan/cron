@@ -10,9 +10,6 @@
           includedPaths="[/content/dam,/content/launches]"
           maxFieldLength="{Long}100000"
           merges="[/oak:index/damAssetLucene-12,/oak:index/damAssetLucene-11-custom-1]"
-          reindex="{Boolean}false"
-          reindexCount="{Long}1"
-          seed="{Long}7451572307348900943"
           tags="[visualSimilaritySearch,assetsOmnisearch,launchesForContentFragments]"
           type="lucene">
     <aggregates jcr:primaryType="nt:unstructured">

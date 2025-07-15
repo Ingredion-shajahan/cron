@@ -110,8 +110,8 @@ class DocumentSearchBuilderTest {
                 0,
                 null,
                 null,
-                null,
-                null
+                new ArrayList<>(),
+                new ArrayList<>()
         );
 
         // Assert
@@ -122,8 +122,8 @@ class DocumentSearchBuilderTest {
         assertEquals(0, builder.getPageSize(), "Page size should be 0");
         assertNull(builder.getResourceSearchPath1(), "Resource search path 1 should be null");
         assertNull(builder.getResourceSearchPath2(), "Resource search path 2 should be null");
-        assertNull(builder.getAppliedFacetsJsonList(), "Applied facets should be null");
-        assertNull(builder.getDocumentTypeList(), "Document types should be null");
+        assertTrue(builder.getAppliedFacetsJsonList().isEmpty(), "Applied facets should be null");
+        assertTrue(builder.getDocumentTypeList().isEmpty(), "Document types should be null");
     }
 
     @Test

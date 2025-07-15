@@ -1,8 +1,13 @@
 package com.ingredion.core.services.product.impl;
 
 import com.adobe.cq.dam.cfm.ContentFragment;
+import com.day.cq.search.Query;
+import com.day.cq.search.QueryBuilder;
+import com.day.cq.search.result.Hit;
+import com.day.cq.search.result.SearchResult;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.*;
+import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.resource.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +17,8 @@ import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
 import org.osgi.service.component.ComponentContext;
 
+import javax.jcr.RepositoryException;
+import javax.jcr.Session;
 import java.lang.reflect.Field;
 import java.util.*;
 
@@ -21,6 +28,29 @@ import static org.mockito.Mockito.*;
 
 class ProductManagerImplTest {
 
+    @Mock
+    private QueryBuilder queryBuilder;
+
+    @Mock
+    private SlingHttpServletRequest request;
+
+    @Mock
+    private Session session;
+
+    @Mock
+    private Query query;
+
+    @Mock
+    private SearchResult searchResult;
+
+    @Mock
+    private Hit hit;
+
+    @Mock
+    private Resource resource;
+
+    @Mock
+    private Resource masterResource;
     @InjectMocks
     private ProductManagerImpl productManager;
 
@@ -49,13 +79,15 @@ class ProductManagerImplTest {
     private Resource dataResource;
 
     @Mock
-    private Resource masterResource;
-
-    @Mock
     private ValueMap valueMap;
 
     @Mock
     private ContentFragment contentFragment;
+    private final String REGION = "na";
+    private final String PRODUCT_ID = "123";
+    private final String PRODUCT_NAME = "Test Product";
+    private final String CF_NAME = "test-product";
+    private final String CF_PATH = "/content/dam/content-fragments/products/na/test-product";
 
     @BeforeEach
     void setUp() throws Exception {
@@ -308,5 +340,102 @@ class ProductManagerImplTest {
         
         // Assert
         verify(resourceResolver, never()).close();
+    }
+
+    @Test
+    void testGetProduct_WithNoResults() throws RepositoryException {
+        // Setup
+        when(request.getResourceResolver()).thenReturn(resourceResolver);
+        when(resourceResolver.adaptTo(Session.class)).thenReturn(session);
+        when(queryBuilder.createQuery(any(), eq(session))).thenReturn(query);
+        when(query.getResult()).thenReturn(searchResult);
+
+        List<Hit> hits = new ArrayList<>();
+        when(searchResult.getHits()).thenReturn(hits);
+
+        // Execute
+        ProductSummary result = productManager.getProduct(REGION, PRODUCT_ID, queryBuilder, request);
+
+        // Verify
+        assertNull(result);
+    }
+
+
+
+    @Test
+    void testGetProducts_WithNoResults() throws RepositoryException {
+        // Setup
+        when(request.getResourceResolver()).thenReturn(resourceResolver);
+        when(resourceResolver.adaptTo(Session.class)).thenReturn(session);
+        when(queryBuilder.createQuery(any(), eq(session))).thenReturn(query);
+        when(query.getResult()).thenReturn(searchResult);
+
+        List<Hit> hits = new ArrayList<>();
+        when(searchResult.getHits()).thenReturn(hits);
+
+        // Execute
+        List<ProductSummary> results = productManager.getProducts(REGION, PRODUCT_ID, queryBuilder, request);
+
+        // Verify
+        assertNotNull(results);
+        assertTrue(results.isEmpty());
+    }
+
+
+    @Test
+    void testMapResourceToProductSummary_WithValidResource() throws Exception {
+        // Setup
+        when(resource.getPath()).thenReturn(CF_PATH);
+        when(resource.getName()).thenReturn(CF_NAME);
+        when(resource.getChild("jcr:content/data/master")).thenReturn(masterResource);
+        when(masterResource.getValueMap()).thenReturn(valueMap);
+        when(valueMap.get("id", Integer.class)).thenReturn(Integer.valueOf(PRODUCT_ID));
+        when(valueMap.get("productName", String.class)).thenReturn(PRODUCT_NAME);
+
+        // Use reflection to access the private method
+        java.lang.reflect.Method mapResourceMethod = ProductManagerImpl.class.getDeclaredMethod(
+                "mapResourceToProductSummary", Resource.class);
+        mapResourceMethod.setAccessible(true);
+
+        // Execute the private method using reflection
+        ProductSummary result = (ProductSummary) mapResourceMethod.invoke(productManager, resource);
+
+        // Verify
+        assertNotNull(result);
+        assertEquals(Integer.valueOf(PRODUCT_ID), result.getId());
+        assertEquals(PRODUCT_NAME, result.getName());
+        assertEquals(CF_NAME, result.getCfName());
+        assertEquals(CF_PATH, result.getCfPath());
+    }
+
+    @Test
+    void testMapResourceToProductSummary_WithNullResource() throws Exception {
+        // Use reflection to access the private method
+        java.lang.reflect.Method mapResourceMethod = ProductManagerImpl.class.getDeclaredMethod(
+                "mapResourceToProductSummary", Resource.class);
+        mapResourceMethod.setAccessible(true);
+
+        // Execute the private method using reflection
+        ProductSummary result = (ProductSummary) mapResourceMethod.invoke(productManager, (Resource)null);
+
+        // Verify
+        assertNull(result);
+    }
+
+    @Test
+    void testMapResourceToProductSummary_WithNullMasterResource() throws Exception {
+        // Setup
+        when(resource.getChild("jcr:content/data/master")).thenReturn(null);
+
+        // Use reflection to access the private method
+        java.lang.reflect.Method mapResourceMethod = ProductManagerImpl.class.getDeclaredMethod(
+                "mapResourceToProductSummary", Resource.class);
+        mapResourceMethod.setAccessible(true);
+
+        // Execute the private method using reflection
+        ProductSummary result = (ProductSummary) mapResourceMethod.invoke(productManager, resource);
+
+        // Verify
+        assertNull(result);
     }
 }

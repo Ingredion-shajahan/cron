@@ -71,7 +71,7 @@ public class InvalidateCacheServlet extends SlingSafeMethodsServlet {
                 writer.println("---->CDN CLEAR CACHE VIA SERVLET : " + path + "\n");
                 clearCDNCache(path, writer, request);
             }else{
-                LOGGER.info("---->DISPATCHER AND CDN CLEAR CACHE VIA SERVLET : " + path);
+                LOGGER.debug("---->DISPATCHER AND CDN CLEAR CACHE VIA SERVLET : {}", path);
                 clearDispatcherCache(resolver, path, writer);
                 clearCDNCache(path, writer, request) ;
             }

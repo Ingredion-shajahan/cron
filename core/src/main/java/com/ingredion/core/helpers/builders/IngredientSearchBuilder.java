@@ -23,10 +23,10 @@ public class IngredientSearchBuilder {
 		this.pageNumber = pageNumber;
 		this.pageSize = pageSize;
 		this.ingredientSearchPath = ingredientSearchPath;
-		this.applicationIdList = applicationIdList;
-		this.appliedFacetsJsonList = appliedFacetsJsonList;
-		this.subApplicationIdList = subApplicationIdList;
-		this.productTypeList = productTypeList;
+		this.applicationIdList = List.copyOf(applicationIdList);
+		this.appliedFacetsJsonList = List.copyOf(appliedFacetsJsonList);
+		this.subApplicationIdList = List.copyOf(subApplicationIdList);
+		this.productTypeList = List.copyOf(productTypeList);
 	}
 
 	public String getSearchText() {
@@ -70,34 +70,34 @@ public class IngredientSearchBuilder {
 	}
 
 	public List<String> getApplicationIdList() {
-		return applicationIdList;
+		return List.copyOf(applicationIdList);
 	}
 
 	public void setApplicationIdList(List<String> applicationIdList) {
-		this.applicationIdList = applicationIdList;
+		this.applicationIdList = List.copyOf(applicationIdList);
 	}
 
 	public List<AppliedFacets> getAppliedFacetsJsonList() {
-		return appliedFacetsJsonList;
+		return List.copyOf(appliedFacetsJsonList);
 	}
 
 	public void setAppliedFacetsJsonList(List<AppliedFacets> appliedFacetsJsonList) {
-		this.appliedFacetsJsonList = appliedFacetsJsonList;
+		this.appliedFacetsJsonList = List.copyOf(appliedFacetsJsonList);
 	}
 
 	public List<String> getSubApplicationIdList() {
-		return subApplicationIdList;
+		return List.copyOf(subApplicationIdList);
 	}
 
 	public void setSubApplicationIdList(List<String> subApplicationIdList) {
-		this.subApplicationIdList = subApplicationIdList;
+		this.subApplicationIdList = List.copyOf(subApplicationIdList);
 	}
 
 	public List<String> getProductTypeList() {
-		return productTypeList;
+		return List.copyOf(productTypeList);
 	}
 
 	public void setProductTypeList(List<String> productTypeList) {
-		this.productTypeList = productTypeList;
+		this.productTypeList = List.copyOf(productTypeList);
 	}
 }

@@ -9,6 +9,7 @@ import com.ingredion.core.services.taxonomy.models.*;
 import com.ingredion.core.services.taxonomy.models.Product;
 import com.ingredion.core.util.IngredionConstants;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.jackrabbit.vault.packaging.JcrPackage;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.resource.Resource;
@@ -102,8 +103,9 @@ public class DocumentsDownloadServlet extends SlingSafeMethodsServlet {
                 zip = ingredientAssets.getOutputStream(sdsDocumentAssets);
             }
             //ZIP up the AEM DAM Assets
+
             ServletOutputStream sos = resp.getOutputStream();
-            resp.setContentType("application/zip");
+            resp.setContentType(JcrPackage.MIME_TYPE);
             resp.setHeader("Content-Disposition", "attachment;filename=" + fileName + ".zip");
             // Write bytes to tmp file.
             if(zip!=null){
