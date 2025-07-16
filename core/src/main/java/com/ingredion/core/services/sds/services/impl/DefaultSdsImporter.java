@@ -263,7 +263,7 @@ public class DefaultSdsImporter implements SdsImporter {
             }
             LOG.info("path {} ,language code {}, status {}", localeNode.getPath(), sdsLocale.getLanguageCode(), status);
 
-            return new ImporterResult(localesNode.getPath() + "/" + languageCode, sdsLocale.getLanguageCode(), status);
+            return new ImporterResult(localeNode.getPath(), sdsLocale.getLanguageCode(), status);
 
         } catch (RepositoryException e) {
             LOG.error("Error creating or updating locale node for {}: {}", sdsLocale, e.getMessage(), e);
