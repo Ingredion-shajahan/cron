@@ -70,18 +70,14 @@ public class ContentFragmentServiceimpl implements ContentFragmentService {
                 final Resource cfResource = parentResource.getChild(fragmentName);
                 Calendar assetLastModified = null;
                 if (cfResource != null) {
-                    try {
-                        Resource meta = cfResource.getChild("jcr:content/data/master");
-                        if (meta != null) {
-                            assetLastModified = meta.getValueMap().get("modified", Calendar.class);
-                            status = assetLastModified.after(appMap.get("modified")) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
+                    Resource meta = cfResource.getChild("jcr:content/data/master");
+                    if (meta != null) {
+                        assetLastModified = meta.getValueMap().get("modified", Calendar.class);
+                        status = assetLastModified.after(appMap.get("modified")) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
 
-                        }
-                    } catch (Exception ignored) {
                     }
                 }else {
                         status = ImportStatus.CREATED;
-
                 }
 
                 cfResult = (cfResource == null)

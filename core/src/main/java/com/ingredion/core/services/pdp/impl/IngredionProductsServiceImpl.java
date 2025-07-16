@@ -88,7 +88,6 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 documentType = sharePointService.getDocumentTypes();
                 products = sharePointService.getProducts();
                 String cfNodeName = "id";
-                List<ProductContentFragment> productCfList = productManager.getProductPages(sharePointService.getRegion());
                 List<String> applicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "applications");
                 List<String> subApplicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications");
                 List<String> attributeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "attributes");

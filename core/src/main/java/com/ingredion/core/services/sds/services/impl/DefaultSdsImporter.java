@@ -236,12 +236,7 @@ public class DefaultSdsImporter implements SdsImporter {
     }
     private ImporterResult getOrAddLocaleNode(Node localesNode, SdsLocale sdsLocale) {
         try {
-            String languageCode ;
-            if(!JcrUtil.isValidName(sdsLocale.getLanguageCode())){
-                languageCode =JcrUtil.createValidName(sdsLocale.getLanguageCode());
-            }else {
-                 languageCode = sdsLocale.getLanguageCode();
-            }
+            String languageCode = sdsLocale.getLanguageCode();
             Node localeNode;
             ImportStatus status;
 
