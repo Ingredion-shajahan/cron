@@ -11,6 +11,7 @@ import com.day.cq.search.result.Hit;
 import com.day.cq.search.result.SearchResult;
 import com.google.common.net.MediaType;
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.ingredion.core.bean.*;
 import com.ingredion.core.helpers.builders.DocumentSearchBuilder;
@@ -261,6 +262,22 @@ public class SearchRepository {
                 if (valueMap.get("productType", String.class) != null) {
                     resultObject.addProperty("productType", valueMap.get("productType", String.class));
                     resultObject.addProperty("productTypeLabel", "Product Type");
+                }
+                if (valueMap.get(IngredionImporterConstants.HEADING, String.class) != null) {
+                    resultObject.addProperty(IngredionImporterConstants.HEADING, valueMap.get(IngredionImporterConstants.HEADING, String.class));
+                }
+                if (valueMap.get(IngredionImporterConstants.SOLVESFOR, String.class) != null) {
+                    resultObject.addProperty("SolvesFor", valueMap.get(IngredionImporterConstants.SOLVESFOR, String.class));
+                }
+                String[] links = valueMap.get(IngredionImporterConstants.RESOURCE_LINKS, String[].class);
+                if (links != null) {
+                    JsonArray resourceLinksArray = new JsonArray();
+                    for (String link : links) {
+                        JsonObject obj = new JsonObject();
+                        obj.addProperty("resourceLink", link);
+                        resourceLinksArray.add(obj);
+                    }
+                    resultObject.add(IngredionImporterConstants.RESOURCE_LINKS, resourceLinksArray);
                 }
                 resultObject.addProperty("primaryCtaLabel", "Add Sample");
                 resultObject.addProperty("secondaryCtaLabel", "Learn More");
