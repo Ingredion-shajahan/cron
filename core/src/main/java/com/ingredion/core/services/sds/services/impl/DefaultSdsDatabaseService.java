@@ -74,7 +74,7 @@ public class DefaultSdsDatabaseService implements SdsDatabaseService {
                 String region = rs.getString("fl_format");
                 String language = rs.getString("fl_language");
                 String languageCode = rs.getString("fl_code");
-                locales.add(new SdsLocale(region, language, languageCode));
+                locales.add(new SdsLocale(region, language, languageCode.trim()));
             }
         } catch (SQLException e) {
             LOG.error("Failed to query SDS locales: {}", e.getMessage(), e);
