@@ -51,20 +51,6 @@ data:
           originName: eds-origin
           skipCache: false
 
-      - name: aem65-api-origin-rule
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "preview.ingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              doesNotMatch: "^/bin/ingredion-com.*"
-        action:
-          type: selectOrigin
-          originName: aem65-origin
-          skipCache: false
-
       - name: aem65-origin-rule
         when:
           allOf:
@@ -73,9 +59,11 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
+              doesNotMatch: "^/bin/ingredion-com.*"
+            - reqProperty: path
               matches: "^/content.*"
             - reqHeader: Referer
-              doesNotMatch: "^https://.*\\.ingredion.com/na/en-us(?:$|/.*|\\.html$)"
+              doesNotMatch: "^https://.*.ingredion.com/na/en-us.*"
         action:
           type: selectOrigin
           originName: aem65-origin
@@ -252,6 +240,8 @@ data:
               matches: "publish"
             - reqProperty: path
               matches: ".*\\.json"
+            - reqProperty: queryString
+              matches: ".*"
         actions:
           - type: set
             respHeader: Surrogate-Control
