@@ -479,7 +479,7 @@ public class SearchRepository {
         }
 
         if (documentSearchBuilder.getDocumentCategory() != null && !documentSearchBuilder.getDocumentCategory().isEmpty()) {
-            predicate.put("2_property", "jcr:content/metadata/documentCategory");
+            predicate.put("2_property", "jcr:content/metadata/ingredion:documentCategory");
             predicate.put("2_property.value", documentSearchBuilder.getDocumentCategory());
         } else {
             predicate.put("2_property", "jcr:content/metadata/ingredion:documentCategory");
