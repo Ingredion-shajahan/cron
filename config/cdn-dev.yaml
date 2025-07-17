@@ -1,0 +1,274 @@
+kind: "CDN"
+version: "1"
+metadata:
+  envTypes: ["dev"]
+data:
+  authentication:
+    authenticators:
+      - name: purge-auth
+        type: purge
+        purgeKey1: ${{CDN_PURGEKEY_070925}}
+        purgeKey2: ${{CDN_PURGEKEY_071025}}
+    rules:
+      - name: purge-auth-rule
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+        action:
+          type: authenticate
+          authenticator: purge-auth
+
+  originSelectors:
+    rules:
+      - name: eds-sites
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/en-us(?:$|/.*|\\.html$)"
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+
+      - name: eds-assets
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*|/forms.*|/author.*|/locations.*)"
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+
+    origins:
+      - name: eds-origin
+        domain: stage--ingredion--aemsites.aem.live
+        #domain: apichange--ingredion--aemsites.aem.live
+        forwardHost: false
+        forwardCookie: true
+        forwardAuthorization: false
+        timeout: 60
+
+  redirects:
+    rules:
+      - name: redirect-root-to-en-us
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["publish-p154883-e1640201.adobeaemcloud.com"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://publish-p154883-e1640201.adobeaemcloud.com/na/en-us/"
+
+      - name: add-trailing-slash-en-us
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/en-us$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/en-us/"
+
+      - name: redirect-ingredient-paths
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/en-us/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/na/en-us/ingredient/"
+                replacement: "/na/en-us/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: normalize-eds-urls
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/na/en-us/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""                
+
+      - name: redirect-en-us-html-to-folder
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/en-us\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/en-us/"
+
+  requestTransformations:
+    removeMarketingParams: true
+    rules:
+      - name: cache-query-params
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: queryString
+              matches: ".+"
+        actions:
+          - type: set
+            var: cache_key
+            value:
+              reqProperty: queryString
+          - type: transform
+            var: cache_key
+            op: replace
+            match: ^(.*)$
+            replacement: "eds-cache-\\1"
+          - type: set
+            reqHeader: X-Cache-Key
+            value:
+              var: cache_key
+      - name: cache-json-with-query
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/content/ingredion-com.*\\.json"
+            - reqProperty: queryString
+              matches: ".*"
+        actions:
+          - type: set
+            var: json_cache_key
+            value:
+              reqProperty: queryString
+          - type: transform
+            var: json_cache_key
+            op: replace
+            match: ^(.*)$
+            replacement: "json-cache-\\1"
+          - type: set
+            reqHeader: X-Cache-Key
+            value:
+              var: json_cache_key
+      
+  originResponseTransformations:
+    rules:
+      - name: cache-json
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: ".*\\.json"
+        actions:
+          - type: set
+            respHeader: Surrogate-Control
+            value: "public,max-age=1800"
+          - type: set
+            respHeader: Cache-Control
+            value: "public, s-maxage=1800"
+          - type: set
+            respHeader: Vary
+            value: "Accept-Encoding"
+
+      - name: set-cache-control-json-with-query
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/content/ingredion-com.*\\.json"
+            - reqProperty: queryString
+              matches: ".*"
+        actions:
+          - type: set
+            respHeader: Surrogate-Control
+            value: "public,max-age=1800"
+          - type: set
+            respHeader: Cache-Control
+            value: "public, max-age=1800, s-maxage=1800"
+          - type: set
+            respHeader: Vary
+            value: "Accept-Encoding"
+
+  responseTransformations:
+    rules:
+      - name: prevent-crawling-and-cache
+        when:
+          allOf:
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: ".*"
+        actions:
+          - type: set
+            respHeader: X-Robots-Tag
+            value: "noindex, nofollow, noarchive, nosnippet, noimageindex"
+          # - type: set
+          #   respHeader: Cache-Control
+          #   value: "no-store, no-cache, must-revalidate"
+
+      - name: debug-header
+        when:
+          reqProperty: path
+          matches: ".*"
+        actions:
+          - type: set
+            respHeader: X-CDN-version
+            value: "S-5"                 
