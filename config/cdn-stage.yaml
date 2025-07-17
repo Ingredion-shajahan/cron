@@ -51,36 +51,6 @@ data:
           originName: eds-origin
           skipCache: false
 
-      - name: aem-cloud-origin-rule
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "preview.ingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/bin/ingredion-com.*"
-        action:
-          type: selectOrigin
-          originName: aem-cloud-origin
-          skipCache: false
-
-      - name: aem-cloud-dam-origin-rule
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "preview.ingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/content/dam.*"
-            - reqHeader: Referer
-              matches: "^https://.*\\.ingredion.com/na/en-us(?:$|/.*|\\.html$)"
-        action:
-          type: selectOrigin
-          originName: aem-cloud-origin
-          skipCache: false
-
       - name: aem65-origin-rule
         when:
           allOf:
@@ -101,14 +71,6 @@ data:
         #domain: apichange--ingredion--aemsites.aem.live
         forwardHost: false
         forwardCookie: true
-        forwardAuthorization: false
-        timeout: 60
-
-      - name: aem-cloud-origin
-        # domain: ingredion65prod.adobecqms.net
-        domain: publish-p154883-e1640303.adobeaemcloud.com
-        forwardHost: true
-        forwardCookie: false
         forwardAuthorization: false
         timeout: 60
 
@@ -195,7 +157,7 @@ data:
                 replacement: "-"
               - op: replace
                 match: "\\.html(?=\\?|$)"
-                replacement: ""
+                replacement: ""                
 
       - name: redirect-en-us-html-to-folder
         when:
@@ -262,7 +224,7 @@ data:
             reqHeader: X-Cache-Key
             value:
               var: json_cache_key
-
+      
   originResponseTransformations:
     rules:
       - name: cache-json
