@@ -67,7 +67,7 @@ data:
           originName: aem65-origin
           skipCache: false
 
-      - name: aem65-origin-rule
+      - name: aem-cloud-origin-rule
         when:
           allOf:
             - reqProperty: domain
