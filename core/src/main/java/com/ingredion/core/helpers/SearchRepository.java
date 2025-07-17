@@ -528,9 +528,9 @@ public class SearchRepository {
                             } else if (params.get("property").contains("documentCategory")) {
                                 SearchFacet searchFacet = null;
                                 if (bucket.getValue().equals("sds")) {
-                                    searchFacet = new SearchFacet("sdsDocFilter", bucket.getValue(), bucket.getCount());
+                                    searchFacet = new SearchFacet("SDS", bucket.getValue(), bucket.getCount());
                                 } else if (bucket.getValue().equals("technical")) {
-                                    searchFacet = new SearchFacet("techDocFilter", bucket.getValue(), bucket.getCount());
+                                    searchFacet = new SearchFacet("Technical", bucket.getValue(), bucket.getCount());
                                 }
                                 if (searchFacet != null) {
                                     facetList.add(searchFacet);
@@ -553,7 +553,7 @@ public class SearchRepository {
                 }
                 if (entry.getKey().contains("2_property")) {
                     JsonObject applicationFacetsJsonObject = new JsonObject();
-                    applicationFacetsJsonObject.addProperty("label", "docCategoryFilterGroup");
+                    applicationFacetsJsonObject.addProperty("label", "Document Category");
                     applicationFacetsJsonObject.add("options", gson.toJsonTree(entry.getValue()));
                     facetsJsonObject.add("documentCategory", gson.toJsonTree(applicationFacetsJsonObject));
                 }
