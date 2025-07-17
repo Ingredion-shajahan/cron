@@ -61,7 +61,7 @@ data:
             - reqProperty: path
               doesNotMatch: "^/bin/ingredion-com.*"
             - reqProperty: path
-              matches: "^/content.*"
+              matches: ".*"
             - reqHeader: Referer
               doesNotMatch: "^https://.*.ingredion.com/na/en-us.*"
         action:
