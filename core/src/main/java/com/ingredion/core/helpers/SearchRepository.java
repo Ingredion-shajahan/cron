@@ -291,8 +291,7 @@ public class SearchRepository {
                     String productId = valueMap.get("id", String.class);
                     ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
 
-                    IngredientAssets ingredientAssets = new IngredientAssets();
-                    resultObject.addProperty("numberOfDocuments",  ingredientAssets.getTechnicalDocumentAssetsViewList(assetManager, region, product.getId()).size() + ingredientAssets.getSdsAssetsViewList(assetManager, product.getProductNumber(), sdsLocaleService).size());
+                    resultObject.addProperty("numberOfDocuments",  assetManager.getTechnicalDocuments( region, product.getId()) + assetManager.getSdsAssetList(product.getProductNumber()));
                 }
 
                 resultJsonObject.add(resultObject);

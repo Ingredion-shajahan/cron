@@ -333,6 +333,30 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     }
 
     @Override
+    public Long getTechnicalDocuments(final Region region, Integer productId) {
+        resourceResolver.refresh();
+        Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
+
+        if (regionFolder != null) {
+            String PATH_TECHDOC = regionFolder.getPath();
+
+            Map<String, String> predicates = new HashMap<>();
+            predicates.put("path", PATH_TECHDOC);
+            predicates.put("type", "dam:Asset");
+            predicates.put("property", "jcr:content/metadata/ingredion:productIds");
+            predicates.put("property.value", String.valueOf(productId));
+
+            LOG.info("Query generated for getTechnicalDocuments() --- {}", predicates);
+
+            Query query = queryBuilder.createQuery(PredicateGroup.create(predicates), resourceResolver.adaptTo(Session.class));
+            query.setStart(0);
+            query.setHitsPerPage(100);
+            return query.getResult().getTotalMatches();
+        }
+        return 0l;
+    }
+
+    @Override
     public List<SdsAsset> getSdsAssets() {
         // Ensure changes in the JCR are reflected
         resourceResolver.refresh();
@@ -408,6 +432,26 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         }
 
         return assets;
+    }
+
+    @Override
+    public Long getSdsAssetList(String productNumber) {
+        if (productNumber != null && !productNumber.isEmpty()) {
+            String PROPERTY_PRODUCTNUMBER = "jcr:content/metadata/ingredion:productNumber";
+            Map<String, String> predicates = new HashMap<>();
+
+            predicates.put("path", PATH_SDS);
+            predicates.put("type", "dam:Asset");
+            predicates.put("property", PROPERTY_PRODUCTNUMBER);
+            predicates.put("property.value", productNumber);
+
+            Query query = queryBuilder.createQuery(PredicateGroup.create(predicates), resourceResolver.adaptTo(Session.class));
+            query.setStart(0);
+            query.setHitsPerPage(100);
+            return query.getResult().getTotalMatches();
+
+        }
+        return 0l;
     }
 
     @Override

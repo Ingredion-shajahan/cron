@@ -27,7 +27,11 @@ public interface IngredionAssetManager {
     public abstract List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region, Integer productId);
     public abstract List<Asset> getTechnicalDocuments(Region region, Integer productId, List<String> assetIds);
 
+    public abstract Long getTechnicalDocuments(Region region, Integer productId);
+
     public abstract List<SdsAsset> getSdsAssets();
+
+    public abstract Long getSdsAssetList(String productNumber);
 
     public abstract List<SdsAsset> getSdsAssets(String productNumber);
     public abstract List<Asset> getSdsAssetList(String productNumber, List<String> assetIds);
