@@ -617,7 +617,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
             Object docTypeObj = metadataProperties.getOrDefault(PROPERTY_DOCUMENT_TYPE_ID, "");
             docType = docTypeObj != null ? docTypeObj.toString() : "";
             for (DocumentType doc : documentTypes) {
-                if (doc.getDisplayName().equals(docType)){
+                if (null != doc.getDisplayName() && doc.getDisplayName().equals(docType)){
                     documentType = doc;
                     break;
                 }
@@ -629,7 +629,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
             productNumber = prodNumObj != null ? prodNumObj.toString() : "";
 
         } catch (Exception e) {
-            LOG.error("Exception while getting metadata properties ({}): {}", metadataProperties, e.toString(), e);
+            LOG.error("Exception while getting metadata properties ({}): {}", metadataProperties,  e);
         }
 
         LOG.info(" id-{}, documentTypeId-{}, documentType-{}", id, docType, documentType);
