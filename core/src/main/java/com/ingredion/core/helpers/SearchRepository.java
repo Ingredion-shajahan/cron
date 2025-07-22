@@ -286,14 +286,6 @@ public class SearchRepository {
                 resultObject.addProperty("baseUrl", "/bin/ingredion-com/documents-download."+region.getName() + ".download.zip?documentType=all&productId="+valueMap.get("id", String.class));
                 resultObject.addProperty("documentsUrl", "/bin/ingredion-com/documents."+region.getName() +  ".view.json?productId="+valueMap.get("id", String.class));
                 resultObject.addProperty("productName", productName);
-
-                if (StringUtils.isNotEmpty(valueMap.get("id", String.class))) {
-                    String productId = valueMap.get("id", String.class);
-                    ProductSummary product = productPageManager.getProduct(region.getName(), productId, queryBuilder, req );
-
-                    resultObject.addProperty("numberOfDocuments",  assetManager.getTechnicalDocuments( region, product.getId()) + assetManager.getSdsAssetList(product.getProductNumber()));
-                }
-
                 resultJsonObject.add(resultObject);
             }
             if (!resources.hasNext()) {
