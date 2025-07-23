@@ -7,10 +7,9 @@
           async="[async,nrt]"
           compatVersion="{Long}2"
           evaluatePathRestrictions="{Boolean}true"
-          includedPaths="[/content/dam,/content/launches]"
+          includedPaths="[/content/dam/ingredion/sds-documents,/content/dam/content-fragments/products,/content/dam/ingredion/technical-documents]"
           maxFieldLength="{Long}100000"
-          merges="[/oak:index/damAssetLucene-12,/oak:index/damAssetLucene-11-custom-1]"
-          tags="[visualSimilaritySearch,assetsOmnisearch,launchesForContentFragments]"
+          tags="[visualSimilaritySearch]"
           type="lucene">
     <aggregates jcr:primaryType="nt:unstructured">
         <dam:Asset jcr:primaryType="nt:unstructured">
@@ -470,6 +469,11 @@
                         jcr:primaryType="nt:unstructured"
                         name="jcr:content/data/master/productType"
                         propertyIndex="{Boolean}true"/>
+                <id
+                        jcr:primaryType="nt:unstructured"
+                        name="jcr:content/data/master/id"
+                        propertyIndex="{Boolean}true"
+                        type="Long"/>
             </properties>
         </dam:Asset>
     </indexRules>

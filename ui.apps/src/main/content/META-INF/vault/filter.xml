@@ -3,5 +3,6 @@
     <filter root="/apps/ingredion/clientlibs"/>
     <filter root="/apps/ingredion/i18n"/>
     <filter root="/apps/ingredion/components"/>
-    <filter root="/oak:index/damAssetLucene-12-custom-2"/>
+    <filter root="/oak:index/damAssetLucene-12-custom-3"/>
+    <filter root="/oak:index/acme.ingredion-1-custom-1"/>
 </workspaceFilter>
