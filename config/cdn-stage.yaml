@@ -245,10 +245,10 @@ data:
         actions:
           - type: set
             respHeader: Surrogate-Control
-            value: "public,max-age=1800"
+            value: "public,max-age=86400"
           - type: set
             respHeader: Cache-Control
-            value: "public, s-maxage=1800"
+            value: "public, s-maxage=3600"
           - type: set
             respHeader: Vary
             value: "Accept-Encoding"
@@ -267,10 +267,10 @@ data:
         actions:
           - type: set
             respHeader: Surrogate-Control
-            value: "public,max-age=1800"
+            value: "public,max-age=86400"
           - type: set
             respHeader: Cache-Control
-            value: "public, max-age=1800, s-maxage=1800"
+            value: "public, max-age=3600, s-maxage=3600"
           - type: set
             respHeader: Vary
             value: "Accept-Encoding"
