@@ -7,6 +7,7 @@
           async="[async,nrt]"
           compatVersion="{Long}2"
           evaluatePathRestrictions="{Boolean}true"
+          queryPaths="[/content/dam/ingredion/sds-documents,/content/dam/content-fragments/products,/content/dam/ingredion/technical-documents]"
           includedPaths="[/content/dam/ingredion/sds-documents,/content/dam/content-fragments/products,/content/dam/ingredion/technical-documents]"
           maxFieldLength="{Long}100000"
           tags="[visualSimilaritySearch]"
