@@ -59,7 +59,11 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
+              doesNotMatch: "^/bin/ingredion-com.*"
+            - reqProperty: path
               matches: ".*"
+            - reqHeader: Referer
+              doesNotMatch: "^https://.*.ingredion.com/na/en-us.*"
         action:
           type: selectOrigin
           originName: aem65-origin
@@ -172,7 +176,7 @@ data:
                 replacement: "-"
               - op: replace
                 match: "\\.html(?=\\?|$)"
-                replacement: ""                
+                replacement: ""
 
       - name: redirect-en-us-html-to-folder
         when:
@@ -214,8 +218,8 @@ data:
             reqHeader: X-Cache-Key
             value:
               var: cache_key
-      
-  responseTransformations:
+
+  originResponseTransformations:
     rules:
       - name: set-cache-control-json
         when:
@@ -225,17 +229,39 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/content/ingredion-com.*\\.json($|\\?)"
+              matches: ".*\\.json"
+            - reqProperty: queryString
+              matches: ".*"
         actions:
           - type: set
             respHeader: Surrogate-Control
-            # cache for 30 minutes
-            value: "public,max-age=1800"
-      - name: debug-header
+            # cache for 1 hour for browser cache and 24hrs for cdn Cache
+            value: "public,max-age=86400"
+          - type: set
+            respHeader: Cache-Control
+            value: "public, s-maxage=3600"
+          - type: set
+            respHeader: Vary
+            value: "Accept-Encoding"
+
+      - name: set-cache-control-json-with-query
         when:
-          reqProperty: path
-          matches: .*
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/content/ingredion-com.*\\.json"
+            - reqProperty: queryString
+              matches: ".*"
         actions:
           - type: set
-            respHeader: X-CDN-version
-            value: "4"                 
+            respHeader: Surrogate-Control
+            value: "public,max-age=86400"
+          - type: set
+            respHeader: Cache-Control
+            value: "public, max-age=3600, s-maxage=3600"
+          - type: set
+            respHeader: Vary
+            value: "Accept-Encoding"
