@@ -69,6 +69,20 @@ data:
           originName: aem65-origin
           skipCache: false
 
+      - name: aem65-sites-rule
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^(/na/es-mx.*|/na/kerr.*|/na/disclaimer.*|/sa/pt-br.*|/sa/es-co.*|/sa/es-ar.*|/emea/en-uk.*|/apac.*)"
+        action:
+          type: selectOrigin
+          originName: aem65-origin
+          skipCache: false
+
     origins:
       - name: eds-origin
         domain: main--ingredion--aemsites.aem.live
