@@ -194,27 +194,18 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             map.put("productName", product.getTitle());
             map.put("taxonomyId", product.getTaxonomyId());
             //Extract Application IDs
-            List<String> applicationIds = product.getApplications()
-                    .stream()
-                    .map(Application::getTitle)
-                    .collect(Collectors.toList());
+            List<String> applicationIds = product.getApplicationTitles();
             map.put("applicationIds", applicationIds);
             LOG.info("APPLICATION IDS --{}---product name is {}- ",applicationIds,product.getTitle());
 
             // Extract SubApplication IDs
-            List<String> subApplicationIds = product.getSubApplications()
-                    .stream()
-                    .map(SubApplication::getTitle)
-                    .collect(Collectors.toList());
+            List<String> subApplicationIds = product.getSubApplicationTitles();
             LOG.info("SUB-APPLICATION IDS ----- {} ",subApplicationIds);
 
             map.put("subApplicationIds", subApplicationIds);
 
             // Extract Attribute IDs
-            List<String> attributeIds = product.getAttributes()
-                    .stream()
-                    .map(Attribute::getTitle)
-                    .collect(Collectors.toList());
+            List<String> attributeIds = product.getAttributeTitles();
             LOG.info("ATTRIBUTES IDS ----- {} ",attributeIds);
             map.put("attributeIds", attributeIds);
 

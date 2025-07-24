@@ -36,7 +36,7 @@ public class SearchHelper {
         }
         List<Application> applications = sharepointService.getApplications();
         List<SubApplication> subApplications = sharepointService.getSubApplications();
-        List<SubApplication> cleanedSubApplications = new ArrayList<SubApplication>();
+        List<SubApplication> cleanedSubApplications = new ArrayList<>();
         if (null != subApplications) {
             Iterator<SubApplication> itr = subApplications.iterator();
             while (itr.hasNext()) {
