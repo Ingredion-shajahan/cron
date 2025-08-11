@@ -71,7 +71,8 @@ data:
 
     origins:
       - name: eds-origin
-        domain: api-preview--ingredion--aemsites.aem.live
+        domain: preview--ingredion--aemsites.aem.live
+        #domain: api-preview--ingredion--aemsites.aem.live
         #domain: apichange--ingredion--aemsites.aem.live
         forwardHost: false
         forwardCookie: true
