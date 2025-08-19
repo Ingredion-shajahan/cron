@@ -27,7 +27,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "preview.ingredion.com" ]
+              in: [ "preview.ingredion.com","stg.ingredion.mx", "stg.ingredion.com.br", "stgbr.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -102,6 +102,34 @@ data:
           type: redirect
           status: 301
           location: "https://preview.ingredion.com/na/en-us/"
+
+      - name: redirect-root-to-es-mx
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["stg.ingredion.mx"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://preview.ingredion.com/na/es-mx/"
+
+      - name: redirect-root-to-pt-br
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["stg.ingredion.com.br", "stgbr.ingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://preview.ingredion.com/sa/pt-br/"
 
       - name: add-trailing-slash-en-us
         when:
