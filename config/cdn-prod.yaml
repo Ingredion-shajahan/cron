@@ -27,11 +27,11 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.ingredion.mx", "ingredion.mx", "www.ingredion.com.br", "ingredion.com.br"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/na/en-us(?:$|/.*|\\.html$)"
+              matches: "^/(na/en-us|na/es-mx|sa/pt-br)(?:$|/.*|\\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
@@ -131,6 +131,34 @@ data:
           status: 301
           location: "https://www.ingredion.com/na/en-us/"
 
+      - name: redirect-root-to-es-mx
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["www.ingredion.mx", "ingredion.mx"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.ingredion.com/na/es-mx/"
+
+      - name: redirect-root-to-pt-br
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com.br", "ingredion.com.br" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.ingredion.com/sa/pt-br/"
+
       - name: add-trailing-slash-en-us
         when:
           allOf:
@@ -144,6 +172,34 @@ data:
           type: redirect
           status: 301
           location: "/na/en-us/"
+
+      - name: add-trailing-slash-es-mx
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.mx", "ingredion.mx" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/es-mx$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/es-mx/"
+
+      - name: add-trailing-slash-pt-br
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com.br", "ingredion.com.br"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/sa/pt-br$"
+        action:
+          type: redirect
+          status: 301
+          location: "/sa/pt-br/"
 
       - name: redirect-ingredient-paths
         when:

@@ -145,6 +145,34 @@ data:
           status: 301
           location: "/na/en-us/"
 
+      - name: add-trailing-slash-es-mx
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/es-mx$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/es-mx/"
+
+      - name: add-trailing-slash-pt-br
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/sa/pt-br$"
+        action:
+          type: redirect
+          status: 301
+          location: "/sa/pt-br/"
+
       - name: redirect-ingredient-paths
         when:
           allOf:
