@@ -234,6 +234,34 @@ data:
           status: 301
           location: "/na/en-us/"
 
+      - name: redirect-es-mx-html-to-folder
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/es-mx\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/es-mx/"
+
+      - name: redirect-pt-br-html-to-folder
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/sa/pt-br\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location: "/sa/pt-br/"
+
   requestTransformations:
     removeMarketingParams: true
     rules:
