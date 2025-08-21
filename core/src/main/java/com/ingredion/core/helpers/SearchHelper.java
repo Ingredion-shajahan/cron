@@ -32,7 +32,7 @@ public class SearchHelper {
 
     public List<CategoryType> getApplications(Region region, IngredionSharePointService sharepointService) {
         if (log.isTraceEnabled()) {
-            log.trace("Getting Applications from region {}", region.getName());
+            log.info("Getting Applications from region {}", region.getName());
         }
         List<Application> applications = sharepointService.getApplications();
         List<SubApplication> subApplications = sharepointService.getSubApplications();
@@ -61,11 +61,11 @@ public class SearchHelper {
             }).collect(Collectors.toList());
             applicationList.sort(Comparator.comparing(CategoryType::getValue));
             if (log.isTraceEnabled()) {
-                log.trace("Found {} applications for region {}", applicationList.size(), region.getName());
+                log.info("Found {} applications for region {}", applicationList.size(), region.getName());
             }
         } else {
             if (log.isTraceEnabled()) {
-                log.trace("No applications found for region {}", region.getName());
+                log.info("No applications found for region {}", region.getName());
             }
         }
         return applicationList;
@@ -80,7 +80,7 @@ public class SearchHelper {
                     }).collect(Collectors.toList());
             subApplicationList.sort(Comparator.comparing(CategoryType::getValue));
             if (log.isTraceEnabled()) {
-                log.trace("Found {} subapplications for region {} and application {}", subApplicationList.size(),
+                log.info("Found {} subapplications for region {} and application {}", subApplicationList.size(),
                     region.getName(), applicationId);
             }
         return subApplicationList;
@@ -106,12 +106,12 @@ public class SearchHelper {
             }
             attributeList.sort(Comparator.comparing(CategoryType::getValue));
             if (log.isTraceEnabled()) {
-                log.trace("Found {} attributes for region {} and subapplication {}", attributeList.size(), region.getName(),
+                log.info("Found {} attributes for region {} and subapplication {}", attributeList.size(), region.getName(),
                     subApplicationID);
             }
         } else {
             if (log.isTraceEnabled()) {
-                log.trace("No attributes found for region {} and subapplication {}", region.getName(), subApplicationID);
+                log.info("No attributes found for region {} and subapplication {}", region.getName(), subApplicationID);
             }
         }
         return attributeList;
