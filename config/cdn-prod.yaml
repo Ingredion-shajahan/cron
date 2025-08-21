@@ -201,7 +201,7 @@ data:
           status: 301
           location: "/sa/pt-br/"
 
-      - name: redirect-ingredient-paths
+      - name: redirect-ingredient-paths-en-us
         when:
           allOf:
             - reqProperty: domain
@@ -223,7 +223,51 @@ data:
                 match: "\\.html$"
                 replacement: ""
 
-      - name: normalize-eds-urls
+      - name: redirect-ingredient-paths-es-mx
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/es-mx/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/na/es-mx/ingredient/"
+                replacement: "/na/es-mx/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: redirect-ingredient-paths-pt-br
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/sa/pt-br/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/sa/pt-br/ingredient/"
+                replacement: "/sa/pt-br/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: normalize-eds-urls-en-us
         when:
           allOf:
             - reqProperty: domain
@@ -234,6 +278,56 @@ data:
               # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
               # except if the path contains "media_" or ".plain.html"
               matches: "^/na/en-us/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""
+
+      - name: normalize-eds-urls-es-mx
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/na/es-mx/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""
+
+      - name: normalize-eds-urls-pt-br
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/sa/pt-br/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
         action:
           type: redirect
           status: 301
