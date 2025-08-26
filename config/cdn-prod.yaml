@@ -357,7 +357,7 @@ data:
           location: "/na/en-us/"
 
   requestTransformations:
-    removeMarketingParams: true
+    removeMarketingParams: false
     rules:
       - name: cache-query-params
         when:
