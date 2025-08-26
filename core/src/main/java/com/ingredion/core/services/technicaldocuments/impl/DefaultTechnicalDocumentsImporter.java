@@ -228,41 +228,43 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     .collect(Collectors.toSet());
             LOG.info(" Sharepoint File DocIds: {}", allDocIds);
 
-            assetManager.getSdsAssets().forEach(sds -> {
-                try {
-                    String productName = sds.getMetadataValue("ingredion:productName");
-                    if (productName != null && productName.endsWith(".pdf")) {
-                        if (!names.contains(sds.getName()) &&
-                                !allDocIds.contains(sds.getMetadataValue("ingredion:id"))) {
-                            LOG.info("deleting SDS Document = {}", sds.getPath());
-                            results.add(new ImporterResult(sds.getPath(), sds.getName(), ImportStatus.DELETED));
-                            assetManager.deleteAsset(sds.adaptTo(Resource.class));
+            if(!technicalDocuments.isEmpty() && !allDocIds.isEmpty()) {
+                assetManager.getSdsAssets().forEach(sds -> {
+                    try {
+                        String productName = sds.getMetadataValue("ingredion:productName");
+                        if (productName != null && productName.endsWith(".pdf")) {
+                            if (!names.contains(sds.getName()) &&
+                                    !allDocIds.contains(sds.getMetadataValue("ingredion:id"))) {
+                                LOG.info("deleting SDS Document = {}", sds.getPath());
+                                results.add(new ImporterResult(sds.getPath(), sds.getName(), ImportStatus.DELETED));
+                                assetManager.deleteAsset(sds.adaptTo(Resource.class));
+                            }
                         }
+                    } catch (Exception e) {
+                        LOG.error("Error deleting SDS asset: {}", e.getMessage(), e);
                     }
-                } catch (Exception e) {
-                    LOG.error("Error deleting SDS asset: {}", e.getMessage(), e);
-                }
-            });
+                });
 
-            assetManager.getTechnicalDocumentAssets(region).forEach(asset -> {
-                try {
-                    if (!names.contains(asset.getName())) {
-                        LOG.info("deleting technical document = {} asset name is {} ", asset.getPath(),asset.getName());
-                        results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
-                        assetManager.deleteAsset(asset.adaptTo(Resource.class));
-                    } else {
-                        String assetName = asset.getName();
-                        if (assetName != null && (assetName.toUpperCase().contains("SDS") || assetName.toUpperCase().contains("MSDS"))) {
-                            LOG.info("************** deleting the sds documents under technical folder imported from share point **************** ");
-                            LOG.info("deleting sds technical document = {} asset name {} ", asset.getPath(),asset.getName());
+                assetManager.getTechnicalDocumentAssets(region).forEach(asset -> {
+                    try {
+                        if (!names.contains(asset.getName())) {
+                            LOG.info("deleting technical document = {} asset name is {} ", asset.getPath(), asset.getName());
                             results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
                             assetManager.deleteAsset(asset.adaptTo(Resource.class));
+                        } else {
+                            String assetName = asset.getName();
+                            if (assetName != null && (assetName.toUpperCase().contains("SDS") || assetName.toUpperCase().contains("MSDS"))) {
+                                LOG.info("************** deleting the sds documents under technical folder imported from share point **************** ");
+                                LOG.info("deleting sds technical document = {} asset name {} ", asset.getPath(), asset.getName());
+                                results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
+                                assetManager.deleteAsset(asset.adaptTo(Resource.class));
+                            }
                         }
+                    } catch (Exception e) {
+                        LOG.error("Error deleting technical document asset: {}", e.getMessage(), e);
                     }
-                } catch (Exception e) {
-                    LOG.error("Error deleting technical document asset: {}", e.getMessage(), e);
-                }
-            });
+                });
+            }
         } catch (Exception e) {
             LOG.error("Error in deleteTechnicalDocuments: {}", e.getMessage(), e);
         }
