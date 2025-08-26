@@ -254,15 +254,17 @@ data:
           type: redirect
           status: 301
           location:
-            reqProperty: url
+            reqProperty: path
             transform:
               - op: tolower
               - op: replace
                 match: "_"
                 replacement: "-"
               - op: replace
-                match: "\\.html(?=\\?|$)"
+                match: "\\.html$"
                 replacement: ""
+            queryString:
+              reqProperty: queryString
 
       - name: normalize-eds-urls-us-mx
         when:
@@ -272,22 +274,24 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
+              # matches any path under /na/es-mx/ that contains an uppercase letter, underscore, or .html
               # except if the path contains "media_" or ".plain.html"
               matches: "^/na/es-mx/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
         action:
           type: redirect
           status: 301
           location:
-            reqProperty: url
+            reqProperty: path
             transform:
               - op: tolower
               - op: replace
                 match: "_"
                 replacement: "-"
               - op: replace
-                match: "\\.html(?=\\?|$)"
+                match: "\\.html$"
                 replacement: ""
+            queryString:
+              reqProperty: queryString
 
       - name: normalize-eds-urls-pt-br
         when:
@@ -297,22 +301,24 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
+              # matches any path under /sa/pt-br/ that contains an uppercase letter, underscore, or .html
               # except if the path contains "media_" or ".plain.html"
               matches: "^/sa/pt-br/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
         action:
           type: redirect
           status: 301
           location:
-            reqProperty: url
+            reqProperty: path
             transform:
               - op: tolower
               - op: replace
                 match: "_"
                 replacement: "-"
               - op: replace
-                match: "\\.html(?=\\?|$)"
+                match: "\\.html$"
                 replacement: ""
+            queryString:
+              reqProperty: queryString
 
 
       - name: redirect-en-us-html-to-folder
