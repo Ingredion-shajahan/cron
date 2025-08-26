@@ -254,17 +254,15 @@ data:
           type: redirect
           status: 301
           location:
-            reqProperty: path
+            reqProperty: url
             transform:
               - op: tolower
               - op: replace
                 match: "_"
                 replacement: "-"
               - op: replace
-                match: "\\.html$"
+                match: "\\.html(?=\\?|$)"
                 replacement: ""
-            queryString:
-              reqProperty: queryString
 
       - name: normalize-eds-urls-us-mx
         when:
@@ -281,17 +279,15 @@ data:
           type: redirect
           status: 301
           location:
-            reqProperty: path
+            reqProperty: url
             transform:
               - op: tolower
               - op: replace
                 match: "_"
                 replacement: "-"
               - op: replace
-                match: "\\.html$"
+                match: "\\.html(?=\\?|$)"
                 replacement: ""
-            queryString:
-              reqProperty: queryString
 
       - name: normalize-eds-urls-pt-br
         when:
@@ -308,17 +304,15 @@ data:
           type: redirect
           status: 301
           location:
-            reqProperty: path
+            reqProperty: url
             transform:
               - op: tolower
               - op: replace
                 match: "_"
                 replacement: "-"
               - op: replace
-                match: "\\.html$"
+                match: "\\.html(?=\\?|$)"
                 replacement: ""
-            queryString:
-              reqProperty: queryString
 
 
       - name: redirect-en-us-html-to-folder
