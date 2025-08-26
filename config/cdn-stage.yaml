@@ -250,18 +250,47 @@ data:
               # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
               # except if the path contains "media_" or ".plain.html"
               matches: "^/na/en-us/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+            - reqProperty: queryString
+              doesNotMatch: ".*"
         action:
           type: redirect
           status: 301
           location:
-            reqProperty: url
+            reqProperty: path
             transform:
               - op: tolower
               - op: replace
                 match: "_"
                 replacement: "-"
               - op: replace
-                match: "\\.html(?=\\?|$)"
+                match: "\\.html$"
+                replacement: ""
+
+      - name: normalize-eds-urls-na-us-with-query
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/na/en-us/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+            - reqProperty: queryString
+              matches: ".*"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: tolower
+              - op: replace
+                match: "_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html$"
                 replacement: ""
 
       - name: normalize-eds-urls-us-mx
@@ -275,18 +304,47 @@ data:
               # matches any path under /na/es-mx/ that contains an uppercase letter, underscore, or .html
               # except if the path contains "media_" or ".plain.html"
               matches: "^/na/es-mx/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+            - reqProperty: queryString
+              doesNotMatch: ".*"
         action:
           type: redirect
           status: 301
           location:
-            reqProperty: url
+            reqProperty: path
             transform:
               - op: tolower
               - op: replace
                 match: "_"
                 replacement: "-"
               - op: replace
-                match: "\\.html(?=\\?|$)"
+                match: "\\.html$"
+                replacement: ""
+
+      - name: normalize-eds-urls-us-mx-with-query
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/es-mx/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/na/es-mx/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+            - reqProperty: queryString
+              matches: ".*"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: tolower
+              - op: replace
+                match: "_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html$"
                 replacement: ""
 
       - name: normalize-eds-urls-pt-br
@@ -300,18 +358,47 @@ data:
               # matches any path under /sa/pt-br/ that contains an uppercase letter, underscore, or .html
               # except if the path contains "media_" or ".plain.html"
               matches: "^/sa/pt-br/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+            - reqProperty: queryString
+              doesNotMatch: ".*"
         action:
           type: redirect
           status: 301
           location:
-            reqProperty: url
+            reqProperty: path
             transform:
               - op: tolower
               - op: replace
                 match: "_"
                 replacement: "-"
               - op: replace
-                match: "\\.html(?=\\?|$)"
+                match: "\\.html$"
+                replacement: ""
+
+      - name: normalize-eds-urls-pt-br-with-query
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /sa/pt-br/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/sa/pt-br/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+            - reqProperty: queryString
+              matches: ".*"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: tolower
+              - op: replace
+                match: "_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html$"
                 replacement: ""
 
 
