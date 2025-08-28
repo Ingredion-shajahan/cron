@@ -30,6 +30,6 @@ public SharepointHeaderInterceptor(String username, String password, String doma
                 username, password, domain
         );
         request.addHeader("Cookie", token.getLeft() + ";" + token.getRight());
-       // LOG.info("TOKEN left {} RIGHT {} ",token.getLeft(),token.getRight());
+        LOG.info("************ TOKEN left {} RIGHT {} **************",token.getLeft(),token.getRight());
     }
 }

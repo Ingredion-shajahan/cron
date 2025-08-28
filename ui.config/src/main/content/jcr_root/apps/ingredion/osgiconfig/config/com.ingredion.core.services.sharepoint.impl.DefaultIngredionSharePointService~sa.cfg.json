@@ -4,14 +4,14 @@
   "sharepoint.max.results:Integer":5000,
   "socketTimeout:Integer":360000,
   "domain":"ingredion",
-  "username":"Sa_o365_mig_03@ingredion.onmicrosoft.com",
+  "username":"SA_SP_AEM@ingredion.onmicrosoft.com",
   "region.name":"sa",
   "region.title":"South America",
   "sharepoint.title.products":"Product Master",
   "sharepoint.title.document.types":"Product Master Document Types",
   "sharepoint.title.subapplications":"SubApplicationsMaster",
   "connectTimeout:Integer":360000,
-  "password":"Ingredion2018",
+  "password":"U2AoxmCq&5iq*Hp",
   "sharepoint.title.applications":"Applications Master",
   "sharepoint.url":"https://ingredion.sharepoint.com/sites/Product_quality/Saquality"
 }
