@@ -286,7 +286,7 @@ data:
             transform:
               - op: tolower
               - op: replace
-                match: "_"
+                match: "(?<!utm)_"
                 replacement: "-"
               - op: replace
                 match: "\\.html(?=\\?|$)"
@@ -311,7 +311,7 @@ data:
             transform:
               - op: tolower
               - op: replace
-                match: "_"
+                match: "(?<!utm)_"
                 replacement: "-"
               - op: replace
                 match: "\\.html(?=\\?|$)"
@@ -336,7 +336,7 @@ data:
             transform:
               - op: tolower
               - op: replace
-                match: "_"
+                match: "(?<!utm)_"
                 replacement: "-"
               - op: replace
                 match: "\\.html(?=\\?|$)"
