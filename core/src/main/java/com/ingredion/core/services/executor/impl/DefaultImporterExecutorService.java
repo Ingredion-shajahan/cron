@@ -152,6 +152,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             results.addAll(technicalDocumentsImporter.importTechnicalDocuments(options));
         }
         if (options.isProducts()) {
+            LOG.info("Importer started for products " );
             results.addAll(productService.importProductData());
         }
 
