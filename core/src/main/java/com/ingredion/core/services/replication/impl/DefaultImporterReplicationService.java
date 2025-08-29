@@ -8,6 +8,7 @@ import com.adobe.granite.workflow.model.WorkflowModel;
 import com.day.cq.replication.ReplicationActionType;
 import com.day.cq.replication.ReplicationException;
 import com.day.cq.replication.Replicator;
+import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.replication.ImporterReplicationService;
 import com.ingredion.core.services.result.ImporterResult;
@@ -23,6 +24,7 @@ import javax.jcr.Session;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Component(
         service = ImporterReplicationService.class,
@@ -40,6 +42,11 @@ public class DefaultImporterReplicationService implements ImporterReplicationSer
     @Reference
     private Replicator replicator;
 
+    @Reference
+    private IngredionAssetManager assetManager;
+
+    private ResourceResolver resourceResolver;
+
     private String workflowModelId;
 
 
@@ -48,6 +55,14 @@ public class DefaultImporterReplicationService implements ImporterReplicationSer
     protected void activate(ImporterReplicationServiceConfiguration config) throws LoginException {
         this.workflowModelId = config.workflow_model_id();
         LOG.info("DefaultImporterReplicationService activated with workflow model id: {}", workflowModelId);
+
+        Map<String, Object> param = new HashMap<>();
+        param.put(ResourceResolverFactory.SUBSERVICE, "ingredionAssetManager");
+        try {
+            resourceResolver = resourceResolverFactory.getServiceResourceResolver(param);
+        } catch (LoginException e) {
+            LOG.error("Failed to obtain a service resource resolver for ingredionAssetManager", e);
+        }
     }
 
     @Deactivate
@@ -72,6 +87,10 @@ public class DefaultImporterReplicationService implements ImporterReplicationSer
                 } else if (status == ImportStatus.DELETED) {
                     LOG.info("Sending delete request for path = {}", path);
                     replicator.replicate(session, ReplicationActionType.DELETE, path);
+
+                    if(Objects.nonNull(resourceResolver.getResource(path))){
+                        assetManager.deleteAsset(resourceResolver.getResource(path));
+                    }
                 } else {
                     LOG.info("Status is ignored, no replication action taken for path = {}", path);
                 }
