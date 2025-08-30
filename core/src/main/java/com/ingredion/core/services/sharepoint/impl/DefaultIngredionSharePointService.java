@@ -301,7 +301,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
             HttpResponse response = httpClient.execute(request);
             HttpEntity entity = response.getEntity();
-            LOG.info("Response {} len {} url: {}", response.getStatusLine().getStatusCode(), entity.getContentLength(), url);
+            LOG.info("Response {} len {} encoded url: {} url {}", response.getStatusLine().getStatusCode(), entity.getContentLength(), encodedPath, url);
             if (entity == null || response.getStatusLine().getStatusCode() != 200) {
                 LOG.info("Entity is null from HttpClient while downloading doc: {}", url);
                 return null;
