@@ -58,7 +58,6 @@ public class AssetUploadServiceImpl implements AssetUploadService {
     private String techAcctId;
     private String imsOrgId;
     private String privateKeyValue;
-    private InputStream inputStream ;
     private String accessToken;
     private Long expirationTime;
     private int expirationHrs;
@@ -114,7 +113,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
         try {
             int lastSlashIndex = assetPath.lastIndexOf('/');
             String assetFolderPath = assetPath.substring(0, lastSlashIndex);
-            
+            InputStream inputStream = null;
             // Get the input stream based on the import option
             if ("technicalDocuments".equals(importOption)) {
                 if (url == null || url.isEmpty()) {
@@ -123,7 +122,8 @@ public class AssetUploadServiceImpl implements AssetUploadService {
                 log.info("Getting technical document from URL: {}", url);
                 inputStream = sharePointService.getTechnicalDocument(url);
                 if (inputStream == null) {
-                    throw new AssetUploadException("Failed to get technical document from URL: " + url);
+                    log.info("Failed to get technical document from URL: {}", url);
+                    return 400;
                 }
             } else if (sdsId != null && sdsId != -1) {
                 if (url == null || url.isEmpty()) {
@@ -132,7 +132,8 @@ public class AssetUploadServiceImpl implements AssetUploadService {
                 log.info("Getting SDS document with ID: {}", sdsId);
                 inputStream = databaseService.getSdsDocument(sdsId);
                 if (inputStream == null) {
-                    throw new AssetUploadException("Failed to get SDS document with ID: " + sdsId);
+                    log.info("Failed to get SDS document with ID: {}", sdsId);
+                    return 400;
                 }
             } else {
                 throw new AssetUploadException("Invalid import option or missing required parameters");
@@ -141,11 +142,9 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             String initiateUploadUrl = this.aemCsHost + assetFolderPath + ".initiateUpload.json";
 
             // Get asset bytes from InputStream
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            IOUtils.copy(inputStream, baos);
-            byte[] fileBytes = baos.toByteArray();
-            inputStream.close();
+            byte[] fileBytes = inputStream.readAllBytes();
 
+            log.info("Uploading file @ {}/{} of size {} {}", assetFolderPath, fileName, fileBytes.length, fileBytes.length);
             // Initiate upload
             String initiateUploadResponse = initiateUpload(initiateUploadUrl, fileName, fileBytes.length);
             ObjectMapper mapper = new ObjectMapper();
@@ -157,7 +156,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
 
             // Upload binary
             uploadBinary(fileJSON, fileBytes);
-
+            inputStream.close();
             // Complete upload
             Integer completeResponse = completeUpload(this.aemCsHost, uploadResponse, fileName, mimeType);
 
