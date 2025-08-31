@@ -217,7 +217,7 @@ public class DefaultSdsImporter implements SdsImporter {
             if (!sdsIds.isEmpty() && !sdsIds.contains(id) && !productName.endsWith(".pdf")) {
                 LOG.info("deleting SDS document from path = {} with sds id {}", assetPath,id);
                 results.add(new ImporterResult(assetPath, assetResource.getName(), ImportStatus.DELETED));
-                //assetManager.deleteAsset(assetResource);
+                assetManager.deleteAsset(assetResource);
             }
         }
 

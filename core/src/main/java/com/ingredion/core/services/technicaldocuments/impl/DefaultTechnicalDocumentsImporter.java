@@ -237,7 +237,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                                     !allDocIds.contains(sds.getMetadataValue("ingredion:id"))) {
                                 LOG.info("deleting SDS Document = {}", sds.getPath());
                                 results.add(new ImporterResult(sds.getPath(), sds.getName(), ImportStatus.DELETED));
-                                //assetManager.deleteAsset(sds.adaptTo(Resource.class));
+                                assetManager.deleteAsset(sds.adaptTo(Resource.class));
                             }
                         }
                     } catch (Exception e) {
@@ -250,14 +250,14 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                         if (!names.contains(asset.getName())) {
                             LOG.info("deleting technical document = {} asset name is {} ", asset.getPath(), asset.getName());
                             results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
-                            //assetManager.deleteAsset(asset.adaptTo(Resource.class));
+                            assetManager.deleteAsset(asset.adaptTo(Resource.class));
                         } else {
                             String assetName = asset.getName();
                             if (assetName != null && (assetName.toUpperCase().contains("SDS") || assetName.toUpperCase().contains("MSDS"))) {
                                 LOG.info("************** deleting the sds documents under technical folder imported from share point **************** ");
                                 LOG.info("deleting sds technical document = {} asset name {} ", asset.getPath(), asset.getName());
                                 results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
-                                //assetManager.deleteAsset(asset.adaptTo(Resource.class));
+                                assetManager.deleteAsset(asset.adaptTo(Resource.class));
                             }
                         }
                     } catch (Exception e) {
