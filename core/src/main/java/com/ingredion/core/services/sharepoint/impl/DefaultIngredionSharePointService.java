@@ -360,12 +360,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     }
 
-    private Boolean deleteCheck = false;
-    @Override
-    public void enableDeleteCheckCache() {
-        this.deleteCheck =true;
-    }
-
     private Object getListItemsAsJson(String title) {
 
         try {
