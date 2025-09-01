@@ -31,4 +31,6 @@ public interface IngredionSharePointService  {
     public abstract InputStream getTechnicalDocument(String url);
 
     public abstract void invalidateCache();
+    public abstract void initializeCache();
+    public abstract void refreshCache();
 }

@@ -128,7 +128,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     public List<SubApplication> getSubApplications() {
         try {
             List<Application> applications = getApplications();
-            List<Map<String, Object>> items = (List<Map<String, Object>>) cache.get(subApplicationsTitle);
+            List<Map<String, Object>> items = (List<Map<String, Object>>) getListFromCache(subApplicationsTitle);
 
             return items.stream()
                     .map(it -> {
@@ -143,7 +143,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                                 applicationsForSubApplication);
                     })
                     .collect(Collectors.toList());
-        }catch (ClassCastException | ExecutionException e) {
+        }catch (ClassCastException e) {
             LOG.error("Failed to get items from cache for key '{}': {}", subApplicationsTitle, e.getMessage(), e);
             return Collections.emptyList();
         }
@@ -153,7 +153,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     public List<Attribute> getAttributes() {
         try{
         List<SubApplication> subApplications = getSubApplications();
-        List<Map<String, Object>> items = (List<Map<String, Object>>) cache.get(attributesTitle);
+        List<Map<String, Object>> items = (List<Map<String, Object>>) getListFromCache(attributesTitle);
 
         return items.stream()
                 .map(it -> {
@@ -168,7 +168,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                             subsForAttr);
                 })
                 .collect(Collectors.toList());
-        }catch (ClassCastException | ExecutionException e) {
+        }catch (ClassCastException e) {
             LOG.error("Failed to get items from cache for key '{}': {}", subApplicationsTitle, e.getMessage(), e);
             return Collections.emptyList();
         }
@@ -327,14 +327,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     @Activate
     public synchronized void activate(SharePointConfig config) {
         this.config= config;
-        cache = CacheBuilder.newBuilder()
-                .expireAfterWrite(4, HOURS)
-                .build(new CacheLoader<String, Object>() {
-                    @Override
-                    public Object load(String title) throws Exception {
-                        return getListItemsAsJson(title);
-                    }
-                });
+        initializeCache();
 
         modified(this.config);
         LOG.info("Activation Completed ");
@@ -343,7 +336,30 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         this.getAttributes();
         this.getDocumentTypes();
         this.getProducts();
+        this.getTechnicalDocuments();
     }
+    @Override
+    public void initializeCache() {
+        cache = CacheBuilder.newBuilder()
+                .expireAfterWrite(20, HOURS)
+                .build(new CacheLoader<String, Object>() {
+                    @Override
+                    public Object load(String title) throws Exception {
+                        return getListItemsAsJson(title);
+                    }
+                });
+    }
+
+    @Override
+    public void refreshCache() {
+        cache.refresh(applicationsTitle);
+        cache.refresh(subApplicationsTitle);
+        cache.refresh(productsTitle);
+        cache.refresh(documentTypesTitle);
+        cache.refresh(technicalDocumentsTitle);
+
+    }
+
     private Object getListItemsAsJson(String title) {
 
         try {
@@ -375,10 +391,11 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
             HttpResponse response = httpClient.execute(request);
             HttpEntity entity = response.getEntity();
-
-            if (entity == null) {
+            LOG.info("Built URL: {} {}", response.getStatusLine().getStatusCode(), url);
+            if (entity == null || response.getStatusLine().getStatusCode() != 200) {
                 LOG.error("Entity is null from HttpClient for SharePoint list: {}", title);
-                return null;
+                Thread.sleep(3000);
+                return getListItemsAsJson(title);
             }
 
             String responseAsString = EntityUtils.toString(entity);
@@ -386,7 +403,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             ObjectMapper objectMapper = new ObjectMapper();
             JsonNode root = objectMapper.readTree(responseAsString);
             LOG.info("Calling SharePoint list with title: {}", title);
-            LOG.info("Built URL: {}", url);
 
             JsonNode valueNode = root.get("value");
             List<Map<String, Object>> resultList = new ArrayList<>();
@@ -412,7 +428,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             }
         }
     }
-    private void fetchTechnicalDocuments(String url, List<Map<String, Object>> resultList) throws IOException {
+    private void fetchTechnicalDocuments(String url, List<Map<String, Object>> resultList) throws IOException, InterruptedException {
        LOG.info("Inside Fetching next set of technical documents - url is  {} ",url);
         HttpGet request = new HttpGet(url);
         request.setHeader("Accept", "application/json");
@@ -421,7 +437,12 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
         HttpResponse response = httpClient.execute(request);
         HttpEntity entity = response.getEntity();
-
+        LOG.info("Built URL: {} {}", response.getStatusLine().getStatusCode(), url);
+        if (entity == null || response.getStatusLine().getStatusCode() != 200) {
+            LOG.error("Entity is null from HttpClient for SharePoint list: {}", url);
+            Thread.sleep(3000);
+            fetchTechnicalDocuments(url,resultList);
+        }
         String responseAsString = EntityUtils.toString(entity);
 
         ObjectMapper objectMapper = new ObjectMapper();
@@ -483,9 +504,14 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     private List<Map<String, Object>> getListFromCache(String title) {
         try {
-            Object item = cache.get(title);
-            if (item instanceof List) {
-                return (List<Map<String, Object>>) item;
+            if(cache != null || cache.size() != 0 || cache.get(title) !=
+                    null){
+                Object item = cache.get(title);
+                if (item instanceof List) {
+                    return (List<Map<String, Object>>) item;
+                }
+            }else {
+                initializeCache();
             }
         } catch (Exception e) {
             LOG.error("Error loading cache for {}: {}", title, e.getMessage(), e);
