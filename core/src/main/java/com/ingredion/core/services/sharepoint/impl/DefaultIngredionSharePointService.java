@@ -331,12 +331,12 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
         modified(this.config);
         LOG.info("Activation Completed ");
-        this.getApplications();
+        /*this.getApplications();
         this.getSubApplications();
         this.getAttributes();
         this.getDocumentTypes();
         this.getProducts();
-        this.getTechnicalDocuments();
+        this.getTechnicalDocuments();*/
     }
     @Override
     public void initializeCache() {
