@@ -67,9 +67,9 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     public static final String DEFAULT_SHAREPOINT_URL = "https://ingredion.sharepoint.com/sites/Product_quality/Thesource";
 
-    public static final String DEFAULT_SHAREPOINT_USERNAME = "Sa_o365_mig_03@ingredion.onmicrosoft.com";
+    public static final String DEFAULT_SHAREPOINT_USERNAME = "SA_SP_AEM@ingredion.onmicrosoft.com";
 
-    public static final String DEFAULT_SHAREPOINT_PASSWORD = "Ingredion2018";
+    public static final String DEFAULT_SHAREPOINT_PASSWORD = "U2AoxmCq85iq*Hp";
 
     public static final String DEFAULT_APPLICATIONS_TITLE = "Applications Master";
 
