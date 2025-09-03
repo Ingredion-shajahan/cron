@@ -4,6 +4,7 @@ import com.ingredion.core.services.taxonomy.models.*;
 
 import java.io.InputStream;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Service interface for consuming taxonomy and technical documents from Ingredion SharePoint.
@@ -33,4 +34,6 @@ public interface IngredionSharePointService  {
     public abstract void invalidateCache();
     public abstract void initializeCache();
     public abstract void refreshCache();
+    public abstract void refreshCache(String title);
+    public Set<String> sharepointTitle();
 }

@@ -360,6 +360,21 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     }
 
+    @Override
+    public Set<String> sharepointTitle(){
+        Set<String> list = new HashSet<>();
+        list.add(applicationsTitle);
+        list.add(subApplicationsTitle);
+        list.add(productsTitle);
+        list.add(documentTypesTitle);
+        list.add(technicalDocumentsTitle);
+        return list;
+    }
+    @Override
+    public void refreshCache(String title) {
+        cache.refresh(title);
+    }
+
     private Object getListItemsAsJson(String title) {
 
         try {
