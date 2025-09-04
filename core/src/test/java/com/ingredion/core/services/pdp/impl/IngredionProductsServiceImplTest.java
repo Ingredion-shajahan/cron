@@ -5,6 +5,7 @@ import com.adobe.cq.dam.cfm.ContentFragmentException;
 import com.adobe.cq.dam.cfm.FragmentTemplate;
 import com.google.common.cache.LoadingCache;
 import com.ingredion.core.services.constants.IngredionImporterConstants;
+import com.ingredion.core.services.options.ImporterOptions;
 import com.ingredion.core.services.pdp.ContentFragmentService;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.result.ImporterResult;
@@ -65,6 +66,7 @@ class IngredionProductsServiceImplTest {
     private ProductManager productManager;
     @Mock
     private ProductContentFragment productContentFragment;
+    private ImporterOptions importerOptions;
 
 
     private static final String TEST_REGION_NAME = "test-region";
@@ -72,6 +74,9 @@ class IngredionProductsServiceImplTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        // Initialize ImporterOptions
+        importerOptions = new ImporterOptions();
+        
         // Setup default mock behavior
         Map<String, Object> authInfo = new HashMap<>();
         authInfo.put(ResourceResolverFactory.SUBSERVICE, "taxonomyManager");
@@ -91,7 +96,7 @@ class IngredionProductsServiceImplTest {
         
         // Setup content fragment service
         when(contentFragmentService.getFragmentTpl(any(), anyString())).thenReturn(fragmentTemplate);
-        when(contentFragmentService.getOrCreateFragment(any(), anyString(), anyString(), any(), any(), any())).thenReturn(contentFragment);
+        when(contentFragmentService.getOrCreateFragment(any(), anyString(), anyString(), any(), any(), any(), any())).thenReturn(contentFragment);
         
         // Use reflection to set the sharePointServices list
         Field sharePointServicesField = IngredionProductsServiceImpl.class.getDeclaredField("sharePointServices");
@@ -193,7 +198,7 @@ class IngredionProductsServiceImplTest {
         when(resourceResolver.hasChanges()).thenReturn(true);
         
         // Test
-        productsService.importProductData();
+        productsService.importProductData(importerOptions);
         
         // Verify
         verify(sharePointService).getApplications();
@@ -215,12 +220,8 @@ class IngredionProductsServiceImplTest {
                 anyString(), 
                 eq(fragmentTemplate), 
                 any(), 
+                any(), 
                 any());
-        verify(contentFragmentService, atLeastOnce()).populateContentFragment(
-                eq(resourceResolver), 
-                eq(contentFragment), 
-                eq(fragmentTemplate), 
-                anyMap());
         
         // Verify changes were committed
         verify(resourceResolver).commit();
@@ -245,7 +246,7 @@ class IngredionProductsServiceImplTest {
         doThrow(new PersistenceException("Test exception")).when(resourceResolver).commit();
         
         // Test
-        productsService.importProductData();
+        productsService.importProductData(importerOptions);
         
         // Verify
         verify(resourceResolver).commit();
@@ -262,22 +263,18 @@ class IngredionProductsServiceImplTest {
         when(sharePointService.getDocumentTypes()).thenReturn(new ArrayList<>());
         when(sharePointService.getProducts()).thenReturn(new ArrayList<>());
         
-        // Setup content fragment service to throw exception
-        doThrow(new ContentFragmentException("Test exception"))
-            .when(contentFragmentService).populateContentFragment(any(), any(), any(), anyMap());
+        // Reset the mock to avoid conflicts with setUp()
+        reset(contentFragmentService);
+        when(contentFragmentService.getFragmentTpl(any(), anyString())).thenReturn(fragmentTemplate);
         
-        // Test
-        productsService.importProductData();
+        // Setup content fragment service to return null (simulating failure)
+        when(contentFragmentService.getOrCreateFragment(any(), anyString(), anyString(), any(), any(), any(), any()))
+            .thenReturn(null);
         
-        // Verify - should continue despite exception
-        verify(contentFragmentService).getFragmentTpl(eq(resourceResolver), anyString());
-        // Define results and appMap for verification
-        List<ImporterResult> results = new ArrayList<>();
-        Map<String, Object> appMap = new HashMap<>();
-        appMap.put("modified", Calendar.getInstance());
-        
-        verify(contentFragmentService).getOrCreateFragment(any(), anyString(), anyString(), any(), any(), any());
-        verify(contentFragmentService).populateContentFragment(any(), any(), any(), anyMap());
+        // Test - should throw IllegalStateException when fragment creation fails
+        assertThrows(IllegalStateException.class, () -> {
+            productsService.importProductData(importerOptions);
+        });
     }
 
     @Test
@@ -320,7 +317,7 @@ class IngredionProductsServiceImplTest {
         // Define results for mocking
         List<ImporterResult> results = new ArrayList<>();
         
-        when(contentFragmentService.getOrCreateFragment(any(), anyString(), anyString(), any(), any(), any())).thenReturn(null);
+        when(contentFragmentService.getOrCreateFragment(any(), anyString(), anyString(), any(), any(), any(), any())).thenReturn(null);
         
         // Test
         assertThrows(IllegalStateException.class, () -> {
@@ -353,7 +350,7 @@ class IngredionProductsServiceImplTest {
             
             List<ImporterResult> results = new ArrayList<>();
             
-            verify(contentFragmentService, never()).getOrCreateFragment(any(), anyString(), anyString(), any(), any(), any());
+            verify(contentFragmentService, never()).getOrCreateFragment(any(), anyString(), anyString(), any(), any(), any(), any());
         } catch (NullPointerException e) {
         }
     }

@@ -154,9 +154,11 @@ public class ProductManagerImpl implements ProductManager {
                         Calendar lastModified = properties.get("modified", Calendar.class);
                         String title = properties.get("title", String.class);
                         String[] appid = properties.get("applicationIds", String[].class);
-                        List<Integer> subApplicationsIds = Arrays.stream(appid)
+                        List<Integer> subApplicationsIds = (appid != null)
+                                ? Arrays.stream(appid)
                                 .map(Integer::parseInt)
-                                .collect(Collectors.toList());
+                                .collect(Collectors.toList())
+                                : Collections.emptyList();
                         List<Application> applicationList = applications.stream().filter(a -> subApplicationsIds.contains(a.getId())).collect(Collectors.toList());
                         subApplications.add(new SubApplication(id, title, lastModified, applicationList));
                     }
@@ -187,9 +189,11 @@ public class ProductManagerImpl implements ProductManager {
                         Calendar lastModified = properties.get("modified", Calendar.class);
                         String title = properties.get("title", String.class);
                         String[] subApplicationsId = properties.get("subApplicationsId", String[].class);
-                        List<Integer> subApplicationsIds = Arrays.stream(subApplicationsId)
-                                .map(Integer::parseInt)
-                                .collect(Collectors.toList());
+                        List<Integer> subApplicationsIds = (subApplicationsId != null) ?
+                                Arrays.stream(subApplicationsId)
+                                        .map(Integer::parseInt)
+                                        .collect(Collectors.toList())
+                                : Collections.emptyList();
 
                         List<SubApplication> subApplicationList = subApplications.stream().filter(a -> subApplicationsIds.contains(a.getId())).collect(Collectors.toList());
                         attributes.add(new Attribute(id, title,lastModified, subApplicationList));
