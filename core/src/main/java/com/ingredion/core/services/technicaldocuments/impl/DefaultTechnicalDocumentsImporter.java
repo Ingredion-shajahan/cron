@@ -170,6 +170,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     LOG.info("Force updating existing technical document: {}", assetResource.getPath());
                 } else {
                     Calendar lastModified = getAssetLastModified(assetResource);
+                    LOG.info("*#*#*# technical document -> " + assetResource.getPath() + "; SharePoint last modified =  " +technicalDocument.getModified() +"; AEM folder last modified : " + lastModified );
                     status = technicalDocument.getModified().after(lastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
                     if (status == ImportStatus.UPDATED) {
                         LOG.info("Updating existing technical document: {}", assetResource.getPath());

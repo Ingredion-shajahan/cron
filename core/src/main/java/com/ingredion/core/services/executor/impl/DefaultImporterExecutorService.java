@@ -161,6 +161,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             try {
                 Thread.sleep(5000);
             } catch (InterruptedException e) {
+                LOG.info("Replication inside catch block");
                 throw new RuntimeException(e);
             }
 
