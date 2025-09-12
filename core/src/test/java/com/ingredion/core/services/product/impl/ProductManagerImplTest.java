@@ -180,9 +180,8 @@ class ProductManagerImplTest {
         
         // Verify interactions
         verify(resourceResolver).refresh();
-        verify(sharePointService).getApplications();
-        verify(sharePointService).getSubApplications();
-        verify(sharePointService).getAttributes();
+        // Note: The implementation reads from content fragments, not SharePoint services
+        verify(resourceResolver, atLeastOnce()).getResource(anyString());
     }
 
 

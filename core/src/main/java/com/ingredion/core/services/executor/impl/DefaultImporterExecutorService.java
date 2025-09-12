@@ -152,7 +152,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             results.addAll(technicalDocumentsImporter.importTechnicalDocuments(options));
         }
         if (options.isProducts()) {
-            results.addAll(productService.importProductData());
+            results.addAll(productService.importProductData(options));
         }
 
         if (options.isReplicate()) {

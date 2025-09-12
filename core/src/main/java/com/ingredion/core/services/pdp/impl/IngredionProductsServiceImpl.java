@@ -6,6 +6,7 @@ import com.adobe.cq.dam.cfm.FragmentTemplate;
 import com.google.common.cache.LoadingCache;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.enums.ImportStatus;
+import com.ingredion.core.services.options.ImporterOptions;
 import com.ingredion.core.services.pdp.ContentFragmentService;
 import com.ingredion.core.services.pdp.IngredionProductsService;
 import com.ingredion.core.services.product.ProductManager;
@@ -63,8 +64,11 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
      * into corresponding AEM Content Fragments.
      * Handles mapping, fragment creation, and commits changes with error handling.
      */
-@Override
-    public List<ImporterResult> importProductData() {
+    ImporterOptions options ;
+
+    @Override
+    public List<ImporterResult> importProductData(ImporterOptions options) {
+    this.options = options;
     List<ImporterResult> results = new ArrayList<>();
         LOG.info("inside importProductData");
         List<Application> applications = null;
@@ -328,13 +332,12 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             }
 
             ContentFragment fragment = contentFragmentService.getOrCreateFragment(
-                    resourceResolver, parentCfPath + "/" + region, fragmentName, fragmentTemplate, results, appMap);
+                    resourceResolver, parentCfPath + "/" + region, fragmentName, fragmentTemplate, results, appMap, options);
 
             if (fragment == null) {
                 throw new IllegalStateException("Failed to create CF for " + fragmentName);
             }
 
-            contentFragmentService.populateContentFragment(resourceResolver, fragment, fragmentTemplate, appMap);
         }
         return results;
     }

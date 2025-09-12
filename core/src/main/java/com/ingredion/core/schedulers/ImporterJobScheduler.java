@@ -43,6 +43,8 @@ public class ImporterJobScheduler {
         props.put("import_replicate", config.import_replicate());
         props.put("import_products", config.import_products());
 
+        LOG.info("Is Replication enabled? {} Is Import Force enabled? {} " ,config.import_replicate(), config.import_force());
+
         // Unschedule old jobs if any (using the same topic)
         Collection<ScheduledJobInfo> jobs = jobManager.getScheduledJobs(IMPORTER_JOB_TOPIC, 0, null);
         for (ScheduledJobInfo scheduledJobInfo : jobs) {

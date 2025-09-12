@@ -3,6 +3,7 @@ package com.ingredion.core.servlets;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.ingredion.core.helpers.SearchHelper;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.util.IngredionConstants;
 import com.ingredion.core.services.taxonomy.models.Region;
@@ -44,6 +45,9 @@ public class HeaderIngredientSearchByCategoryServlet extends SlingSafeMethodsSer
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
     private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
 
+    @Reference
+    private transient ProductManager productPageManager;
+
     @Override
     protected void doGet(final SlingHttpServletRequest req, final SlingHttpServletResponse resp) {
         try {
@@ -58,7 +62,7 @@ public class HeaderIngredientSearchByCategoryServlet extends SlingSafeMethodsSer
             for (IngredionSharePointService sharePointService : sharePointServices) {
                 if (sharePointService.getRegion().getName().equalsIgnoreCase(Objects.requireNonNull(region).getName())) {
                     SearchHelper searchHelper = new SearchHelper();
-                    jsonObject.add("applications", gson.toJsonTree(searchHelper.getApplications(region, sharePointService)));
+                    jsonObject.add("applications", gson.toJsonTree(searchHelper.getApplications(region, productPageManager)));
                     break;
                 }
             }

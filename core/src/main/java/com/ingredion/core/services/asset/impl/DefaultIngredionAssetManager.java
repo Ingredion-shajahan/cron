@@ -27,6 +27,7 @@ import static com.ingredion.core.services.constants.IngredionImporterConstants.P
 import static org.apache.sling.jcr.resource.api.JcrResourceConstants.NT_SLING_ORDERED_FOLDER;
 
 import com.ingredion.core.services.asset.IngredionAssetManager;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.sds.models.Sds;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.*;
@@ -51,8 +52,6 @@ import java.util.stream.Collectors;
 public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     private static final Logger LOG = LoggerFactory.getLogger(DefaultIngredionAssetManager.class);
     public static final String JOB_TOPIC = "com/ingredion/aem/asset-upload";
-    @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
-    private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
 
     @Reference
     JobManager jobManager;
@@ -65,6 +64,9 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     @Self
     @Via("resource")
     private Resource resource;
+
+    @Reference
+    private transient ProductManager productPageManager;
 
     @Override
     public Resource getAssetFolder(String parentPath, String name) {
@@ -168,25 +170,12 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     @Override
     public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region) {
         resourceResolver.refresh();
-        IngredionSharePointService regionSharePointServices = null;
-        for (IngredionSharePointService sharePointService : sharePointServices) {
-            LOG.info("Region name {}", sharePointService.getRegion().getName());
-            if(region.getName().equals(sharePointService.getRegion().getName())){
-                regionSharePointServices = sharePointService;
-                break;
-            }
-        }
+
         
         List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
-        
-        // Check if we found a matching SharePoint service
-        if (regionSharePointServices == null) {
-            LOG.warn("No SharePoint service found for region: {}", region.getName());
-            return technicalDocumentAssets;
-        }
-        
-        List<Product> products = regionSharePointServices.getProducts();
-        List<DocumentType> documentTypes = regionSharePointServices.getDocumentTypes();
+
+        List<Product> products = productPageManager.getProducts(region);
+        List<DocumentType> documentTypes = productPageManager.getDocumentTypes(region);
         Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
 
         if (regionFolder != null) {
@@ -204,23 +193,9 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         resourceResolver.refresh();
         Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
         List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<>();
-        IngredionSharePointService regionSharePointServices = null;
-        for (IngredionSharePointService sharePointService : sharePointServices) {
-            LOG.info("Region name {}", sharePointService.getRegion().getName());
-            if(region.getName().equals(sharePointService.getRegion().getName())){
-                regionSharePointServices = sharePointService;
-                break;
-            }
-        }
-        
-        // Check if we found a matching SharePoint service
-        if (regionSharePointServices == null) {
-            LOG.warn("No SharePoint service found for region: {}", region.getName());
-            return technicalDocumentAssets;
-        }
-        
-        List<Product> products = regionSharePointServices.getProducts();
-       List<DocumentType> documentTypes = regionSharePointServices.getDocumentTypes();
+
+        List<Product> products = productPageManager.getProducts(region);
+        List<DocumentType> documentTypes = productPageManager.getDocumentTypes(region);
         if (regionFolder != null) {
             String PROPERTY_PRODUCTIDS = "jcr:content/metadata/ingredion:productIds";
             String PATH_TECHDOC = regionFolder.getPath();
@@ -265,15 +240,8 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         resourceResolver.refresh();
         Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
       List<Asset> assets = new ArrayList<>();
-        IngredionSharePointService regionSharePointServices = null;
-        for (IngredionSharePointService sharePointService : sharePointServices) {
-            LOG.info("Region name {}", sharePointService.getRegion().getName());
-            if(region.getName().equals(sharePointService.getRegion().getName())){
-                regionSharePointServices = sharePointService;
-                break;
-            }
-        }
-        List<String> documentTypes = regionSharePointServices.getDocumentTypes().stream().map(d->d.getDisplayName()).collect(Collectors.toList());
+
+        List<String> documentTypes = productPageManager.getDocumentTypes(region).stream().map(d->d.getDisplayName()).collect(Collectors.toList());
 
         if (regionFolder != null) {
             String PROPERTY_PRODUCTIDS = "jcr:content/metadata/ingredion:productIds";

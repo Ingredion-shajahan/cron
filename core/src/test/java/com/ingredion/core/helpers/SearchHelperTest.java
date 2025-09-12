@@ -1,6 +1,7 @@
 package com.ingredion.core.helpers;
 
 import com.ingredion.core.bean.CategoryType;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.Application;
 import com.ingredion.core.services.taxonomy.models.Attribute;
@@ -24,6 +25,9 @@ class SearchHelperTest {
 
     @Mock
     private IngredionSharePointService mockSharePointService;
+
+    @Mock
+    private ProductManager mockProductManager;
 
     @Mock
     private Region mockRegion;
@@ -111,7 +115,7 @@ class SearchHelperTest {
         applications.add(app1);
         applications.add(app2);
         
-        when(mockSharePointService.getApplications()).thenReturn(applications);
+        when(mockProductManager.getApplications(mockRegion)).thenReturn(applications);
         
         // Mock sub-applications for app1
         List<SubApplication> subApps1 = new ArrayList<>();
@@ -123,7 +127,7 @@ class SearchHelperTest {
         when(subApp1.getApplications()).thenReturn(parentApps1);
         subApps1.add(subApp1);
         
-        when(mockSharePointService.getSubApplications()).thenReturn(subApps1);
+        when(mockProductManager.getSubApplications(mockRegion)).thenReturn(subApps1);
         
         // Mock attributes for subApp1
         List<Attribute> attributes = new ArrayList<>();
@@ -135,10 +139,10 @@ class SearchHelperTest {
         when(attr1.getSubApplications()).thenReturn(attrSubApps);
         attributes.add(attr1);
         
-        when(mockSharePointService.getAttributes()).thenReturn(attributes);
+        when(mockProductManager.getAttributes(mockRegion)).thenReturn(attributes);
 
         // Act
-        List<CategoryType> result = searchHelper.getApplications(mockRegion, mockSharePointService);
+        List<CategoryType> result = searchHelper.getApplications(mockRegion, mockProductManager);
 
         // Assert
         assertNotNull(result, "Result should not be null");
@@ -160,10 +164,10 @@ class SearchHelperTest {
     @Test
     void testGetApplications_WithNullApplications() {
         // Arrange
-        when(mockSharePointService.getApplications()).thenReturn(null);
+        when(mockProductManager.getApplications(mockRegion)).thenReturn(null);
 
         // Act
-        List<CategoryType> result = searchHelper.getApplications(mockRegion, mockSharePointService);
+        List<CategoryType> result = searchHelper.getApplications(mockRegion, mockProductManager);
 
         // Assert
         assertNull(result, "Result should be null when applications are null");

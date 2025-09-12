@@ -1,6 +1,7 @@
 package com.ingredion.core.helpers;
 
 import com.ingredion.core.bean.CategoryType;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.Application;
 import com.ingredion.core.services.taxonomy.models.Attribute;
@@ -30,12 +31,12 @@ public class SearchHelper {
         return count;
     }
 
-    public List<CategoryType> getApplications(Region region, IngredionSharePointService sharepointService) {
+    public List<CategoryType> getApplications(Region region, ProductManager productPageManager) {
         if (log.isTraceEnabled()) {
             log.info("Getting Applications from region {}", region.getName());
         }
-        List<Application> applications = sharepointService.getApplications();
-        List<SubApplication> subApplications = sharepointService.getSubApplications();
+        List<Application> applications = productPageManager.getApplications(region);
+        List<SubApplication> subApplications = productPageManager.getSubApplications(region);
         List<SubApplication> cleanedSubApplications = new ArrayList<>();
         if (null != subApplications) {
             Iterator<SubApplication> itr = subApplications.iterator();
@@ -46,7 +47,7 @@ public class SearchHelper {
                 }
             }
         }
-        List<Attribute> attributes = sharepointService.getAttributes();
+        List<Attribute> attributes = productPageManager.getAttributes(region);
         List<CategoryType> applicationList = null;
         if (null != applications) {
             applicationList = applications.stream().map(app -> {
