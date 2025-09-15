@@ -1,0 +1,17 @@
+{
+  "sharepoint.title.attributes":"Attributes",
+  "sharepoint.title.technical.documents":"Product",
+  "sharepoint.max.results:Integer":5000,
+  "socketTimeout:Integer":360000,
+  "domain":"ingredion",
+  "username":"SA_SP_AEM@ingredion.onmicrosoft.com",
+  "region.name":"es-co",
+  "region.title":"Andean",
+  "sharepoint.title.products":"Product Master",
+  "sharepoint.title.document.types":"Product Master Document Types",
+  "sharepoint.title.subapplications":"SubApplicationsMaster",
+  "connectTimeout:Integer":360000,
+  "password":"U2AoxmCq85iq*Hp",
+  "sharepoint.title.applications":"Applications Master",
+  "sharepoint.url":"https://ingredion.sharepoint.com/sites/Product_quality/SA_Andean"
+}
