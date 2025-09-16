@@ -27,11 +27,11 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.ingredion.mx", "ingredion.mx", "www.ingredion.com.br", "ingredion.com.br"]
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.ingredion.mx", "ingredion.mx", "www.ingredion.com.br", "ingredion.com.br", "emea.ingredion.com", "www.ingredion.com.ar", "ingredion.com.ar"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/(na/en-us|na/es-mx|sa/pt-br)(?:$|/.*|\\.html$)"
+              matches: "^/(na/en-us|na/es-mx|emea/en-uk|sa/pt-br|sa/es-ar)(?:$|/.*|\\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
