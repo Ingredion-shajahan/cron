@@ -159,6 +159,34 @@ data:
           status: 301
           location: "https://www.ingredion.com/sa/pt-br/"
 
+      - name: redirect-root-to-emea
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "emea.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.ingredion.com/emea/en-uk/"
+
+      - name: redirect-root-to-es-ar
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com.ar", "ingredion.com.ar"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.ingredion.com/sa/es-ar/"
+
       - name: add-trailing-slash-en-us
         when:
           allOf:
@@ -200,6 +228,34 @@ data:
           type: redirect
           status: 301
           location: "/sa/pt-br/"
+
+      - name: add-trailing-slash-emea
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "emea.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/emea/en-uk$"
+        action:
+          type: redirect
+          status: 301
+          location: "/emea/en-uk/"
+
+      - name: add-trailing-slash-es-ar
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com.ar", "ingredion.com.ar" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/sa/es-ar$"
+        action:
+          type: redirect
+          status: 301
+          location: "/sa/es-ar/"
 
       - name: redirect-ingredient-paths-en-us
         when:
@@ -263,6 +319,50 @@ data:
               - op: replace
                 match: "^/sa/pt-br/ingredient/"
                 replacement: "/sa/pt-br/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: redirect-ingredient-paths-emea
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "emea.ingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/emea/en-uk/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/emea/en-uk/ingredient/"
+                replacement: "/emea/en-uk/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: redirect-ingredient-paths-es-ar
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com.ar", "ingredion.com.ar" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/sa/es-ar/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/sa/es-ar/ingredient/"
+                replacement: "/sa/es-ar/ingredient?name="
               - op: replace
                 match: "\\.html$"
                 replacement: ""
@@ -341,6 +441,57 @@ data:
               - op: replace
                 match: "\\.html(?=\\?|$)"
                 replacement: ""
+
+      - name: normalize-eds-urls-emea
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/emea/en-uk/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "(?<!utm)_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""
+
+      - name: normalize-eds-urls-es-ar
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/sa/es-ar/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "(?<!utm)_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""
+
 
       - name: redirect-en-us-html-to-folder
         when:
