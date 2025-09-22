@@ -327,7 +327,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "emea.ingredion.com"]
+              in: [ "emea.ingredion.com", "www.ingredion.com", "ingredion.com"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -349,7 +349,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com.ar", "ingredion.com.ar" ]
+              in: [ "www.ingredion.com.ar", "ingredion.com.ar","www.ingredion.com", "ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
