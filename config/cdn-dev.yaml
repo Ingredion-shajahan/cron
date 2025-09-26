@@ -35,7 +35,7 @@ data:
 
     origins:
       - name: eds-origin
-        domain: issue-543--ingredion--aemsites.aem.live
+        domain: develop--ingredion--aemsites.aem.live
         #domain: apichange--ingredion--aemsites.aem.live
         forwardHost: false
         forwardCookie: true
