@@ -13,7 +13,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/na/en-us(?:$|/.*|\\.html$)"
+              matches: "^/na/(en-us|kerr)(?:$|/.*|\\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
