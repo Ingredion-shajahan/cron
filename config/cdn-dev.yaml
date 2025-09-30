@@ -58,7 +58,7 @@ data:
           status: 301
           location: "https://publish-p154883-e1640201.adobeaemcloud.com/na/en-us/"
 
-      - name: add-trailing-slash-en-us
+      - name: add-trailing-slash-na-sites
         when:
           allOf:
             - reqProperty: domain
@@ -66,11 +66,11 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/na/en-us$"
+              matches: "^/na/(en-us|kerr)$"
         action:
           type: redirect
           status: 301
-          location: "/na/en-us/"
+          location: "/na/$1/"
 
       - name: redirect-ingredient-paths
         when:
