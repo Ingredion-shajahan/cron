@@ -58,7 +58,7 @@ data:
           status: 301
           location: "https://publish-p154883-e1640201.adobeaemcloud.com/na/en-us/"
 
-      - name: add-trailing-slash-en-us
+      - name: add-trailing-slash
         when:
           allOf:
             - reqProperty: domain
@@ -66,25 +66,11 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/na/en-us$"
+              matches: "^/na/(en-us|kerr)$"
         action:
           type: redirect
           status: 301
-          location: "/na/en-us/"
-
-      - name: add-trailing-slash-kerr
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "publish-p154883-e1640201.adobeaemcloud.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/na/kerr$"
-        action:
-          type: redirect
-          status: 301
-          location: "/na/kerr/"
+          location: '/na/\1/'
 
       - name: redirect-ingredient-paths
         when:
@@ -94,7 +80,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/na/en-us/ingredient/([^/]+)\\.html$"
+              matches: "^/na/(en-us|kerr)/ingredient/([^/]+)\\.html$"
         action:
           type: redirect
           status: 301
@@ -102,8 +88,8 @@ data:
             reqProperty: path
             transform:
               - op: replace
-                match: "^/na/en-us/ingredient/"
-                replacement: "/na/en-us/ingredient?name="
+                match: "^/na/(en-us|kerr)/ingredient/"
+                replacement: '/na/\1/ingredient?name='
               - op: replace
                 match: "\\.html$"
                 replacement: ""
@@ -131,7 +117,7 @@ data:
                 replacement: "-"
               - op: replace
                 match: "\\.html(?=\\?|$)"
-                replacement: ""                
+                replacement: ""
 
       - name: redirect-en-us-html-to-folder
         when:
@@ -198,7 +184,7 @@ data:
             reqHeader: X-Cache-Key
             value:
               var: json_cache_key
-      
+
   originResponseTransformations:
     rules:
       - name: cache-json
@@ -267,4 +253,4 @@ data:
         actions:
           - type: set
             respHeader: X-CDN-version
-            value: "S-5"                 
+            value: "S-5"
