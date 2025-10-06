@@ -102,9 +102,9 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              # matches any path under /na/en-us/ that contains an uppercase letter, underscore, or .html
+              # matches any path under /na/en-us/ or /na/kerr/ that contains an uppercase letter, underscore, or .html
               # except if the path contains "media_" or ".plain.html"
-              matches: "^/na/en-us/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+              matches: "^/na/(en-us|kerr)/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
         action:
           type: redirect
           status: 301
