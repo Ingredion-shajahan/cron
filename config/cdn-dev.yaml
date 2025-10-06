@@ -119,7 +119,7 @@ data:
                 match: "\\.html(?=\\?|$)"
                 replacement: ""
 
-      - name: redirect-en-us-html-to-folder
+      - name: redirect-locale-html-to-folder
         when:
           allOf:
             - reqProperty: domain
@@ -127,11 +127,16 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/na/en-us\\.html$"
+              matches: "^/na/(en-us|kerr)\\.html$"
         action:
           type: redirect
           status: 301
-          location: "/na/en-us/"
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "\\.html$"
+                replacement: "/"
 
   requestTransformations:
     removeMarketingParams: true
