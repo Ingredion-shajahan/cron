@@ -31,7 +31,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/(na/en-us|na/es-mx|emea/en-uk|sa/pt-br|sa/es-ar|apac/sc-cn)(?:$|/.*|\\.html$)"
+              matches: "^/(na/en-us|na/es-mx|emea/en-uk|sa/pt-br|sa/es-ar|apac/sc-cn|na/kerr)(?:$|/.*|\\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
@@ -201,6 +201,20 @@ data:
           status: 301
           location: "/sa/es-ar/"
 
+      - name: add-trailing-slash-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/kerr/"
+
       - name: redirect-ingredient-paths-en-us
         when:
           allOf:
@@ -307,6 +321,28 @@ data:
               - op: replace
                 match: "^/sa/es-ar/ingredient/"
                 replacement: "/sa/es-ar/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: redirect-ingredient-paths-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/na/kerr/ingredient/"
+                replacement: "/na/kerr/ingredient?name="
               - op: replace
                 match: "\\.html$"
                 replacement: ""
@@ -436,6 +472,29 @@ data:
                 match: "\\.html(?=\\?|$)"
                 replacement: ""
 
+      - name: normalize-eds-urls-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "(?<!utm)_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""
+
 
       - name: redirect-en-us-html-to-folder
         when:
@@ -507,6 +566,20 @@ data:
           status: 301
           location: "/sa/es-ar/"
 
+      - name: redirect-kerr-html-to-folder
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/kerr/"
+
   requestTransformations:
     removeMarketingParams: false
     rules:
@@ -558,7 +631,7 @@ data:
             reqHeader: X-Cache-Key
             value:
               var: json_cache_key
-      
+
   originResponseTransformations:
     rules:
       - name: cache-json
@@ -629,4 +702,4 @@ data:
         actions:
           - type: set
             respHeader: X-CDN-version
-            value: "S-5"                 
+            value: "S-5"
