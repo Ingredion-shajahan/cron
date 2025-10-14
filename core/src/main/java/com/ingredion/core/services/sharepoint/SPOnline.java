@@ -23,6 +23,10 @@ import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathExpressionException;
 import javax.xml.xpath.XPathFactory;
 import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 public class SPOnline {
 
@@ -167,5 +171,40 @@ public class SPOnline {
 
             return ImmutablePair.of(rtFa, fedAuth);
         }
+    }
+
+    public static String login1(String tokenUrl, String clientId, String clientSecret, String resource) throws IOException {
+        tokenUrl = StringEscapeUtils.escapeJava(tokenUrl);
+        clientId = StringEscapeUtils.escapeJava(clientId);
+        clientSecret = StringEscapeUtils.escapeJava(clientSecret);
+        resource = StringEscapeUtils.escapeJava(resource);
+
+        String body = String.format("grant_type=client_credentials&client_id=%s&client_secret=%s&resource=%s",
+                URLEncoder.encode(clientId, StandardCharsets.UTF_8),
+                URLEncoder.encode(clientSecret, StandardCharsets.UTF_8),
+                URLEncoder.encode(resource, StandardCharsets.UTF_8));
+
+        HttpURLConnection conn = (HttpURLConnection) new URL(tokenUrl).openConnection();
+        conn.setRequestMethod("POST");
+        conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded;charset=utf-8");
+        conn.setDoOutput(true);
+
+        try (OutputStream os = conn.getOutputStream()) {
+            os.write(body.getBytes(StandardCharsets.UTF_8));
+        }
+
+        BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+        StringBuilder response = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) {
+            response.append(line);
+        }
+
+        // Extract access_token from JSON response
+        String json = response.toString();
+        String accessToken = json.split("\"access_token\":\"")[1].split("\"")[0];
+        LOG.info("-- access token is: {}", accessToken);
+        return accessToken;
+
     }
 }

@@ -18,6 +18,11 @@ public class SharepointHeaderInterceptor implements HttpRequestInterceptor {
     private final String password;
     private final String domain;
 
+    private final String tokenUrl = "https://accounts.accesscontrol.windows.net/8d88c9c2-2058-486d-9cd4-2fc9010326bc/tokens/OAuth/2";
+    private final String clientId = "6d77bf06-a0a7-4a0c-883f-84b7e4281fc2@8d88c9c2-2058-486d-9cd4-2fc9010326bc";
+    private final String clientSecret = "5OE8Q~uLOOsjgXFv.XoecsB-ngLdgIwts9OflcLw";
+    private final String resource = "00000003-0000-0ff1-ce00-000000000000/ingredion.sharepoint.com@8d88c9c2-2058-486d-9cd4-2fc9010326bc";
+
 public SharepointHeaderInterceptor(String username, String password, String domain) {
     this.username = username;
     this.password = password;
@@ -29,7 +34,12 @@ public SharepointHeaderInterceptor(String username, String password, String doma
         Pair<String, String> token = SPOnline.login(
                 username, password, domain
         );
-        request.addHeader("Cookie", token.getLeft() + ";" + token.getRight());
+        String token1 = SPOnline.login1(
+                tokenUrl, clientId, clientSecret, resource
+        );
+        LOG.info("-- access token returned is is: {}", token1);
+        //request.addHeader("Cookie", token.getLeft() + ";" + token.getRight());
+        request.addHeader("Authorization", "Bearer " + token1);
        // LOG.info("TOKEN left {} RIGHT {} ",token.getLeft(),token.getRight());
     }
 }
