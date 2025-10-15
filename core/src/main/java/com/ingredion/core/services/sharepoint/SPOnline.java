@@ -173,58 +173,38 @@ public class SPOnline {
         }
     }
 
-    public static String oauthLogin(String tokenUrl, String clientId, String clientSecret, String resource) {
+    public static String login1(String tokenUrl, String clientId, String clientSecret, String resource) throws IOException {
         tokenUrl = StringEscapeUtils.escapeJava(tokenUrl);
         clientId = StringEscapeUtils.escapeJava(clientId);
         clientSecret = StringEscapeUtils.escapeJava(clientSecret);
         resource = StringEscapeUtils.escapeJava(resource);
 
-        String body = String.format("grant_type=client_credentials&amp;client_id=%s&amp;client_secret=%s&amp;resource=%s", URLEncoder.encode(clientId, StandardCharsets.UTF_8), URLEncoder.encode(clientSecret, StandardCharsets.UTF_8), URLEncoder.encode(resource, StandardCharsets.UTF_8));
+        String body = String.format("grant_type=client_credentials&client_id=%s&client_secret=%s&resource=%s",
+                URLEncoder.encode(clientId, StandardCharsets.UTF_8),
+                URLEncoder.encode(clientSecret, StandardCharsets.UTF_8),
+                URLEncoder.encode(resource, StandardCharsets.UTF_8));
 
-        HttpURLConnection conn = null;
-        String accessToken = null;
+        HttpURLConnection conn = (HttpURLConnection) new URL(tokenUrl).openConnection();
+        conn.setRequestMethod("POST");
+        conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded;charset=utf-8");
+        conn.setDoOutput(true);
 
-        try {
-            conn = (HttpURLConnection) new URL(tokenUrl).openConnection();
-            conn.setRequestMethod("POST");
-            conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded;charset=utf-8");
-            conn.setDoOutput(true);
-
-            try (OutputStream os = conn.getOutputStream()) {
-                os.write(body.getBytes(StandardCharsets.UTF_8));
-            }
-
-            int responseCode = conn.getResponseCode();
-            if (responseCode != HttpURLConnection.HTTP_OK) {
-                LOG.error("OAuth connection failed: HTTP response code {}", responseCode);
-                return null;
-            }
-
-            BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-            StringBuilder response = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                response.append(line);
-            }
-
-            String json = response.toString();
-            try {
-                accessToken = json.split("\"access_token\":\"")[1].split("\"")[0];
-            } catch (ArrayIndexOutOfBoundsException e) {
-                LOG.error("Failed to parse access token from response: {}", json, e);
-                return null;
-            }
-
-            //LOG.info("-- access token is: {}", accessToken);
-        } catch (IOException e) {
-            LOG.error("Error getting the token: {}", e.getMessage(), e);
-            return null;
-        } finally {
-            if (conn != null) {
-                conn.disconnect();
-            }
+        try (OutputStream os = conn.getOutputStream()) {
+            os.write(body.getBytes(StandardCharsets.UTF_8));
         }
 
+        BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+        StringBuilder response = new StringBuilder();
+        String line;
+        while ((line = reader.readLine()) != null) {
+            response.append(line);
+        }
+
+        // Extract access_token from JSON response
+        String json = response.toString();
+        String accessToken = json.split("\"access_token\":\"")[1].split("\"")[0];
+        LOG.info("-- access token is: {}", accessToken);
         return accessToken;
+
     }
 }

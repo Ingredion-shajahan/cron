@@ -23,23 +23,23 @@ public class SharepointHeaderInterceptor implements HttpRequestInterceptor {
     private final String clientSecret = "5OE8Q~uLOOsjgXFv.XoecsB-ngLdgIwts9OflcLw";
     private final String resource = "00000003-0000-0ff1-ce00-000000000000/ingredion.sharepoint.com@8d88c9c2-2058-486d-9cd4-2fc9010326bc";
 
-    public SharepointHeaderInterceptor(String username, String password, String domain) {
-        this.username = username;
-        this.password = password;
-        this.domain = domain;
-    }
+public SharepointHeaderInterceptor(String username, String password, String domain) {
+    this.username = username;
+    this.password = password;
+    this.domain = domain;
+}
 
     @Override
     public void process(HttpRequest request, HttpContext context) throws HttpException, IOException {
         Pair<String, String> token = SPOnline.login(
                 username, password, domain
         );
-        String bearerToken = SPOnline.oauthLogin(
+        String token1 = SPOnline.login1(
                 tokenUrl, clientId, clientSecret, resource
         );
-        LOG.info("-- access token returned is is: {}", bearerToken);
+        LOG.info("-- access token returned is is: {}", token1);
         //request.addHeader("Cookie", token.getLeft() + ";" + token.getRight());
-        request.addHeader("Authorization", "Bearer " + bearerToken);
-        // LOG.info("TOKEN left {} RIGHT {} ",token.getLeft(),token.getRight());
+        request.addHeader("Authorization", "Bearer " + token1);
+       // LOG.info("TOKEN left {} RIGHT {} ",token.getLeft(),token.getRight());
     }
 }
