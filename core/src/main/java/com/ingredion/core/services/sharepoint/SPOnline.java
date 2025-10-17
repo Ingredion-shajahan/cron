@@ -173,7 +173,7 @@ public class SPOnline {
         }
     }
 
-    public static String login1(String tokenUrl, String clientId, String clientSecret, String resource) throws IOException {
+    public static String modernTokenGeneration(String tokenUrl, String clientId, String clientSecret, String resource) throws IOException {
         tokenUrl = StringEscapeUtils.escapeJava(tokenUrl);
         clientId = StringEscapeUtils.escapeJava(clientId);
         clientSecret = StringEscapeUtils.escapeJava(clientSecret);
