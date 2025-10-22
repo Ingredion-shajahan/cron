@@ -66,14 +66,9 @@ public class ModernAuthorizationServlet extends SlingSafeMethodsServlet {
 			log.error("Exception message :{}", e.getMessage());
 			return;
 		}
-<<<<<<< HEAD
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(responseBody);
-=======
-
-		response.getWriter().write(responseBody);
->>>>>>> 11b1360ab1d264b2b27c0ceded5d59a92d9ddbb5
 	}
 
 	private String encode(String value) {
