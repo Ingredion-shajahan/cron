@@ -63,20 +63,22 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 
 		Query query = builder.createQuery(PredicateGroup.create(map), session);
 		SearchResult result = query.getResult();
-		List<String> resourceList = new ArrayList<>();
 		JsonArray jsonArray = new JsonArray();
 		for (Hit hit : result.getHits()) {
 
 			try {
 				Resource resource = hit.getResource();
 				String path = resource.getPath();
+				String name = resource.getName();
 				JsonObject obj = new JsonObject();
-				ValueMap value = resource.getValueMap();
-				String title = value.get("jcr:title", String.class);
-				String modifiedDate = value.get("jcr:lastModified").toString();
+				//ValueMap value = resource.getValueMap();
+				//ValueMap value = resource.adaptTo(ValueMap.class);
+				//String title = value.get("jcr:title", String.class);
+				//String modifiedDate = value.get("jcr:lastModified").toString();
 				obj.addProperty("path", path);
-				obj.addProperty("title", title);
-				obj.addProperty("modifiedDate", modifiedDate);
+				obj.addProperty("name", name);
+				//obj.addProperty("title", title);
+				//obj.addProperty("modifiedDate", modifiedDate);
 				jsonArray.add(jsonArray);
 
 			} catch (RepositoryException e) {
