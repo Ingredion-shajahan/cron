@@ -19,6 +19,8 @@ import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ValueMap;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,8 +30,6 @@ import com.day.cq.search.Query;
 import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.Hit;
 import com.day.cq.search.result.SearchResult;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 
 @Component(service = Servlet.class, immediate = true, property = { "sling.servlet.paths=/bin/productDataList" })
 public class SharePointProductList extends SlingSafeMethodsServlet {
@@ -69,27 +69,27 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 		Query query = builder.createQuery(PredicateGroup.create(map), session);
 		SearchResult result = query.getResult();
 		log.debug("Search results : {}", result);
-		//JsonArray jsonArray = new JsonArray();
-		List<String> fragmntlist = new ArrayList<>();
+		JSONArray jsonArray = new JSONArray();
+		//List<String> fragmntlist = new ArrayList<>();
 		for (Hit hit : result.getHits()) {
 
 			try {
 				Resource resource = hit.getResource();
 				String path = resource.getPath();
-				fragmntlist.add(path);
+				//fragmntlist.add(path);
 				log.debug("Fragment PATH :{}",path);
-				//String name = resource.getName();
-				//JsonObject obj = new JsonObject();
-				//ValueMap value = resource.getValueMap();
-				//ValueMap value = resource.adaptTo(ValueMap.class);
-				//String title = value.get("jcr:title", String.class);
-				//String modifiedDate = value.get("jcr:lastModified").toString();
-				//obj.addProperty("path", path);
-				//obj.addProperty("name", name);
-				//obj.addProperty("title", title);
-				//obj.addProperty("modifiedDate", modifiedDate);
-				//jsonArray.add(jsonArray);
-				//log.debug("JSON Array :{}", jsonArray);
+				String name = resource.getName();
+				JSONObject obj = new JSONObject();
+				ValueMap value = resource.getValueMap();
+				String title = value.get("jcr:title", "");
+				String modifiedDate = value.get("jcr:lastModified","").toString();
+				obj.put("path", path);
+				obj.put("path", name);
+				obj.put("title", title);
+				obj.put("modified", modifiedDate);
+		
+				jsonArray.put(obj);
+				log.debug("JSON Array :{}", jsonArray);
 
 			} catch (RepositoryException e) {
 				// TODO Auto-generated catch block
@@ -97,7 +97,7 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 			}
 
 		}
-		response.getWriter().write(fragmntlist.toString());
+		response.getWriter().write(jsonArray.toString());
 	}
 
 }
