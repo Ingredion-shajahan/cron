@@ -20,6 +20,8 @@ import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ValueMap;
 import org.apache.sling.api.servlets.SlingSafeMethodsServlet;
 import org.osgi.service.component.annotations.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.day.cq.search.PredicateGroup;
 import com.day.cq.search.Query;
@@ -37,13 +39,15 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 	 */
 	private static final long serialVersionUID = 1L;
 
+	static final Logger log = LoggerFactory.getLogger(ModernAuthorizationServlet.class);
+	
+	
 	@Override
 	protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response)
 			throws ServletException, IOException {
 
 		response.setContentType("application/json");
-		PrintWriter out = response.getWriter();
-
+          
 		// String path = request.getQueryString();
 
 		Map<String, String> map = new HashMap<String, String>();
@@ -57,18 +61,21 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 		Session session = resolver.adaptTo(Session.class);
 
 		if (builder == null || session == null) {
+			log.info("Builder or Session is  missing");
 			response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
 			return;
 		}
 
 		Query query = builder.createQuery(PredicateGroup.create(map), session);
 		SearchResult result = query.getResult();
+		log.debug("Search results : {}", result);
 		JsonArray jsonArray = new JsonArray();
 		for (Hit hit : result.getHits()) {
 
 			try {
 				Resource resource = hit.getResource();
 				String path = resource.getPath();
+				log.debug("PATH :{}",path);
 				String name = resource.getName();
 				JsonObject obj = new JsonObject();
 				//ValueMap value = resource.getValueMap();
@@ -80,6 +87,7 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 				//obj.addProperty("title", title);
 				//obj.addProperty("modifiedDate", modifiedDate);
 				jsonArray.add(jsonArray);
+				log.debug("JSON Array :{}", jsonArray);
 
 			} catch (RepositoryException e) {
 				// TODO Auto-generated catch block
@@ -88,8 +96,6 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 
 		}
 		response.getWriter().write(jsonArray.toString());
-		out.print("**********************************************");
-		out.print(jsonArray.toString());
 	}
 
 }
