@@ -3,6 +3,7 @@ package com.ingredion.core.servlets;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,7 @@ import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.adobe.granite.asset.api.Asset;
 import com.day.cq.search.PredicateGroup;
 import com.day.cq.search.Query;
 import com.day.cq.search.QueryBuilder;
@@ -74,17 +76,28 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 		for (Hit hit : result.getHits()) {
 
 			try {
+				//fragmntlist.add(path);
+				
 				Resource resource = hit.getResource();
 				String path = resource.getPath();
-				//fragmntlist.add(path);
-				log.debug("Fragment PATH :{}",path);
 				String name = resource.getName();
+				
+				Resource jcrResource = resource.getChild("jcr:content");
+				ValueMap jcrProperties = jcrResource.getValueMap();
+				String title = jcrProperties.get("jcr:title", String.class);
+				String modifiedDate="";
+				Calendar date = jcrProperties.get("jcr:lastModified", Calendar.class);
+				if(date !=null) {
+					modifiedDate = date.getTime().toString();
+				}
+				
+				
 				JSONObject obj = new JSONObject();
-				ValueMap value = resource.getValueMap();
-				String title = value.get("jcr:title", "");
-				String modifiedDate = value.get("jcr:lastModified","").toString();
+				
+				
+				
 				obj.put("path", path);
-				obj.put("path", name);
+				obj.put("name", name);
 				obj.put("title", title);
 				obj.put("modified", modifiedDate);
 		
