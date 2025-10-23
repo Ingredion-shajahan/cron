@@ -69,25 +69,27 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 		Query query = builder.createQuery(PredicateGroup.create(map), session);
 		SearchResult result = query.getResult();
 		log.debug("Search results : {}", result);
-		JsonArray jsonArray = new JsonArray();
+		//JsonArray jsonArray = new JsonArray();
+		List<String> fragmntlist = new ArrayList<>();
 		for (Hit hit : result.getHits()) {
 
 			try {
 				Resource resource = hit.getResource();
 				String path = resource.getPath();
-				log.debug("PATH :{}",path);
-				String name = resource.getName();
-				JsonObject obj = new JsonObject();
+				fragmntlist.add(path);
+				log.debug("Fragment PATH :{}",path);
+				//String name = resource.getName();
+				//JsonObject obj = new JsonObject();
 				//ValueMap value = resource.getValueMap();
 				//ValueMap value = resource.adaptTo(ValueMap.class);
 				//String title = value.get("jcr:title", String.class);
 				//String modifiedDate = value.get("jcr:lastModified").toString();
-				obj.addProperty("path", path);
-				obj.addProperty("name", name);
+				//obj.addProperty("path", path);
+				//obj.addProperty("name", name);
 				//obj.addProperty("title", title);
 				//obj.addProperty("modifiedDate", modifiedDate);
-				jsonArray.add(jsonArray);
-				log.debug("JSON Array :{}", jsonArray);
+				//jsonArray.add(jsonArray);
+				//log.debug("JSON Array :{}", jsonArray);
 
 			} catch (RepositoryException e) {
 				// TODO Auto-generated catch block
@@ -95,7 +97,7 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 			}
 
 		}
-		response.getWriter().write(jsonArray.toString());
+		response.getWriter().write(fragmntlist.toString());
 	}
 
 }
