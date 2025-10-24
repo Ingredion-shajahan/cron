@@ -80,7 +80,6 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 				
 				Resource resource = hit.getResource();
 				String path = resource.getPath();
-				String name = resource.getName();
 				
 				Resource jcrResource = resource.getChild("jcr:content");
 				ValueMap jcrProperties = jcrResource.getValueMap();
@@ -91,18 +90,22 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 					modifiedDate = date.getTime().toString();
 				}
 				
+				Resource masterResource = resource.getChild("jcr:content/jcr:content/data/master");
+				ValueMap masterProperties = jcrResource.getValueMap();
+				String name = masterProperties.get("productName", String.class);
 				
 				JSONObject obj = new JSONObject();
 				
 				
 				
-				obj.put("path", path);
-				obj.put("name", name);
-				obj.put("title", title);
-				obj.put("modified", modifiedDate);
+				obj.put("Path", path);
+				obj.put("Name", name);
+				obj.put("Title", title);
+				obj.put("ModifiedDate", modifiedDate);
 		
 				jsonArray.put(obj);
 				log.debug("JSON Array :{}", jsonArray);
+				
 
 			} catch (RepositoryException e) {
 				// TODO Auto-generated catch block
