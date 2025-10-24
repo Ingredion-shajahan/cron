@@ -399,7 +399,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "apac.ingredion.com" ]
+              in: [ "apac.ingredion.com", "ingredion.com", "www.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
