@@ -90,8 +90,8 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 					modifiedDate = date.getTime().toString();
 				}
 				
-				Resource masterResource = resource.getChild("jcr:content/jcr:content/data/master");
-				ValueMap masterProperties = jcrResource.getValueMap();
+				Resource masterResource = resource.getChild("jcr:content/data/master");
+				ValueMap masterProperties = masterResource.getValueMap();
 				String name = masterProperties.get("productName", String.class);
 				
 				JSONObject obj = new JSONObject();
