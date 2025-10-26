@@ -54,7 +54,7 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 
 		Map<String, String> map = new HashMap<String, String>();
 
-		map.put("path", "/content/dam/content-fragments/products/na");
+		map.put("path", "/content/dam/ingredion/technical-documents/na");
 		map.put("type", "dam:Asset");
 		map.put("p.limit", "-1");
 
@@ -80,19 +80,25 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 				
 				Resource resource = hit.getResource();
 				String path = resource.getPath();
-				
+				String name = resource.getName();
 				Resource jcrResource = resource.getChild("jcr:content");
 				ValueMap jcrProperties = jcrResource.getValueMap();
-				String title = jcrProperties.get("jcr:title", String.class);
+				//String title = jcrProperties.get("jcr:title", String.class);
 				String modifiedDate="";
 				Calendar date = jcrProperties.get("jcr:lastModified", Calendar.class);
 				if(date !=null) {
 					modifiedDate = date.getTime().toString();
 				}
 				
-				Resource masterResource = resource.getChild("jcr:content/data/master");
-				ValueMap masterProperties = masterResource.getValueMap();
-				String name = masterProperties.get("productName", String.class);
+				/*
+				 * For products
+				 * 
+				 * 
+				 * 
+				 * Resource masterResource = resource.getChild("jcr:content/data/master");
+				 * ValueMap masterProperties = masterResource.getValueMap(); String name =
+				 * masterProperties.get("productName", String.class);
+				 */
 				
 				JSONObject obj = new JSONObject();
 				
@@ -100,7 +106,7 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 				
 				obj.put("Path", path);
 				obj.put("Name", name);
-				obj.put("Title", title);
+				//obj.put("Title", title);
 				obj.put("ModifiedDate", modifiedDate);
 		
 				jsonArray.put(obj);
