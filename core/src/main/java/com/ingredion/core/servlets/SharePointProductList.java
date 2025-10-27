@@ -2,11 +2,13 @@ package com.ingredion.core.servlets;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TimeZone;
 
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
@@ -57,7 +59,9 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 		map.put("path", "/content/dam/ingredion/technical-documents/na");
 		map.put("type", "dam:Asset");
 		map.put("p.limit", "-1");
-
+		map.put("orderby","@jcr:content/@jcr:lastModified");
+		map.put("orderby.sort","desc");
+		
 		ResourceResolver resolver = request.getResourceResolver();
 		QueryBuilder builder = resolver.adaptTo(QueryBuilder.class);
 		Session session = resolver.adaptTo(Session.class);
@@ -87,7 +91,10 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 				String modifiedDate="";
 				Calendar date = jcrProperties.get("jcr:lastModified", Calendar.class);
 				if(date !=null) {
-					modifiedDate = date.getTime().toString();
+					SimpleDateFormat dateformat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX");
+					dateformat.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+					
+					modifiedDate = dateformat.format(date.getTime());
 				}
 				
 				/*
