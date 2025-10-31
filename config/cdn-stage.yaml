@@ -14,7 +14,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "preview.ingredion.com", "stg.kerrbyingredion.com", "kerrbyingredion.com" ]
+              in: [ "preview.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
         action:
@@ -51,34 +51,6 @@ data:
           originName: eds-origin
           skipCache: false
 
-      - name: eds-sites-kerr
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "stg.kerrbyingredion.com", "kerrbyingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/na/kerr(?:$|/.*|\\.html$)"
-        action:
-          type: selectOrigin
-          originName: eds-origin
-          skipCache: false
-
-      - name: eds-assets-kerr
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "stg.kerrbyingredion.com", "kerrbyingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*|/forms.*|/author.*|/locations.*)"
-        action:
-          type: selectOrigin
-          originName: eds-origin
-          skipCache: false
-
       - name: aem65-origin-rule
         when:
           allOf:
@@ -94,26 +66,6 @@ data:
               matches: ".*"
             - reqHeader: Referer
               doesNotMatch: "^https://.*.ingredion.com/na/en-us.*"
-        action:
-          type: selectOrigin
-          originName: aem65-origin
-          skipCache: false
-
-      - name: aem65-origin-rule-kerr
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "stg.kerrbyingredion.com", "kerrbyingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              doesNotMatch: "^/bin/ingredion-com.*"
-            - reqProperty: path
-              doesNotMatch: "^/na/kerr.*"
-            - reqProperty: path
-              doesNotMatch: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*|/forms.*|/author.*|/locations.*)"
-            - reqProperty: path
-              matches: ".*"
         action:
           type: selectOrigin
           originName: aem65-origin
@@ -180,54 +132,6 @@ data:
           type: redirect
           status: 301
           location: "https://preview.ingredion.com/sa/pt-br/"
-
-      - name: redirect-kerr-to-kerrbyingredion
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "preview.ingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/na/kerr(?:/.*)?$"
-        action:
-          type: redirect
-          status: 301
-          location:
-            join:
-              args: [ { reqProperty: path } ]
-              format: "https://stg.kerrbyingredion.com%s"
-
-      - name: redirect-to-www-kerrbyingredion
-        when:
-          allOf:
-            - reqProperty: domain
-              in: ["kerrbyingredion.com"]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/.+"
-        action:
-          type: redirect
-          status: 301
-          location:
-            join:
-              args: [ { reqProperty: path } ]
-              format: "https://stg.kerrbyingredion.com%s"
-
-      - name: redirect-root-to-kerr
-        when:
-          allOf:
-            - reqProperty: domain
-              in: ["stg.kerrbyingredion.com", "kerrbyingredion.com"]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/$"
-        action:
-          type: redirect
-          status: 301
-          location: "https://stg.kerrbyingredion.com/na/kerr/"
 
       - name: add-trailing-slash-en-us
         when:
@@ -303,7 +207,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "stg.kerrbyingredion.com", "kerrbyingredion.com" ]
+              in: [ "preview.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -469,7 +373,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "stg.kerrbyingredion.com", "kerrbyingredion.com" ]
+              in: [ "preview.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -682,7 +586,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "stg.kerrbyingredion.com", "kerrbyingredion.com" ]
+              in: [ "preview.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -851,7 +755,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "stg.kerrbyingredion.com", "kerrbyingredion.com" ]
+              in: [ "preview.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -910,7 +814,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "preview.ingredion.com", "stg.kerrbyingredion.com", "kerrbyingredion.com" ]
+              in: [ "preview.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: queryString
@@ -961,7 +865,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "preview.ingredion.com", "stg.kerrbyingredion.com", "kerrbyingredion.com" ]
+              in: [ "preview.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
