@@ -14,7 +14,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.kerrbyingredion.com", "kerrbyingredion.com" ]
             - reqProperty: tier
               matches: "publish"
         action:
@@ -51,6 +51,34 @@ data:
           originName: eds-origin
           skipCache: false
 
+      - name: eds-sites-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr(?:$|/.*|\\.html$)"
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+
+      - name: eds-assets-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*|/forms.*|/author.*|/locations.*)"
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+
       - name: aem65-origin-rule
         when:
           allOf:
@@ -77,7 +105,27 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^(/na/es-mx.*|/na/kerr.*|/na/disclaimer.*|/sa/pt-br.*|/sa/es-co.*|/sa/es-ar.*|/emea/en-uk.*|/apac/en-sg.*)"
+              matches: "^(/na/es-mx.*|/na/disclaimer.*|/sa/pt-br.*|/sa/es-co.*|/sa/es-ar.*|/emea/en-uk.*|/apac/en-sg.*)"
+        action:
+          type: selectOrigin
+          originName: aem65-origin
+          skipCache: false
+
+      - name: aem65-origin-rule-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              doesNotMatch: "^/bin/ingredion-com.*"
+            - reqProperty: path
+              doesNotMatch: "^/na/kerr.*"
+            - reqProperty: path
+              doesNotMatch: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*|/forms.*|/author.*|/locations.*)"
+            - reqProperty: path
+              matches: ".*"
         action:
           type: selectOrigin
           originName: aem65-origin
@@ -214,6 +262,54 @@ data:
           type: redirect
           status: 301
           location: "https://www.ingredion.com/sa/es-co/"
+
+      - name: redirect-kerr-to-kerrbyingredion
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr(?:/.*)?$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            join:
+              args: [ { reqProperty: path } ]
+              format: "https://www.kerrbyingredion.com%s"
+
+      - name: redirect-to-www-kerrbyingredion
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["kerrbyingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/.+"
+        action:
+          type: redirect
+          status: 301
+          location:
+            join:
+              args: [ { reqProperty: path } ]
+              format: "https://www.kerrbyingredion.com%s"
+
+      - name: redirect-root-to-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["www.kerrbyingredion.com", "kerrbyingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.kerrbyingredion.com/na/kerr/"
 
       - name: add-trailing-slash-en-us
         when:
@@ -642,6 +738,81 @@ data:
           status: 301
           location: "/na/en-us/"
 
+      - name: redirect-kerr-html-to-folder
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/kerr/"
+
+      - name: add-trailing-slash-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/kerr/"
+
+      - name: redirect-ingredient-paths-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/na/kerr/ingredient/"
+                replacement: "/na/kerr/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: normalize-eds-urls-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/kerr/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/na/kerr/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "(?<!utm)_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""
+
   requestTransformations:
     removeMarketingParams: false
     rules:
@@ -649,7 +820,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.kerrbyingredion.com", "kerrbyingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: queryString
@@ -675,7 +846,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.kerrbyingredion.com", "kerrbyingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -698,7 +869,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.kerrbyingredion.com", "kerrbyingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
