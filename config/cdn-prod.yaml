@@ -123,8 +123,6 @@ data:
             - reqProperty: path
               doesNotMatch: "^/na/kerr.*"
             - reqProperty: path
-              doesNotMatch: "^(/scripts.*|/blocks.*|/fonts.*|/styles.*|/favicon\\.ico|/translations\\.json|/icons.*|/img.*|/templates.*|/forms.*|/author.*|/locations.*)"
-            - reqProperty: path
               matches: ".*"
         action:
           type: selectOrigin
@@ -395,6 +393,20 @@ data:
           status: 301
           location: "/sa/es-co/"
 
+      - name: add-trailing-slash-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr$"
+        action:
+          type: redirect
+          status: 301
+          location: "/na/kerr/"
+
       - name: redirect-ingredient-paths-en-us
         when:
           allOf:
@@ -545,6 +557,28 @@ data:
               - op: replace
                 match: "^/sa/es-co/ingredient/"
                 replacement: "/sa/es-co/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: redirect-ingredient-paths-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/kerr/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/na/kerr/ingredient/"
+                replacement: "/na/kerr/ingredient?name="
               - op: replace
                 match: "\\.html$"
                 replacement: ""
@@ -724,6 +758,31 @@ data:
                 match: "\\.html(?=\\?|$)"
                 replacement: ""
 
+      - name: normalize-eds-urls-kerr
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              # matches any path under /na/kerr/ that contains an uppercase letter, underscore, or .html
+              # except if the path contains "media_" or ".plain.html"
+              matches: "^/na/kerr/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "(?<!utm)_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""
+
       - name: redirect-en-us-html-to-folder
         when:
           allOf:
@@ -751,67 +810,6 @@ data:
           type: redirect
           status: 301
           location: "/na/kerr/"
-
-      - name: add-trailing-slash-kerr
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/na/kerr$"
-        action:
-          type: redirect
-          status: 301
-          location: "/na/kerr/"
-
-      - name: redirect-ingredient-paths-kerr
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/na/kerr/ingredient/([^/]+)\\.html$"
-        action:
-          type: redirect
-          status: 301
-          location:
-            reqProperty: path
-            transform:
-              - op: replace
-                match: "^/na/kerr/ingredient/"
-                replacement: "/na/kerr/ingredient?name="
-              - op: replace
-                match: "\\.html$"
-                replacement: ""
-
-      - name: normalize-eds-urls-kerr
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.kerrbyingredion.com", "kerrbyingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              # matches any path under /na/kerr/ that contains an uppercase letter, underscore, or .html
-              # except if the path contains "media_" or ".plain.html"
-              matches: "^/na/kerr/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
-        action:
-          type: redirect
-          status: 301
-          location:
-            reqProperty: url
-            transform:
-              - op: tolower
-              - op: replace
-                match: "(?<!utm)_"
-                replacement: "-"
-              - op: replace
-                match: "\\.html(?=\\?|$)"
-                replacement: ""
 
   requestTransformations:
     removeMarketingParams: false
