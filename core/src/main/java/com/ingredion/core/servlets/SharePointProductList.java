@@ -76,6 +76,7 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 		log.debug("Search results : {}", result);
 		JSONArray jsonArray = new JSONArray();
 		// List<String> fragmntlist = new ArrayList<>();
+		String modifiedDate = "";
 		for (Hit hit : result.getHits()) {
 
 			try {
@@ -88,7 +89,7 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 				ValueMap jcrProperties = jcrResource.getValueMap();
 				// String title = jcrProperties.get("jcr:title", String.class);
 
-				String modifiedDate = "";
+				
 				Calendar date = jcrProperties.get("jcr:lastModified", Calendar.class);
 				if (date != null) {
 					SimpleDateFormat dateformat = new SimpleDateFormat("yyyy-MM-dd");
@@ -118,7 +119,8 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 			}
 
 		}
-		response.getWriter().write(jsonArray.toString());
+		
+		response.getWriter().write("modificationdate : "+ modificationdate+" modifiedDate : "+modifiedDate+" JSON Array :"+jsonArray);
 	}
 
 }
