@@ -47,10 +47,10 @@ public class SharePointProductList extends SlingSafeMethodsServlet {
 
 		response.setContentType("application/json");
 
-		String folderpath = request.getParameter("path");
+		//String folderpath = request.getParameter("path");
 		String modificationdate = request.getParameter("modifiedDate");
 
-		log.info("Redion folder path: {}", folderpath);
+		//log.info("Redion folder path: {}", folderpath);
 		log.info("Date of modification: {}", modificationdate);
 		Map<String, String> map = new HashMap<String, String>();
 
