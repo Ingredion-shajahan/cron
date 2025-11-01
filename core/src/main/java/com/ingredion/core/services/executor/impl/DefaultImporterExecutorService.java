@@ -144,7 +144,8 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
 
         if (options.getSds()) {
             LOG.info("Importer started for sds " );
-            //results.addAll(sdsImporter.importSdsLocales());
+           
+           // results.addAll(sdsImporter.importSdsLocales());
            // results.addAll(sdsImporter.importSdsDocuments(options));
         }
         if (options.getTechnicalDocuments()) {
