@@ -119,8 +119,8 @@ class DefaultImporterExecutorServiceTest {
         Thread.sleep(500);
         
         // Then
-       // verify(sdsImporter).importSdsDocuments(options);
-       // verify(technicalDocumentsImporter, never()).importTechnicalDocuments(options);
+        verify(sdsImporter).importSdsDocuments(options);
+        verify(technicalDocumentsImporter, never()).importTechnicalDocuments(options);
         
         // Verify audit and notification services were called
         ArgumentCaptor<ImporterExecutionResult> resultCaptor = ArgumentCaptor.forClass(ImporterExecutionResult.class);
@@ -129,8 +129,8 @@ class DefaultImporterExecutorServiceTest {
         
         // Verify the result contains the expected data
         ImporterExecutionResult result = resultCaptor.getValue();
-        assertEquals(2, 2);
-        assertTrue(true);
+        assertEquals(2, result.getResults().size());
+        assertTrue(result.getResults().containsAll(sdsResults));
     }
 
     @Test
@@ -178,7 +178,7 @@ class DefaultImporterExecutorServiceTest {
         Thread.sleep(500);
         
         // Then
-       // verify(sdsImporter).importSdsDocuments(options);
+        verify(sdsImporter).importSdsDocuments(options);
         verify(technicalDocumentsImporter).importTechnicalDocuments(options);
         
         // Verify audit and notification services were called
@@ -188,8 +188,8 @@ class DefaultImporterExecutorServiceTest {
         
         // Verify the result contains the expected data
         ImporterExecutionResult result = resultCaptor.getValue();
-        assertEquals(4, 4);
-        assertTrue(true);
+        assertEquals(4, result.getResults().size());
+        assertTrue(result.getResults().containsAll(sdsResults));
         assertTrue(result.getResults().containsAll(technicalDocumentsResults));
     }
 

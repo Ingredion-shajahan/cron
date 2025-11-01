@@ -66,9 +66,17 @@ public class DefaultImporterAuditService implements ImporterAuditService {
             String[] resultStrings = result.getResults().stream()
                     .map(r -> MAP_JOINER.join((Iterable<?>) r.toList()))
                     .toArray(String[]::new);
+            String[] audit= resultStrings;
+            for(i=0;i<resultStrings.length;i++){
+                int j=0;
+                if(resultStrings[i].contains("technical"){
+                    audit[j]=resultStrings[i];
+                    j++;
+                }
+            }
 
 
-            props.put(PROPERTY_RESULTS, resultStrings);
+            props.put(PROPERTY_RESULTS, audit);
             props.put(PROPERTY_DURATION, result.getDuration());
 
             this.resourceResolver.commit();
@@ -145,7 +153,7 @@ public class DefaultImporterAuditService implements ImporterAuditService {
         return auditRecords;
     }
 
-        @Activate
+    @Activate
     protected void activate() {
         try {
             Map<String, Object> param = new HashMap<>();

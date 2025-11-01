@@ -145,8 +145,8 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
         if (options.getSds()) {
             LOG.info("Importer started for sds " );
            
-           // results.addAll(sdsImporter.importSdsLocales());
-           // results.addAll(sdsImporter.importSdsDocuments(options));
+            results.addAll(sdsImporter.importSdsLocales());
+            results.addAll(sdsImporter.importSdsDocuments(options));
         }
         if (options.getTechnicalDocuments()) {
             LOG.info("Importer started for td " );
@@ -154,8 +154,8 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
         }
         if (options.isProducts()) {
 
-           // results.addAll(productService.importProductData());
-           // results.addAll(productService.importProductData(options));
+            results.addAll(productService.importProductData());
+            results.addAll(productService.importProductData(options));
         }
 
         if (options.isReplicate()) {
