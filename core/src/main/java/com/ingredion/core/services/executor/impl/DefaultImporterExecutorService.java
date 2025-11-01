@@ -153,11 +153,9 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             results.addAll(technicalDocumentsImporter.importTechnicalDocuments(options));
         }
         if (options.isProducts()) {
-<<<<<<< HEAD
+
            // results.addAll(productService.importProductData());
-=======
-            results.addAll(productService.importProductData(options));
->>>>>>> 4f0527ce1f1b237b15b98ada16bf0fa8025d99b4
+           // results.addAll(productService.importProductData(options));
         }
 
         if (options.isReplicate()) {
