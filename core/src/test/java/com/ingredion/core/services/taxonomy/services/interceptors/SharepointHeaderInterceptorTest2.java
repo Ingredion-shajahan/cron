@@ -30,10 +30,14 @@ class SharepointHeaderInterceptorTest2 {
     private final String username = "test.user";
     private final String password = "test.password";
     private final String domain = "test.domain";
-
+    private final String clientId = "test.clientId";
+    private final String tokenUrl = "test.tokenUrl";
+	private final String clientSecret = "test.clientSecret";
+	private final String resource = "test.resource";
+	
     @BeforeEach
     void setUp() {
-        interceptor = new SharepointHeaderInterceptor(username, password, domain);
+        interceptor = new SharepointHeaderInterceptor(clientId, tokenUrl, clientSecret,resource);
     }
 
     /**
@@ -44,7 +48,7 @@ class SharepointHeaderInterceptorTest2 {
     @Test
     void testProcess_AddsHeader() throws IOException, HttpException {
         // Create a subclass of SharepointHeaderInterceptor that overrides the problematic method
-        SharepointHeaderInterceptor testInterceptor = new SharepointHeaderInterceptor(username, password, domain) {
+        SharepointHeaderInterceptor testInterceptor = new SharepointHeaderInterceptor(clientId, tokenUrl, clientSecret,resource) {
             @Override
             public void process(HttpRequest request, HttpContext context) throws HttpException, IOException {
                 // Instead of calling SPOnline.login, just add the header directly
@@ -65,7 +69,7 @@ class SharepointHeaderInterceptorTest2 {
     @Test
     void testConstructor() throws Exception {
         // Create a new interceptor
-        SharepointHeaderInterceptor testInterceptor = new SharepointHeaderInterceptor(username, password, domain);
+        SharepointHeaderInterceptor testInterceptor = new SharepointHeaderInterceptor(clientId, tokenUrl, clientSecret,resource);
         
         // Use reflection to verify the fields were set correctly
         Field usernameField = SharepointHeaderInterceptor.class.getDeclaredField("username");
@@ -79,6 +83,22 @@ class SharepointHeaderInterceptorTest2 {
         Field domainField = SharepointHeaderInterceptor.class.getDeclaredField("domain");
         domainField.setAccessible(true);
         assertEquals(domain, domainField.get(testInterceptor));
+        
+        Field clientId = SharepointHeaderInterceptor.class.getDeclaredField("clientId");
+        domainField.setAccessible(true);
+        assertEquals(clientId, domainField.get(testInterceptor));
+        
+        Field tokenUrl = SharepointHeaderInterceptor.class.getDeclaredField("tokenUrl");
+        domainField.setAccessible(true);
+        assertEquals(tokenUrl, domainField.get(testInterceptor));
+        
+        Field resource = SharepointHeaderInterceptor.class.getDeclaredField("resource");
+        domainField.setAccessible(true);
+        assertEquals(resource, domainField.get(testInterceptor));
+        
+        Field clientSecret = SharepointHeaderInterceptor.class.getDeclaredField("clientSecret");
+        domainField.setAccessible(true);
+        assertEquals(clientSecret, domainField.get(testInterceptor));
     }
     
     /**

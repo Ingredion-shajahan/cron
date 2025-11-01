@@ -7,6 +7,7 @@ import com.day.cq.search.Query;
 import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.Hit;
 import com.day.cq.search.result.SearchResult;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.sling.api.resource.*;
 import org.apache.sling.event.jobs.JobManager;
@@ -58,6 +59,9 @@ class DefaultIngredionAssetManagerTest {
     private JobManager jobManager;
     @Mock
     private Resource resource;
+
+    @Mock
+    private ProductManager productManager;
 
     @Mock
     private Session session;
@@ -361,7 +365,9 @@ class DefaultIngredionAssetManagerTest {
     void testGetTechnicalDocumentAssets_RegionFolderNotFound() {
         // Setup
         Region region = new Region("/content/regions/na", "na", "North America");
-        lenient().when(resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName())).thenReturn(null);
+        when(resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName())).thenReturn(null);
+        when(productManager.getProducts(region)).thenReturn(new ArrayList<>());
+        when(productManager.getDocumentTypes(region)).thenReturn(new ArrayList<>());
         
         // Execute
         List<TechnicalDocumentAsset> result = assetManager.getTechnicalDocumentAssets(region);

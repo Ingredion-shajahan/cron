@@ -1,6 +1,7 @@
 package com.ingredion.core.helpers;
 
 import com.ingredion.core.bean.CategoryType;
+import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.Application;
 import com.ingredion.core.services.taxonomy.models.Attribute;
@@ -30,12 +31,12 @@ public class SearchHelper {
         return count;
     }
 
-    public List<CategoryType> getApplications(Region region, IngredionSharePointService sharepointService) {
+    public List<CategoryType> getApplications(Region region, ProductManager productPageManager) {
         if (log.isTraceEnabled()) {
-            log.trace("Getting Applications from region {}", region.getName());
+            log.info("Getting Applications from region {}", region.getName());
         }
-        List<Application> applications = sharepointService.getApplications();
-        List<SubApplication> subApplications = sharepointService.getSubApplications();
+        List<Application> applications = productPageManager.getApplications(region);
+        List<SubApplication> subApplications = productPageManager.getSubApplications(region);
         List<SubApplication> cleanedSubApplications = new ArrayList<>();
         if (null != subApplications) {
             Iterator<SubApplication> itr = subApplications.iterator();
@@ -46,7 +47,7 @@ public class SearchHelper {
                 }
             }
         }
-        List<Attribute> attributes = sharepointService.getAttributes();
+        List<Attribute> attributes = productPageManager.getAttributes(region);
         List<CategoryType> applicationList = null;
         if (null != applications) {
             applicationList = applications.stream().map(app -> {
@@ -61,11 +62,11 @@ public class SearchHelper {
             }).collect(Collectors.toList());
             applicationList.sort(Comparator.comparing(CategoryType::getValue));
             if (log.isTraceEnabled()) {
-                log.trace("Found {} applications for region {}", applicationList.size(), region.getName());
+                log.info("Found {} applications for region {}", applicationList.size(), region.getName());
             }
         } else {
             if (log.isTraceEnabled()) {
-                log.trace("No applications found for region {}", region.getName());
+                log.info("No applications found for region {}", region.getName());
             }
         }
         return applicationList;
@@ -80,7 +81,7 @@ public class SearchHelper {
                     }).collect(Collectors.toList());
             subApplicationList.sort(Comparator.comparing(CategoryType::getValue));
             if (log.isTraceEnabled()) {
-                log.trace("Found {} subapplications for region {} and application {}", subApplicationList.size(),
+                log.info("Found {} subapplications for region {} and application {}", subApplicationList.size(),
                     region.getName(), applicationId);
             }
         return subApplicationList;
@@ -106,12 +107,12 @@ public class SearchHelper {
             }
             attributeList.sort(Comparator.comparing(CategoryType::getValue));
             if (log.isTraceEnabled()) {
-                log.trace("Found {} attributes for region {} and subapplication {}", attributeList.size(), region.getName(),
+                log.info("Found {} attributes for region {} and subapplication {}", attributeList.size(), region.getName(),
                     subApplicationID);
             }
         } else {
             if (log.isTraceEnabled()) {
-                log.trace("No attributes found for region {} and subapplication {}", region.getName(), subApplicationID);
+                log.info("No attributes found for region {} and subapplication {}", region.getName(), subApplicationID);
             }
         }
         return attributeList;

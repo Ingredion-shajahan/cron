@@ -102,4 +102,30 @@ public @interface SharePointConfig {
             description = "The password used for SharePoint authentication."
     )
     String password() default DEFAULT_SHAREPOINT_PASSWORD;
+    
+    
+    @AttributeDefinition(
+            name = "SharePoint ClientID",
+            description = "The clientID used for SharePoint authentication."
+    )
+    String clientID() default "";
+    
+    @AttributeDefinition(
+            name = "SharePoint secretkey",
+            description = "The Secret key used for SharePoint authentication."
+    )
+    String secretKey() default "";
+    
+    @AttributeDefinition(
+            name = "SharePoint endpoint",
+            description = "The endpoint used for SharePoint authentication."
+    )
+    String endPoint() default "";
+    
+    @AttributeDefinition(
+            name = "SharePoint resource",
+            description = "The Resource used for SharePoint authentication."
+    )
+    String resource() default "";
+    
 }

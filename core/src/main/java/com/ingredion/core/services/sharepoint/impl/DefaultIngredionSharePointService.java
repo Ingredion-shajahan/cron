@@ -621,27 +621,27 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     // Changed from private to protected to allow mocking in tests
     protected CloseableHttpClient buildHttpClient(SharePointConfig configuration) {
-        String domain = configuration.domain();
-        String username = configuration.username();
-        String password = configuration.password();
+        
         int connectTimeout = configuration.connectTimeout();
         int socketTimeout = configuration.socketTimeout();
+        String clientID = configuration.clientID();
+        String secretKey = configuration.secretKey();
+        String tokenUrl = configuration.endPoint();
+        String resource = configuration.resource();
+        
+        
         RequestConfig requestConfig = RequestConfig.custom()
                 .setConnectTimeout(connectTimeout)
                 .setSocketTimeout(socketTimeout)
                 .build();
 
-        CredentialsProvider credsProvider = new BasicCredentialsProvider();
-        credsProvider.setCredentials(AuthScope.ANY, new NTCredentials(username, password, null, domain));
-
         // Interceptors
-        HttpRequestInterceptor sharepointHeaderInterceptor = new SharepointHeaderInterceptor(username, password, domain);
+        HttpRequestInterceptor sharepointHeaderInterceptor = new SharepointHeaderInterceptor(tokenUrl, clientID, secretKey, resource);
         HttpRequestInterceptor loggingRequestInterceptor = new LoggingRequestInterceptor();
         HttpResponseInterceptor loggingResponseInterceptor = new LoggingResponseInterceptor();
 
         return HttpClients.custom()
                 .setDefaultRequestConfig(requestConfig)
-                .setDefaultCredentialsProvider(credsProvider)
                 .addInterceptorFirst(loggingRequestInterceptor)
                 .addInterceptorFirst(sharepointHeaderInterceptor)
                 .addInterceptorLast(loggingResponseInterceptor)
