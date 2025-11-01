@@ -45,20 +45,11 @@ public class ProductManagerImpl implements ProductManager {
     private ResourceResolver resourceResolver;
 
     @Override
-
     public List<ProductContentFragment> getProductPages(Region region) {
         resourceResolver.refresh();
-        List<Application> applications = new ArrayList<>();
-        List<SubApplication> subApplications = new ArrayList<>();
-        List<Attribute> attributes = new ArrayList<>();
-        for (IngredionSharePointService sharepointService : sharePointServices) {
-            if (sharepointService.getRegion().getName().equalsIgnoreCase(region.getName())) {
-                applications = sharepointService.getApplications();
-                subApplications = sharepointService.getSubApplications();
-                attributes = sharepointService.getAttributes();
-                break;
-            }
-        }
+        List<Application> applications = this.getApplications(region);
+        List<SubApplication> subApplications = this.getSubApplications(region);
+        List<Attribute> attributes = this.getAttributes(region);
 
         String cfFolderPath = "/content/dam/content-fragments/products/" + region.getName();
         Resource cfFolder = resourceResolver.getResource(cfFolderPath);
@@ -81,6 +72,178 @@ public class ProductManagerImpl implements ProductManager {
         }
         return productContentFragments;
 
+    }
+
+    @Override
+    public List<Product> getProducts(Region region) {
+        resourceResolver.refresh();
+        List<Application> applications = this.getApplications(region);
+        List<SubApplication> subApplications = this.getSubApplications(region);
+        List<Attribute> attributes = this.getAttributes(region);
+
+        String cfFolderPath = "/content/dam/content-fragments/products/" + region.getName();
+        Resource cfFolder = resourceResolver.getResource(cfFolderPath);
+        List<Product> products = new ArrayList<>();
+        Resource cfRoot = resourceResolver.getResource(cfFolderPath);
+        if (cfRoot != null) {
+            if (cfFolder != null) {
+                for (Resource cfResource : cfFolder.getChildren()) {
+                    Resource jcrContent = cfResource.getChild("jcr:content");
+                    if (jcrContent != null && Boolean.TRUE.equals(jcrContent.getValueMap().get("contentFragment", Boolean.class))) {
+                        Resource dataResource = jcrContent.getChild("data");
+                        if (dataResource != null) {
+                            Product product = buildProductFromContentFragment(dataResource, applications, subApplications, attributes);
+                            products.add(product);
+                        }
+                    }
+                }
+            }
+
+        }
+        return products;
+
+    }
+    @Override
+    public List<Application> getApplications(Region region) {
+        List<Application> applications = new ArrayList<>();
+        String cfFolderPath = "/content/dam/content-fragments/applications/" + region.getName();
+        Resource cfFolder = resourceResolver.getResource(cfFolderPath);
+        List<ProductContentFragment> productContentFragments = new ArrayList<>();
+        Resource cfRoot = resourceResolver.getResource(cfFolderPath);
+        if (cfRoot != null) {
+            if (cfFolder != null) {
+                for (Resource cfResource : cfFolder.getChildren()) {
+                    Resource jcrContent = cfResource.getChild("jcr:content");
+                    if (jcrContent != null && Boolean.TRUE.equals(jcrContent.getValueMap().get("contentFragment", Boolean.class))) {
+
+                        Resource master = jcrContent.getChild("data/master");
+                        if (master == null) return null;
+                        ValueMap properties = master.getValueMap();
+
+                        Integer id = properties.get("id", Integer.class);
+                        Calendar lastModified = properties.get("modified", Calendar.class);
+                        String title = properties.get("title", String.class);
+
+                        applications.add(new Application(id, title, lastModified));
+                    }
+                }
+            }
+
+        }
+        return applications;
+
+    }
+    @Override
+    public List<SubApplication> getSubApplications(Region region) {
+        List<SubApplication> subApplications = new ArrayList<>();
+        String cfFolderPath = "/content/dam/content-fragments/sub-applications/" + region.getName();
+        Resource cfFolder = resourceResolver.getResource(cfFolderPath);
+        List<ProductContentFragment> productContentFragments = new ArrayList<>();
+        Resource cfRoot = resourceResolver.getResource(cfFolderPath);
+        List<Application> applications = this.getApplications(region);
+        if (cfRoot != null) {
+            if (cfFolder != null) {
+                for (Resource cfResource : cfFolder.getChildren()) {
+                    Resource jcrContent = cfResource.getChild("jcr:content");
+                    if (jcrContent != null && Boolean.TRUE.equals(jcrContent.getValueMap().get("contentFragment", Boolean.class))) {
+                        Resource master = jcrContent.getChild("data/master");
+                        if (master == null) return null;
+                        ValueMap properties = master.getValueMap();
+
+                        Integer id = properties.get("id", Integer.class);
+                        Calendar lastModified = properties.get("modified", Calendar.class);
+                        String title = properties.get("title", String.class);
+                        String[] appid = properties.get("applicationIds", String[].class);
+                        List<Integer> subApplicationsIds = (appid != null)
+                                ? Arrays.stream(appid)
+                                .map(Integer::parseInt)
+                                .collect(Collectors.toList())
+                                : Collections.emptyList();
+                        List<Application> applicationList = applications.stream().filter(a -> subApplicationsIds.contains(a.getId())).collect(Collectors.toList());
+                        subApplications.add(new SubApplication(id, title, lastModified, applicationList));
+                    }
+                }
+            }
+
+        }
+        return subApplications;
+
+    }
+    @Override
+    public List<Attribute> getAttributes(Region region) {
+        List<Attribute> attributes = new ArrayList<>();
+        String cfFolderPath = "/content/dam/content-fragments/attributes/" + region.getName();
+        Resource cfFolder = resourceResolver.getResource(cfFolderPath);
+        List<SubApplication> subApplications = this.getSubApplications(region);
+        Resource cfRoot = resourceResolver.getResource(cfFolderPath);
+        if (cfRoot != null) {
+            if (cfFolder != null) {
+                for (Resource cfResource : cfFolder.getChildren()) {
+                    Resource jcrContent = cfResource.getChild("jcr:content");
+                    if (jcrContent != null && Boolean.TRUE.equals(jcrContent.getValueMap().get("contentFragment", Boolean.class))) {
+                        Resource master = jcrContent.getChild("data/master");
+                        if (master == null) return null;
+                        ValueMap properties = master.getValueMap();
+
+                        Integer id = properties.get("id", Integer.class);
+                        Calendar lastModified = properties.get("modified", Calendar.class);
+                        String title = properties.get("title", String.class);
+                        String[] subApplicationsId = properties.get("subApplicationsId", String[].class);
+                        List<Integer> subApplicationsIds = (subApplicationsId != null) ?
+                                Arrays.stream(subApplicationsId)
+                                        .map(Integer::parseInt)
+                                        .collect(Collectors.toList())
+                                : Collections.emptyList();
+
+                        List<SubApplication> subApplicationList = subApplications.stream().filter(a -> subApplicationsIds.contains(a.getId())).collect(Collectors.toList());
+                        attributes.add(new Attribute(id, title,lastModified, subApplicationList));
+
+                    }
+                }
+            }
+
+        }
+        return attributes;
+
+    }
+    @Override
+    public List<DocumentType> getDocumentTypes(Region region) {
+        List<DocumentType> documentTypes = new ArrayList<>();
+        String cfFolderPath = "/content/dam/content-fragments/document-type/" + region.getName();
+        Resource cfFolder = resourceResolver.getResource(cfFolderPath);
+        Resource cfRoot = resourceResolver.getResource(cfFolderPath);
+        if (cfRoot != null) {
+            if (cfFolder != null) {
+                for (Resource cfResource : cfFolder.getChildren()) {
+                    Resource jcrContent = cfResource.getChild("jcr:content");
+                    if (jcrContent != null && Boolean.TRUE.equals(jcrContent.getValueMap().get("contentFragment", Boolean.class))) {
+
+                        Resource master = jcrContent.getChild("data/master");
+                        if (master == null) return null;
+                        ValueMap properties = master.getValueMap();
+
+                        Integer id = properties.get("id", Integer.class);
+                        Integer taxonomyId = properties.get("taxonomyId", Integer.class);
+                        Calendar lastModified = properties.get("modified", Calendar.class);
+                        String title = properties.get("title", String.class);
+                        String displayName = properties.get("displayName", String.class);
+                        Boolean extranet = properties.get("extranet", Boolean.class);
+                        Boolean publick = properties.get("public", Boolean.class);
+
+                        documentTypes.add(new DocumentType(id,title,lastModified,taxonomyId,displayName,publick,extranet));
+                    }
+                }
+            }
+
+        }
+
+        return documentTypes;
+
+    }
+
+    @Override
+    public DocumentType getDocumentType(Region region, String docType) {
+        return getDocumentTypes(region).stream().filter(doc -> doc.getDisplayName().equals(docType)).findFirst().get();
     }
 
     @Override

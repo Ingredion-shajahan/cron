@@ -2,6 +2,7 @@ package com.ingredion.core.services.pdp.impl;
 
 import com.adobe.cq.dam.cfm.*;
 import com.ingredion.core.services.enums.ImportStatus;
+import com.ingredion.core.services.options.ImporterOptions;
 import com.ingredion.core.services.pdp.ContentFragmentService;
 import com.ingredion.core.services.result.ImporterResult;
 import org.apache.sling.api.resource.*;
@@ -54,7 +55,7 @@ public class ContentFragmentServiceimpl implements ContentFragmentService {
      */
 
     @Override
-    public ContentFragment getOrCreateFragment(final ResourceResolver resolver, final String fragmentParent, final String fragmentName, final FragmentTemplate fragmentTemplate, List<ImporterResult> results, Map<String, Object> appMap) {
+    public ContentFragment getOrCreateFragment(final ResourceResolver resolver, final String fragmentParent, final String fragmentName, final FragmentTemplate fragmentTemplate, List<ImporterResult> results, Map<String, Object> appMap, ImporterOptions options) {
         ContentFragment cfResult = null;
 
         if (!fragmentName.isBlank()) {
@@ -83,6 +84,10 @@ public class ContentFragmentServiceimpl implements ContentFragmentService {
                 cfResult = (cfResource == null)
                         ? fragmentTemplate.createFragment(parentResource, fragmentName, fragmentName)
                         : cfResource.adaptTo(ContentFragment.class);
+
+                if(options.isForce() || status != ImportStatus.IGNORED) {
+                    this.populateContentFragment(resolver, cfResult, fragmentTemplate, appMap);
+                }
                 results.add(new ImporterResult(parentResource.getPath()+"/"+ fragmentName, fragmentName, status));
 
 

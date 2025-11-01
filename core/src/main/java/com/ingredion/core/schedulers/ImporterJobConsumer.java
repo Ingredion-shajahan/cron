@@ -38,9 +38,10 @@ public class ImporterJobConsumer implements JobConsumer {
             options.setTechnicalDocuments((Boolean) Boolean.parseBoolean(job.getProperty("import_technical_documents").toString()));
             options.setSds((Boolean) Boolean.parseBoolean(job.getProperty("import_sds").toString()));
             options.setForce((Boolean) Boolean.parseBoolean(job.getProperty("import_force").toString()));
-            options.setForce((Boolean) Boolean.parseBoolean(job.getProperty("import_replicate").toString()));
+            options.setReplicate((Boolean) Boolean.parseBoolean(job.getProperty("import_replicate").toString()));
             options.setProducts((Boolean) Boolean.parseBoolean(job.getProperty("import_products").toString()));
             LOG.info("Import options - tech doc {} sds {} force {} replicate {} products {}", Boolean.parseBoolean(job.getProperty("import_technical_documents").toString()),Boolean.parseBoolean(job.getProperty("import_sds").toString()),Boolean.parseBoolean(job.getProperty("import_force").toString()),Boolean.parseBoolean(job.getProperty("import_replicate").toString()),Boolean.parseBoolean(job.getProperty("import_products").toString()));
+            LOG.info("Import options - tech doc {} sds {} force {} replicate {} products {}",options.isTechnicalDocuments(), options.isSds(), options.isForce(), options.isReplicate(), options.isProducts());
             enabled = Boolean.parseBoolean(job.getProperty("import_enabled").toString());
             if (enabled) {
                 LOG.info("Running Importer job with options: {} ", options);
