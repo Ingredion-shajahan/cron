@@ -173,40 +173,48 @@ public class SPOnline {
         }
     }
 
-    public static String modernTokenGeneration(String tokenUrl, String clientId, String clientSecret, String resource) throws IOException {
-        tokenUrl = StringEscapeUtils.escapeJava(tokenUrl);
-        clientId = StringEscapeUtils.escapeJava(clientId);
-        clientSecret = StringEscapeUtils.escapeJava(clientSecret);
-        resource = StringEscapeUtils.escapeJava(resource);
+	public static String modernTokenGeneration(String tokenUrl, String clientId, String clientSecret, String resource)
+			throws IOException {
 
-        String body = String.format("grant_type=client_credentials&client_id=%s&client_secret=%s&resource=%s",
-                URLEncoder.encode(clientId, StandardCharsets.UTF_8),
-                URLEncoder.encode(clientSecret, StandardCharsets.UTF_8),
-                URLEncoder.encode(resource, StandardCharsets.UTF_8));
+		String body = String.format("grant_type=client_credentials&client_id=%s&client_secret=%s&resource=%s",
+				URLEncoder.encode(clientId, StandardCharsets.UTF_8),
+				URLEncoder.encode(clientSecret, StandardCharsets.UTF_8),
+				URLEncoder.encode(resource, StandardCharsets.UTF_8));
 
-        HttpURLConnection conn = (HttpURLConnection) new URL(tokenUrl).openConnection();
-        conn.setRequestMethod("POST");
-        conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded;charset=utf-8");
-        conn.setDoOutput(true);
-        
-        try (OutputStream os = conn.getOutputStream()) {
-        	LOG.info("Response code from HttpURLConnection: {}", conn.getResponseCode());
-            os.write(body.getBytes(StandardCharsets.UTF_8));
-        }
-        //LOG.info("Response code from HttpURLConnection: {}", conn.getResponseCode());
-        BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-        StringBuilder response = new StringBuilder();
-        String line;
-        while ((line = reader.readLine()) != null) {
-            response.append(line);
-            LOG.info("Response code from HttpURLConnection: {}", response);
-        }
+		// Opening the connection
+		HttpURLConnection conn = (HttpURLConnection) new URL(tokenUrl).openConnection();
+		conn.setRequestMethod("POST");
+		conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded;charset=utf-8");
+		conn.setDoOutput(true);
 
-        // Extract access_token from JSON response
-        String json = response.toString();
-        String accessToken = json.split("\"access_token\":\"")[1].split("\"")[0];
-        LOG.info("-- access token is: {}", accessToken);
-        return accessToken;
+		try (OutputStream os = conn.getOutputStream()) {
+			os.write(body.getBytes(StandardCharsets.UTF_8));
+		}
 
-    }
+		// Check response code
+		int responseCode = conn.getResponseCode();
+		LOG.info("Response code from HttpURLConnection: {}", responseCode);
+
+		// should get the response code
+		if (responseCode != HttpURLConnection.HTTP_OK) {
+			throw new IOException("Failed to get token. HTTP error code: " + responseCode);
+		}
+
+		// Read response
+		BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+		StringBuilder response = new StringBuilder();
+		String line;
+		while ((line = reader.readLine()) != null) {
+			response.append(line);
+		}
+
+		LOG.info("Token response: {}", response);
+
+		// Extract access_token from JSON response
+		String json = response.toString();
+		String accessToken = json.split("\"access_token\":\"")[1].split("\"")[0];
+		LOG.info("-- access token is: {}", accessToken);
+
+		return accessToken;
+	}
 }

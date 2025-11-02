@@ -12,34 +12,30 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 
 public class SharepointHeaderInterceptor implements HttpRequestInterceptor {
-	private static final Logger LOG = LoggerFactory.getLogger(SharepointHeaderInterceptor.class);;
+    private static final Logger LOG = LoggerFactory.getLogger(SharepointHeaderInterceptor.class);
 
-	private final String tokenUrl;
-	private final String clientId;
-	private final String clientSecret;
-	private final String resource;
+    private final String tokenUrl;
+    private final String clientId;
+    private final String clientSecret;
+    private final String resource;
 
-	public SharepointHeaderInterceptor(String tokenUrl, String clientId, String clientSecret, String resource) {
-		this.tokenUrl = tokenUrl;
-		this.clientId = clientId;
-		this.clientSecret = clientSecret;
-		this.resource = resource;
-	}
+    public SharepointHeaderInterceptor(String tokenUrl, String clientId, String clientSecret, String resource) {
+        this.tokenUrl = tokenUrl;
+        this.clientId = clientId;
+        this.clientSecret = clientSecret;
+        this.resource = resource;
+    }
 
-	@Override
-	public void process(HttpRequest request, HttpContext context) throws HttpException, IOException {
+    @Override
+    public void process(HttpRequest request, HttpContext context) throws HttpException, IOException {
+        String token = SPOnline.modernTokenGeneration(tokenUrl, clientId, clientSecret, resource);
+        LOG.info("-- access token returned is: {}", token);
 
-		String token = SPOnline.modernTokenGeneration(tokenUrl, clientId, clientSecret, resource);
-		LOG.info("-- access token returned is is: {}", token);
-
-		if (token != null && !token.isEmpty()) {
-			request.addHeader("Authorization", "Bearer " + token);
-		}
-
-		else {
-			LOG.error("Failed to retrieve access token from SPOnline.login1");
-			throw new HttpException("Access token is null or empty");
-		}
-
-	}
+        if (token != null && !token.isEmpty()) {
+            request.addHeader("Authorization", "Bearer " + token);
+        } else {
+            LOG.error("Failed to retrieve access token from SPOnline.modernTokenGeneration");
+            throw new HttpException("Access token is null or empty");
+        }
+    }
 }
