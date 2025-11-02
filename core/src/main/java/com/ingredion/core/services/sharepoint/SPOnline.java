@@ -175,12 +175,14 @@ public class SPOnline {
 
 	public static String modernTokenGeneration(String tokenUrl, String clientId, String clientSecret, String resource)
 			throws IOException {
-
+       
+		LOG.info("Inside Modern Token Gneration Method");
 		String body = String.format("grant_type=client_credentials&client_id=%s&client_secret=%s&resource=%s",
 				URLEncoder.encode(clientId, StandardCharsets.UTF_8),
 				URLEncoder.encode(clientSecret, StandardCharsets.UTF_8),
 				URLEncoder.encode(resource, StandardCharsets.UTF_8));
 
+		LOG.info("Body Entity of  SharePointURL: {}", body);
 		// Opening the connection
 		HttpURLConnection conn = (HttpURLConnection) new URL(tokenUrl).openConnection();
 		conn.setRequestMethod("POST");
@@ -193,7 +195,7 @@ public class SPOnline {
 
 		// Check response code
 		int responseCode = conn.getResponseCode();
-		LOG.info("Response code from HttpURLConnection: {}", responseCode);
+		LOG.info("Http response for token authorization: {}", responseCode);
 
 		// should get the response code
 		if (responseCode != HttpURLConnection.HTTP_OK) {

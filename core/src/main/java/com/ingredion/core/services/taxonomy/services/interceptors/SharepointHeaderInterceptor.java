@@ -28,7 +28,8 @@ public class SharepointHeaderInterceptor implements HttpRequestInterceptor {
 
     @Override
     public void process(HttpRequest request, HttpContext context) throws HttpException, IOException {
-        String token = SPOnline.modernTokenGeneration(tokenUrl, clientId, clientSecret, resource);
+    	LOG.info("Inside SharePoint Header Interceptor");
+    	String token = SPOnline.modernTokenGeneration(tokenUrl, clientId, clientSecret, resource);
         LOG.info("-- access token returned is: {}", token);
 
         if (token != null && !token.isEmpty()) {

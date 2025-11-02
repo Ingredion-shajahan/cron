@@ -403,7 +403,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             request.setHeader("Accept", "application/json");
 
             CloseableHttpClient httpClient = buildHttpClient(this.config);
-
+            LOG.info("Inside Build Http Client in ItemListAsJSON");
             HttpResponse response = httpClient.execute(request);
             HttpEntity entity = response.getEntity();
             LOG.info("Built URL: {} {}", response.getStatusLine().getStatusCode(), url);
@@ -449,7 +449,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         request.setHeader("Accept", "application/json");
 
         CloseableHttpClient httpClient = buildHttpClient(this.config);
-
+        LOG.info("Inside Build Http Client in fetchTechnicalDocuments");
         HttpResponse response = httpClient.execute(request);
         HttpEntity entity = response.getEntity();
         LOG.info("Built URL: {} {}", response.getStatusLine().getStatusCode(), url);
@@ -621,7 +621,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     // Changed from private to protected to allow mocking in tests
     protected CloseableHttpClient buildHttpClient(SharePointConfig configuration) {
-        
+    	LOG.info("Inside Build Http Client Method");
         int connectTimeout = configuration.connectTimeout();
         int socketTimeout = configuration.socketTimeout();
         String clientID = configuration.clientID();
@@ -629,7 +629,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         String tokenUrl = configuration.endPoint();
         String resource = configuration.resource();
         
-        
+        LOG.info("OSGI CONFIG VARIABLE - {} {} {}", clientID,secretKey,tokenUrl,resource);
         RequestConfig requestConfig = RequestConfig.custom()
                 .setConnectTimeout(connectTimeout)
                 .setSocketTimeout(socketTimeout)
