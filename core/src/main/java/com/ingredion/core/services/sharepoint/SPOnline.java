@@ -188,16 +188,18 @@ public class SPOnline {
         conn.setRequestMethod("POST");
         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded;charset=utf-8");
         conn.setDoOutput(true);
-
+        
         try (OutputStream os = conn.getOutputStream()) {
+        	LOG.info("Response code from HttpURLConnection: {}", conn.getResponseCode());
             os.write(body.getBytes(StandardCharsets.UTF_8));
         }
-
+        //LOG.info("Response code from HttpURLConnection: {}", conn.getResponseCode());
         BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
         StringBuilder response = new StringBuilder();
         String line;
         while ((line = reader.readLine()) != null) {
             response.append(line);
+            LOG.info("Response code from HttpURLConnection: {}", response);
         }
 
         // Extract access_token from JSON response
