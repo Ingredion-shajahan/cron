@@ -20,6 +20,9 @@ import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 @Component(service = Servlet.class, immediate = true, property = { "sling.servlet.paths=/bin/getAccessToken" })
 public class ModernAuthorizationServlet extends SlingSafeMethodsServlet {
 
@@ -32,9 +35,9 @@ public class ModernAuthorizationServlet extends SlingSafeMethodsServlet {
 	@Override
 	protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response)
 			throws ServletException, IOException {
-		
+
 		log.info("Inside the servlet");
-		
+
 		String clientId = "6d77bf06-a0a7-4a0c-883f-84b7e4281fc2@8d88c9c2-2058-486d-9cd4-2fc9010326bc";
 		String clientSecret = "5OE8Q~uLOOsjgXFv.XoecsB-ngLdgIwts9OflcLw";
 		String resource = "00000003-0000-0ff1-ce00-000000000000/ingredion.sharepoint.com@8d88c9c2-2058-486d-9cd4-2fc9010326bc";
@@ -50,7 +53,7 @@ public class ModernAuthorizationServlet extends SlingSafeMethodsServlet {
 
 		int statusCode = 0;
 		String responseBody = "";
-
+		String accessToken1 = "";
 		try (CloseableHttpClient client = HttpClients.createDefault();
 				CloseableHttpResponse httpResponse = client.execute(post)) {
 
@@ -58,17 +61,22 @@ public class ModernAuthorizationServlet extends SlingSafeMethodsServlet {
 			statusCode = httpResponse.getStatusLine().getStatusCode();
 			responseBody = EntityUtils.toString(httpResponse.getEntity(), StandardCharsets.UTF_8.toString());
 
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode jsonNode = mapper.readTree(responseBody);
+			accessToken1 = jsonNode.get("access_token").asText();
+
 			log.info("Response code : {}", statusCode);
 			log.debug("Response Body : {}", responseBody);
+			log.info("accessToken1 : {}", accessToken1);
 		} catch (Exception e) {
 			response.setStatus(500);
 			response.getWriter().write("error message" + e.getMessage());
 			log.error("Exception message :{}", e.getMessage());
 			return;
 		}
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
-        response.getWriter().write(responseBody);
+		response.setContentType("application/json");
+		response.setCharacterEncoding("UTF-8");
+		response.getWriter().write(responseBody + "\nAccess Token: " + accessToken1);
 	}
 
 	private String encode(String value) {
