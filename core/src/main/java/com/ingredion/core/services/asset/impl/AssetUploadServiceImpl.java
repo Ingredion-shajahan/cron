@@ -116,11 +116,13 @@ public class AssetUploadServiceImpl implements AssetUploadService {
             InputStream inputStream = null;
             // Get the input stream based on the import option
             if ("technicalDocuments".equals(importOption)) {
+            	log.info("Import Options:{}", importOption);
                 if (url == null || url.isEmpty()) {
                     throw new AssetUploadException("URL is required for technical documents");
                 }
                 log.info("Getting technical document from URL: {}", url);
                 inputStream = sharePointService.getTechnicalDocument(url);
+                log.info("inputStream: {}", inputStream);
                 if (inputStream == null) {
                     log.info("Failed to get technical document from URL: {}", url);
                     return 400;

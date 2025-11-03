@@ -294,12 +294,14 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     @Override
     public InputStream getTechnicalDocument(String url) {
         String encodedPath = url.replace(" ", "%20");
+        LOG.info("Encoded Path URL: {}",encodedPath);
         try {
             HttpGet request = new HttpGet(encodedPath);
             request.setHeader("Accept", "application/pdf");
             CloseableHttpClient httpClient = buildHttpClient(this.config);
-
+            LOG.info("Got the token access from BuildHttpClient");
             HttpResponse response = httpClient.execute(request);
+            LOG.info("Response in getTechnicalDocument method:{}",response);
             HttpEntity entity = response.getEntity();
             LOG.info("Response {} len {} encoded url: {} url {}", response.getStatusLine().getStatusCode(), entity.getContentLength(), encodedPath, url);
             if (entity == null || response.getStatusLine().getStatusCode() != 200) {
@@ -312,7 +314,9 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                 LOG.info("Bytes is null or empty from HttpClient while downloading doc: {}", url);
                 return null;
             }
+            LOG.info("Before return statement of Bytes");
             return new ByteArrayInputStream(bytes);
+            
         } catch (Exception e) {
             LOG.info("Exception for sharepoint download doc-{}", url, e);
             return null;
