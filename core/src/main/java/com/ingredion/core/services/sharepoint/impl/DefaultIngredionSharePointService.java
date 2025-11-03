@@ -629,7 +629,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         String tokenUrl = configuration.endPoint();
         String resource = configuration.resource();
         
-        LOG.info("OSGI CONFIG VARIABLE - {} {} {}", clientID,secretKey,tokenUrl,resource);
+        LOG.info("OSGI CONFIG VARIABLE - {} {} {} {}", clientID,secretKey,tokenUrl,resource);
         RequestConfig requestConfig = RequestConfig.custom()
                 .setConnectTimeout(connectTimeout)
                 .setSocketTimeout(socketTimeout)
