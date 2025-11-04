@@ -53,7 +53,10 @@ class DefaultIngredionSharePointServiceTest {
         when(config.sharepoint_title_products()).thenReturn("Product Master");
         when(config.sharepoint_title_document_types()).thenReturn("Product Master Document Types");
         when(config.sharepoint_title_technical_documents()).thenReturn("Product");
-
+        //when(config.clientID()).thenReturn("clientID");
+        //when(config.secretKey()).thenReturn("secretId");
+        //when(config.resource()).thenReturn("resource");
+        //when(config.endPoint()).thenReturn("https://accounts.accesscontrol.windows.net/");
         // Inject cache mock into service
         Field cacheField = DefaultIngredionSharePointService.class.getDeclaredField("cache");
         cacheField.setAccessible(true);

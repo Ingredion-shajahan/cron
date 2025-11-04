@@ -312,17 +312,13 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 							.encode(serverRelativeUrl, StandardCharsets.UTF_8).replace("%2F", "/").replace("+", "%20"));
 
 			LOG.info("Converted API endpoint for document fetch: {}", encodedPath);
-
-			// Build authenticated HTTP client
-			try (CloseableHttpClient httpClient = buildHttpClient(this.config)) {
-
+			try {
 				HttpGet request = new HttpGet(encodedPath);
-				request.setHeader("Accept", "application/pdf"); // or */* if you fetch multiple file types
+				request.setHeader("Accept", "application/pdf");
+				CloseableHttpClient httpClient = buildHttpClient(this.config);
 
-				LOG.info("Executing SharePoint request...");
 				HttpResponse response = httpClient.execute(request);
 				HttpEntity entity = response.getEntity();
-
 				int status = response.getStatusLine().getStatusCode();
 				LOG.info("Response status: {} | length: {} | URL: {}", status,
 						entity != null ? entity.getContentLength() : -1, encodedPath);
@@ -343,12 +339,10 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
 				LOG.info("Successfully fetched {} bytes from SharePoint document", bytes.length);
 				return new ByteArrayInputStream(bytes);
-
 			} catch (Exception e) {
-				LOG.error("Exception while downloading document from SharePoint: {}", url, e);
+				LOG.info("Exception for sharepoint download doc-{}", url, e);
 				return null;
 			}
-
 		} else {
 			LOG.warn("Invalid or already encoded SharePoint URL: {}", url);
 			return null;
