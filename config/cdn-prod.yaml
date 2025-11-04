@@ -27,11 +27,11 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.ingredion.mx", "ingredion.mx", "www.ingredion.co", "ingredion.co", "www.ingredion.com.br", "ingredion.com.br", "emea.ingredion.com", "www.ingredion.com.ar", "ingredion.com.ar", "apac.ingredion.com"]
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.ingredion.mx", "ingredion.mx", "www.ingredion.co", "ingredion.co", "www.ingredion.com.br", "ingredion.com.br", "emea.ingredion.com", "www.ingredion.com.ar", "ingredion.com.ar", "apac.ingredion.com", "www.ingredion.jp", "ingredion.jp"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/(na/en-us|na/es-mx|emea/en-uk|sa/pt-br|sa/es-ar|sa/es-co|apac/en-sg)(?:$|/.*|\\.html$)"
+              matches: "^/(na/en-us|na/es-mx|emea/en-uk|sa/pt-br|sa/es-ar|sa/es-co|apac/en-sg|apac/ja-jp)(?:$|/.*|\\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
@@ -105,7 +105,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^(/na/es-mx.*|/na/disclaimer.*|/sa/pt-br.*|/sa/es-co.*|/sa/es-ar.*|/emea/en-uk.*|/apac/en-sg.*)"
+              matches: "^(/na/es-mx.*|/na/disclaimer.*|/sa/pt-br.*|/sa/es-co.*|/sa/es-ar.*|/emea/en-uk.*|/apac/en-sg.*|/apac/ja-jp.*)"
         action:
           type: selectOrigin
           originName: aem65-origin
@@ -232,6 +232,20 @@ data:
           type: redirect
           status: 301
           location: "https://www.ingredion.com/sa/es-ar/"
+
+      - name: redirect-root-to-apac-jp
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.jp", "ingredion.jp" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.ingredion.com/apac/ja-jp/"
 
       - name: redirect-root-to-apac-sg
         when:
@@ -392,6 +406,20 @@ data:
           type: redirect
           status: 301
           location: "/sa/es-co/"
+
+      - name: add-trailing-slash-apac-jp
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.jp", "ingredion.jp" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/apac/ja-jp$"
+        action:
+          type: redirect
+          status: 301
+          location: "/apac/ja-jp/"
 
       - name: add-trailing-slash-kerr
         when:
@@ -557,6 +585,28 @@ data:
               - op: replace
                 match: "^/sa/es-co/ingredient/"
                 replacement: "/sa/es-co/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: redirect-ingredient-paths-apac-jp
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.jp", "ingredion.jp" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/apac/ja-jp/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/apac/ja-jp/ingredient/"
+                replacement: "/apac/ja-jp/ingredient?name="
               - op: replace
                 match: "\\.html$"
                 replacement: ""
@@ -744,6 +794,29 @@ data:
               # matches any path under /sa/es-co/ that contains an uppercase letter, underscore, or .html
               # except if the path contains "media_" or ".plain.html"
               matches: "^/sa/es-co/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "(?<!utm)_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""
+
+      - name: normalize-eds-urls-apac-jp
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "www.ingredion.jp", "ingredion.jp" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/apac/ja-jp/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
         action:
           type: redirect
           status: 301
