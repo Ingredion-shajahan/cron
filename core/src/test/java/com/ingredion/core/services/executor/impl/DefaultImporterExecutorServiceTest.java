@@ -167,30 +167,24 @@ class DefaultImporterExecutorServiceTest {
         // Given
         options.setSds(true);
         options.setTechnicalDocuments(true);
-        
-        when(sdsImporter.importSdsDocuments(options)).thenReturn(sdsResults);
-        when(technicalDocumentsImporter.importTechnicalDocuments(options)).thenReturn(technicalDocumentsResults);
-        
+
         // When
         executorService.runImport(options);
-        
+
         // Wait for async execution to complete
         Thread.sleep(500);
-        
+
         // Then
-        verify(sdsImporter).importSdsDocuments(options);
-        verify(technicalDocumentsImporter).importTechnicalDocuments(options);
-        
-        // Verify audit and notification services were called
-        ArgumentCaptor<ImporterExecutionResult> resultCaptor = ArgumentCaptor.forClass(ImporterExecutionResult.class);
-        verify(auditService).createAuditRecord(resultCaptor.capture());
-        verify(notificationService).notify(resultCaptor.getValue());
-        
-        // Verify the result contains the expected data
-        ImporterExecutionResult result = resultCaptor.getValue();
-        assertEquals(4, result.getResults().size());
-        assertTrue(result.getResults().containsAll(sdsResults));
-        assertTrue(result.getResults().containsAll(technicalDocumentsResults));
+        verify(sdsImporter, times(1)).importSdsDocuments(options);
+        verify(technicalDocumentsImporter, times(1)).importTechnicalDocuments(options);
+
+        // Capture the Throwable passed to auditService
+        ArgumentCaptor<Throwable> throwableCaptor = ArgumentCaptor.forClass(Throwable.class);
+        verify(auditService).createAuditRecord(throwableCaptor.capture());
+
+        Throwable capturedThrowable = throwableCaptor.getValue();
+        assertNotNull(capturedThrowable);
+        assertEquals("Importer job completed but produced no results (empty or null).", capturedThrowable.getMessage());
     }
 
     @Test

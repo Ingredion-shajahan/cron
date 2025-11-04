@@ -17,6 +17,7 @@ import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.NTCredentials;
 import org.apache.http.client.CredentialsProvider;
 import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -291,37 +292,69 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public InputStream getTechnicalDocument(String url) {
-        String encodedPath = url.replace(" ", "%20");
-        LOG.info("Encoded Path URL: {}",encodedPath);
-        try {
-            HttpGet request = new HttpGet(encodedPath);
-            request.setHeader("Accept", "application/pdf");
-            CloseableHttpClient httpClient = buildHttpClient(this.config);
-            LOG.info("Got the token access from BuildHttpClient");
-            HttpResponse response = httpClient.execute(request);
-            LOG.info("Response in getTechnicalDocument method:{}",response);
-            HttpEntity entity = response.getEntity();
-            LOG.info("Response {} len {} encoded url: {} url {}", response.getStatusLine().getStatusCode(), entity.getContentLength(), encodedPath, url);
-            if (entity == null || response.getStatusLine().getStatusCode() != 200) {
-                LOG.info("Entity is null from HttpClient while downloading doc: {}", url);
-                return null;
-            }
+	@Override
+	public InputStream getTechnicalDocument(String url) {
+		LOG.info("Fetching technical document from SharePoint: {}", url);
 
-            byte[] bytes = EntityUtils.toByteArray(entity);
-            if (bytes == null || bytes.length == 0) {
-                LOG.info("Bytes is null or empty from HttpClient while downloading doc: {}", url);
-                return null;
-            }
-            LOG.info("Before return statement of Bytes");
-            return new ByteArrayInputStream(bytes);
-            
-        } catch (Exception e) {
-            LOG.info("Exception for sharepoint download doc-{}", url, e);
-            return null;
-        }
-    }
+		if (url == null || url.isEmpty()) {
+			LOG.error("URL is null or empty — cannot fetch document");
+			return null;
+		}
+
+		// Transform browser-style link into SharePoint REST API endpoint
+		if (url.contains("/sites/") && !url.contains("/_api/")) {
+			int index = url.indexOf("/sites/");
+			String serverRelativeUrl = url.substring(index);
+
+			// Proper encoding (spaces and slashes preserved)
+			String encodedPath = String.format(
+					"https://ingredion.sharepoint.com/_api/web/getfilebyserverrelativeurl('%s')/$value", URLEncoder
+							.encode(serverRelativeUrl, StandardCharsets.UTF_8).replace("%2F", "/").replace("+", "%20"));
+
+			LOG.info("Converted API endpoint for document fetch: {}", encodedPath);
+
+			// Build authenticated HTTP client
+			try (CloseableHttpClient httpClient = buildHttpClient(this.config)) {
+
+				HttpGet request = new HttpGet(encodedPath);
+				request.setHeader("Accept", "application/pdf"); // or */* if you fetch multiple file types
+
+				LOG.info("Executing SharePoint request...");
+				HttpResponse response = httpClient.execute(request);
+				HttpEntity entity = response.getEntity();
+
+				int status = response.getStatusLine().getStatusCode();
+				LOG.info("Response status: {} | length: {} | URL: {}", status,
+						entity != null ? entity.getContentLength() : -1, encodedPath);
+
+				// Validate response
+				if (entity == null || status != 200) {
+					LOG.error("Entity is null or invalid HTTP {} from SharePoint while downloading: {}", status, url);
+					EntityUtils.consumeQuietly(entity);
+					return null;
+				}
+
+				// Convert response content into byte array
+				byte[] bytes = EntityUtils.toByteArray(entity);
+				if (bytes == null || bytes.length == 0) {
+					LOG.error("Empty byte stream received from SharePoint for: {}", url);
+					return null;
+				}
+
+				LOG.info("Successfully fetched {} bytes from SharePoint document", bytes.length);
+				return new ByteArrayInputStream(bytes);
+
+			} catch (Exception e) {
+				LOG.error("Exception while downloading document from SharePoint: {}", url, e);
+				return null;
+			}
+
+		} else {
+			LOG.warn("Invalid or already encoded SharePoint URL: {}", url);
+			return null;
+		}
+	}
+    
 
     @Override
     public void invalidateCache() {
