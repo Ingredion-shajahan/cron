@@ -292,25 +292,6 @@ data:
               args: [ { reqProperty: path } ]
               format: "https://www.kerrbyingredion.com%s"
 
-      - name: redirect-json-from-kerrbyingredion
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.ingredion.com" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: ".*\\.json$"
-            - reqHeader: Referer
-              matches: "^https?://(www\\.)?kerrbyingredion\\.com/.*"
-        action:
-          type: redirect
-          status: 302
-          location:
-            join:
-              args: [ { reqProperty: path } ]
-              format: "https://www.kerrbyingredion.com%s"
-
       - name: redirect-to-www-kerrbyingredion
         when:
           allOf:
