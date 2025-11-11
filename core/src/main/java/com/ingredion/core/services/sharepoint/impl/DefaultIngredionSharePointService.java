@@ -308,7 +308,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
 			// Proper encoding (spaces and slashes preserved)
 			String encodedPath = String.format(
-					"https://ingredion.sharepoint.com/_api/web/getfilebyserverrelativeurl('%s')/$value", URLEncoder
+					"https://ingredion.sharepoint.com/sites/Product_quality/_api/web/getfilebyserverrelativeurl('%s')/$value", URLEncoder
 							.encode(serverRelativeUrl, StandardCharsets.UTF_8).replace("%2F", "/").replace("+", "%20"));
 
 			LOG.info("Converted API endpoint for document fetch: {}", encodedPath);
