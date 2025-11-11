@@ -769,7 +769,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com" ]
+              in: [ "preview.ingredion.com" ]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
