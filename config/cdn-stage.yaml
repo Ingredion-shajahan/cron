@@ -765,6 +765,25 @@ data:
           status: 301
           location: "/na/kerr/"
 
+      - name: redirect-json-from-kerr-pages
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: ".*\\.json$"
+            - reqHeader: Referer
+              matches: "^https?://preview\\.ingredion\\.com/na/kerr/.*"
+        action:
+          type: redirect
+          status: 302
+          location:
+            join:
+              args: [ { reqProperty: path } ]
+              format: "https://www.kerrbyingredion.com%s"
+
       - name: redirect-apac-sg-html-to-folder
         when:
           allOf:
