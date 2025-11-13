@@ -49,10 +49,11 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
             LOG.info("Region name {}",sharePointService.getRegion().getName());
             try {
                 List<TechnicalDocument> technicalDocuments = sharePointService.getTechnicalDocuments();
+                LOG.info("Technical Documents List: {}",technicalDocuments);
                 Region region = sharePointService.getRegion();
-
                 for (TechnicalDocument technicalDocument : technicalDocuments) {
                     try {
+                    	LOG.info("Iterating Technical Document:{}",technicalDocument);
                         if (options.getAssetLimit() == -1 || count < options.getAssetLimit()) {
                             if (count % BATCH_SIZE == 0) {
                                 try {
@@ -70,6 +71,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 }
 
                 try {
+                	LOG.info("Inside try method of deleteDocuemnts: {}");
                     results.addAll(deleteTechnicalDocuments(region, technicalDocuments));
                 } catch (Exception e) {
                     LOG.error("Error deleting technical documents: {}", e.getMessage(), e);
@@ -100,9 +102,13 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
     private ImporterResult importTechnicalDocument(IngredionSharePointService sharePointService, Region region,
                                                    TechnicalDocument technicalDocument, boolean force) {
+    	
+    	LOG.info("Region: {}", region);
+    	LOG.info("TECHNICAL DOCUMENT: {}",technicalDocument);
         Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);
         LOG.info("region folder {}",regionFolder.getPath());
         String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
+        LOG.info("Name after replacing NON_VALID_CHARS :{}",name);
         Resource assetResource = null;
         String docType = String.valueOf(technicalDocument.getDocumentType());
         String docName = name.toUpperCase();
@@ -164,13 +170,18 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
         } else {
             // Technical Document Handling
             assetResource = regionFolder.getChild(name);
+            LOG.info("Asset Resource: {}",assetResource);
             if (assetResource != null) {
                 if (force) {
+                	LOG.info("Force Value: {}",force);
                     status = ImportStatus.UPDATED;
+                    LOG.info("Enum Status: {}",status);
                     LOG.info("Force updating existing technical document: {}", assetResource.getPath());
                 } else {
                     Calendar lastModified = getAssetLastModified(assetResource);
+                    LOG.info("Last Modified Date from method: {}",lastModified);
                     status = technicalDocument.getModified().after(lastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
+                    LOG.info("status of document to be: {},status");
                     if (status == ImportStatus.UPDATED) {
                         LOG.info("Updating existing technical document: {}", assetResource.getPath());
                     } else {
@@ -189,6 +200,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
             if (status != ImportStatus.IGNORED && Boolean.TRUE.equals(isPublic)) {
                 url = technicalDocument.getUrl();
+                LOG.info("URL inside UPDATE or New: {}",url);
                 LOG.debug("Import status: {} | Document: {}", status, docName);
 
 
@@ -204,7 +216,9 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 LOG.info("ID {} , is public {} , is extranet {} name {} ",technicalDocument.getId(),technicalDocument.isPublick(),  technicalDocument.isExtranet(), name);
 
                 if (!StringUtils.isEmpty(url)) {
+                	LOG.info("INSIDE CREATE OR UPDATE ASSET METHOD");
                     assetManager.createOrUpdateAsset(regionFolder, name, url, properties, sdsId,"technicalDocuments");
+                    LOG.info("EXITED from CREATE OR UPDATE ASSET METHOD");
                 } else {
                     LOG.info("Input stream is null for document: {} | Status: {} | Folder: {}", docName, status, regionFolder.getPath());
                 }
@@ -274,6 +288,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
     private Calendar getAssetLastModified(Resource assetResource) {
         try {
             Resource meta = assetResource != null ? assetResource.getChild("/jcr:content/metadata") : null;
+            LOG.info("Last ModifiedDate of asset: {}",meta.getValueMap().get("ingredion:lastModified", Calendar.class));
             return meta != null
                     ? meta.getValueMap().get("ingredion:lastModified", Calendar.class)
                     : null;

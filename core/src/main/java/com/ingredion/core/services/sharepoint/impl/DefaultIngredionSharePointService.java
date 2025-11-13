@@ -251,10 +251,12 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Override
     public List<TechnicalDocument> getTechnicalDocuments() {
+    	LOG.info("INSIDE GETTING TECHNICAL DOCUMENTS");
         List<DocumentType> dts = getDocumentTypes();
         Map<Integer, DocumentType> documentTypesMap = buildDocumentTypeItemMap(dts);
         List<Product> prods = getProducts();
         Map<Integer, Product> productsMap = buildProductsItemMap(prods);
+        LOG.info("TECHNICAL DOCUMENT TITLE :{}",technicalDocumentsTitle);
         List<Map<String, Object>> items = getListFromCache(technicalDocumentsTitle);
         return items.stream()
                 .map(it -> {
