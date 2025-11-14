@@ -51,6 +51,20 @@ data:
           originName: eds-origin
           skipCache: false
 
+      - name: eds-contact-us
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["preview.ingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/contact-us(\\.html)?$"
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+          
       - name: eds-sites-kerr
         when:
           allOf:
