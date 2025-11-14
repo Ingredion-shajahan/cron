@@ -51,6 +51,20 @@ data:
           originName: eds-origin
           skipCache: false
 
+      - name: eds-contact-us
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["preview.ingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/contact-us(\\.html)?$"
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
+
       - name: aem65-origin-rule
         when:
           allOf:
@@ -132,20 +146,6 @@ data:
           type: redirect
           status: 301
           location: "https://preview.ingredion.com/sa/pt-br/"
-
-      - name: redirect-contact-us
-        when:
-          allOf:
-            - reqProperty: domain
-              in: ["preview.ingredion.com"]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/contact-us(\\.html)?$"
-        action:
-          type: selectOrigin
-          originName: eds-origin
-          skipCache: false
 
       - name: add-trailing-slash-en-us
         when:
