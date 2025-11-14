@@ -133,6 +133,20 @@ data:
           status: 301
           location: "https://preview.ingredion.com/sa/pt-br/"
 
+      - name: redirect-contact-us
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["preview.ingredion.com"]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/contact-us(\\.html)?$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://go.ingredion.com/gbl/contact-us"
+
       - name: add-trailing-slash-en-us
         when:
           allOf:
