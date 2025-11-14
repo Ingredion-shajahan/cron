@@ -143,9 +143,9 @@ data:
             - reqProperty: path
               matches: "^/contact-us(\\.html)?$"
         action:
-          type: redirect
-          status: 301
-          location: "https://go.ingredion.com/gbl/contact-us"
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
 
       - name: add-trailing-slash-en-us
         when:
