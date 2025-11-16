@@ -49,7 +49,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
             LOG.info("Region name {}",sharePointService.getRegion().getName());
             try {
                 List<TechnicalDocument> technicalDocuments = sharePointService.getTechnicalDocuments();
-                LOG.info("Technical Documents List: {}",technicalDocuments);
+                LOG.info("Technical Documents List: {}",technicalDocuments.toArray());
                 Region region = sharePointService.getRegion();
                 for (TechnicalDocument technicalDocument : technicalDocuments) {
                     try {
@@ -102,9 +102,9 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
     private ImporterResult importTechnicalDocument(IngredionSharePointService sharePointService, Region region,
                                                    TechnicalDocument technicalDocument, boolean force) {
-    	
+    	LOG.info("INSIDE IMPORTING TECHNICAL DOCUMENT METHOD: {}");
     	LOG.info("Region: {}", region);
-    	LOG.info("TECHNICAL DOCUMENT: {}",technicalDocument);
+    	LOG.info("TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {}",technicalDocument);
         Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);
         LOG.info("region folder {}",regionFolder.getPath());
         String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
@@ -169,6 +169,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
         } else {
             // Technical Document Handling
+        	LOG.info("Inside Technical document block");
             assetResource = regionFolder.getChild(name);
             LOG.info("Asset Resource: {}",assetResource);
             if (assetResource != null) {
@@ -181,7 +182,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     Calendar lastModified = getAssetLastModified(assetResource);
                     LOG.info("Last Modified Date from method: {}",lastModified);
                     status = technicalDocument.getModified().after(lastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
-                    LOG.info("status of document to be: {},status");
+                    LOG.info("status of document to be: {}",status);
                     if (status == ImportStatus.UPDATED) {
                         LOG.info("Updating existing technical document: {}", assetResource.getPath());
                     } else {
@@ -200,8 +201,8 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
             if (status != ImportStatus.IGNORED && Boolean.TRUE.equals(isPublic)) {
                 url = technicalDocument.getUrl();
-                LOG.info("URL inside UPDATE or New: {}",url);
-                LOG.debug("Import status: {} | Document: {}", status, docName);
+               
+                LOG.debug("Import status: {} | Document: {} | url: {}", status, docName, url);
 
 
                 Map<String, Object> properties = new HashMap<>();
@@ -284,19 +285,42 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
         }
         return results;
     }
+    
+	private Calendar getAssetLastModified(Resource assetResource) {
+		try {
+			if (assetResource == null) {
+				LOG.info("Asset Resource is null");
+				return null;
+			}
+			Resource meta = assetResource.getChild("jcr:content/metadata");
+			LOG.info("META PATH :{}",meta);
+			if (meta == null) {
+				LOG.info("Meta resource is nulL :{}", assetResource.getPath());
+				return null;
+			}
+			Calendar date = meta.getValueMap().get("ingredion:lastModified", Calendar.class);
+			LOG.info("Last Modified Date: {}", date);
+			return date;
 
-    private Calendar getAssetLastModified(Resource assetResource) {
-        try {
-            Resource meta = assetResource != null ? assetResource.getChild("/jcr:content/metadata") : null;
-            LOG.info("Last ModifiedDate of asset: {}",meta.getValueMap().get("ingredion:lastModified", Calendar.class));
-            return meta != null
-                    ? meta.getValueMap().get("ingredion:lastModified", Calendar.class)
-                    : null;
-        } catch (Exception e) {
-            LOG.warn("Error getting last modified date for resource: {}", e.getMessage(), e);
-            return null;
-        }
-    }
+		} catch (Exception e) {
+			LOG.warn("Error getting last modified date for resource: {}", e.getMessage(), e);
+			return null;
+		}
+
+	}
+
+	/*
+	 * private Calendar getAssetLastModified(Resource assetResource) { try {
+	 * Resource meta = assetResource != null ?
+	 * assetResource.getChild("/jcr:content/metadata") : null;
+	 * LOG.info("Meta Data path of assetResource: {}", meta);
+	 * LOG.info("Last ModifiedDate of asset: {}",
+	 * meta.getValueMap().get("ingredion:lastModified", Calendar.class)); return
+	 * meta != null ? meta.getValueMap().get("ingredion:lastModified",
+	 * Calendar.class) : null; } catch (Exception e) {
+	 * LOG.warn("Error getting last modified date for resource: {}", e.getMessage(),
+	 * e); return null; } }
+	 */
 
     // Your logResults implementation, or use default logging.
     private List<ImporterResult> logResults(List<ImporterResult> results) {
