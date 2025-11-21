@@ -812,6 +812,20 @@ data:
           status: 301
           location: "/apac/en-sg/"
 
+      - name: redirect-apac-au-to-sg
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "preview.ingredion.com" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/apac/en-au\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.preview.ingredion.com/apac/en-sg/"
+
       - name: redirect-es-co-html-to-folder
         when:
           allOf:
