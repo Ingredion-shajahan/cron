@@ -57,23 +57,28 @@ public class BulkAssetActivation extends BaseArgumentsProcess {
      */
     @Override
     protected void execute(WorkItem item, WorkflowSession workflowSession, Map<String, String> args) {
+    	logger.info("Inside execute method of process step");
         String assetInventoryPath = item.getContentPath();
+        logger.info("Asset Inventory path: {}", assetInventoryPath);
         String publishAgent = args.get(PUBLISH_AGENT);
-
+        logger.info("PUBLISH AGENT: {}",publishAgent);
         ResourceResolver resolver = workflowSession.adaptTo(ResourceResolver.class);
         Asset assetInventoryResource = getAssetInventoryResource(assetInventoryPath, resolver);
+        logger.info("Asset Inventory after converting to DamAsset: {}",assetInventoryResource);
         if (assetInventoryResource == null) {
             return;
         }
 
         try (InputStream inputStream = assetInventoryResource.getRendition(ASSET_RENDITION).getBinary().getStream()) {
-            List<String> assetList = new LinkedList<>();
+            logger.info("Inside try block of Rendion to get the Original");
+        	List<String> assetList = new LinkedList<>();
             Iterator<String[]> rowIterator = new Csv().read(inputStream, ENCODING);
-
+            
             while (rowIterator.hasNext()) {
                 String[] row = rowIterator.next();
                 if (row.length > 0) {
                     String assetPath = row[Integer.parseInt(args.get(CSV_COLUMN_ASSET_PATH))];
+                    logger.info("Iterating each row of CSV for path",assetPath);
                     addAssetToList(assetPath, resolver, assetList);
                 }
 
@@ -84,6 +89,7 @@ public class BulkAssetActivation extends BaseArgumentsProcess {
             }
             // Publish any remaining assets
             if (!assetList.isEmpty()) {
+            	logger.info("Going Inside to Publish any remaining assets");
                 distributeAssets(resolver, publishAgent, assetList);
             }
         } catch (IOException | RepositoryException e) {
@@ -100,6 +106,7 @@ public class BulkAssetActivation extends BaseArgumentsProcess {
      *         if not found.
      */
     private Asset getAssetInventoryResource(String assetInventoryPath, ResourceResolver resolver) {
+    	logger.info("Inside Asset Inventory Method");
         Resource assetInventoryResource = resolver.getResource(assetInventoryPath);
         if (assetInventoryResource == null) {
             logger.error("Asset Inventory Resource is null for path: {}", assetInventoryPath);
