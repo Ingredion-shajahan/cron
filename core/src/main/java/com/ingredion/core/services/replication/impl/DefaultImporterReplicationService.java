@@ -56,30 +56,34 @@ public class DefaultImporterReplicationService implements ImporterReplicationSer
     }
 
     @Override
-    public void replicate(List<ImporterResult> results) {
-        Map<String, Object> param = new HashMap<>();
-        param.put(ResourceResolverFactory.SUBSERVICE, "importerReplicationService");
-        try(ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(param)){
-            LOG.info("Replicating {} importer results", results.size());
-            Session session = resourceResolver.adaptTo(Session.class);
-
-            for (ImporterResult result : results) {
-                ImportStatus status = result.getStatus();
-                String path = result.getPath();
-                if (status == ImportStatus.CREATED || status == ImportStatus.UPDATED) {
-                    LOG.info("Sending activate request for path = {}", path);
-                    replicator.replicate(session, ReplicationActionType.ACTIVATE, path);
-                } else if (status == ImportStatus.DELETED) {
-                    LOG.info("Sending delete request for path = {}", path);
-                    replicator.replicate(session, ReplicationActionType.DELETE, path);
-                } else {
-                    LOG.info("Status is ignored, no replication action taken for path = {}", path);
-                }
-            }
-        } catch (LoginException | ReplicationException e) {
-            LOG.error("Replication error for path = {}", e);
-        }
-    }
+	public void replicate(List<ImporterResult> results) {
+		LOG.info("Inisde Replicate method");
+		Map<String, Object> param = new HashMap<>();
+		param.put(ResourceResolverFactory.SUBSERVICE, "importerReplicationService");
+		try (ResourceResolver resourceResolver = resourceResolverFactory.getServiceResourceResolver(param)) {
+			LOG.info("Replicating {} importer results", results.size());
+			Session session = resourceResolver.adaptTo(Session.class);
+			for (ImporterResult result : results) {
+				ImportStatus status = result.getStatus();
+				LOG.info("Status of replicating: {}", status);
+				String path = result.getPath();
+				if (status != ImportStatus.IGNORED) {
+					LOG.info("Status is not IGNORED");
+					if (status == ImportStatus.DELETED) {
+						LOG.info("Sending delete request for path = {}", path);
+						replicator.replicate(session, ReplicationActionType.DELETE, path);
+					} else {
+						LOG.info("Sending activate request for path = {}", path);
+						replicator.replicate(session, ReplicationActionType.ACTIVATE, path);
+					}
+				} else {
+					LOG.info("Status is ignored, no replication action taken for path = {}", path);
+				}
+			}
+		} catch (LoginException | ReplicationException e) {
+			LOG.error("Replication error for path = {}", e);
+		}
+	}
 
     @Override
     public void startRequestForActivationWorkflow(String pagePath) {
