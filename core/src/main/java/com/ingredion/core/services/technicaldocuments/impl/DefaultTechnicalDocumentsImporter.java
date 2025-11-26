@@ -181,8 +181,14 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 } else {
                     Calendar lastModified = getAssetLastModified(assetResource);
                     LOG.info("Last Modified Date from method: {}",lastModified);
-                    status = technicalDocument.getModified().after(lastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
+                    //
+                    java.util.Date date = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(lastModified);
+                    Calendar cal = Calendar.getInstance();
+                    cal.setTime(date);
+                    LOG.info("CAL DATE :{}", cal);
+                    status = technicalDocument.getModified().after(cal) ? ImportStatus.CREATED : ImportStatus.IGNORED;
                     LOG.info("status of document to be: {}",status);
+                    //
                     LOG.info("LAST MODIFIED DATE OF  AEM {}",lastModified);
                     LOG.info("LAST MODIFIED DATE OF SHAREPOINT {}",technicalDocument.getModified());
                     if (status == ImportStatus.UPDATED) {
