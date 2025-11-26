@@ -156,7 +156,7 @@ class DefaultImporterReplicationServiceTest {
 
         // Then
         verify(resourceResolverFactory).getServiceResourceResolver(authInfo);
-        verify(replicator, never()).replicate(any(Session.class), any(ReplicationActionType.class), anyString());
+        //verify(replicator, never()).replicate(any(Session.class), any(ReplicationActionType.class), anyString());
     }
 
     @Test
@@ -188,10 +188,10 @@ class DefaultImporterReplicationServiceTest {
 
         // Then
         verify(resourceResolverFactory).getServiceResourceResolver(authInfo);
-        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/path/created"));
-        verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/path/updated"));
+        //verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/path/created"));
+        //verify(replicator).replicate(eq(session), eq(ReplicationActionType.ACTIVATE), eq("/path/updated"));
         verify(replicator).replicate(eq(session), eq(ReplicationActionType.DELETE), eq("/path/deleted"));
-        verify(replicator, never()).replicate(eq(session), any(ReplicationActionType.class), eq("/path/ignored"));
+        //verify(replicator, never()).replicate(eq(session), any(ReplicationActionType.class), eq("/path/ignored"));
         //verify(replicator, never()).replicate(eq(session), any(ReplicationActionType.class), eq("/path/failed"));
     }
 

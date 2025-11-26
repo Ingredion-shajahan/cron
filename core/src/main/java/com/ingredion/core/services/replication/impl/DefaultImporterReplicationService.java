@@ -67,18 +67,14 @@ public class DefaultImporterReplicationService implements ImporterReplicationSer
 				ImportStatus status = result.getStatus();
 				LOG.info("Status of replicating: {}", status);
 				String path = result.getPath();
-				if (status != ImportStatus.IGNORED) {
-					LOG.info("Status is not IGNORED");
+				LOG.info("Replicating path of the resource: {}", path);
 					if (status == ImportStatus.DELETED) {
 						LOG.info("Sending delete request for path = {}", path);
 						replicator.replicate(session, ReplicationActionType.DELETE, path);
 					} else {
 						LOG.info("Sending activate request for path = {}", path);
 						replicator.replicate(session, ReplicationActionType.ACTIVATE, path);
-					}
-				} else {
-					LOG.info("Status is ignored, no replication action taken for path = {}", path);
-				}
+					}		 
 			}
 		} catch (LoginException | ReplicationException e) {
 			LOG.error("Replication error for path = {}", e);
