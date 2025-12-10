@@ -64,6 +64,20 @@ data:
           type: selectOrigin
           originName: eds-origin
           skipCache: false
+          
+      - name: eds-disclaimer
+        when:
+          allOf:
+            - reqProperty: domain
+              in: ["www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/na/disclaimer(\\.html)?$"
+        action:
+          type: selectOrigin
+          originName: eds-origin
+          skipCache: false
 
       - name: eds-sites-kerr
         when:
