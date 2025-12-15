@@ -3,6 +3,8 @@ package com.ingredion.core.services.asset.impl;
 import com.day.cq.commons.jcr.JcrUtil;
 import com.day.cq.dam.api.Asset;
 import com.day.cq.dam.commons.util.DamUtil;
+import com.day.cq.replication.ReplicationActionType;
+import com.day.cq.replication.Replicator;
 import com.day.cq.search.Predicate;
 import com.day.cq.search.PredicateGroup;
 import com.day.cq.search.Query;
@@ -64,6 +66,9 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
     @Self
     @Via("resource")
     private Resource resource;
+    
+    @Reference
+    private Replicator replicator;
 
     @Reference
     private transient ProductManager productPageManager;
@@ -471,6 +476,69 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
         return sdsAssetList;
     }
+    
+    
+    /*
+     * 
+     * New method to delete CF from author and publisher
+     */
+    @Override
+	public void deleteCFAsset(Resource assetResource) {
+		if (assetResource == null) {
+			LOG.warn("deleteAsset called with null resource");
+			return;
+		}
+
+		if (resourceResolver == null || !resourceResolver.isLive()) {
+			LOG.error("RESOURCE RESOLVER is null or not live");
+			return;
+		}
+
+		final String path = assetResource.getPath();
+		try {
+			Session session = resourceResolver.adaptTo(Session.class);
+			if (session == null) {
+				LOG.error("Session is null - cannot perform replication for {}", path);
+				return;
+			} else {
+				try {
+					replicator.replicate(session, ReplicationActionType.DEACTIVATE, path);
+					LOG.info("Requested DEACTIVATE for {}", path);
+				} catch (Exception e) {
+					LOG.error("Failed to DEACTIVATE {} : {}", path, e.getMessage(), e);
+				}
+			}
+			// 2) Delete from author
+			resourceResolver.refresh();
+			Resource resourcePath = resourceResolver.getResource(path);
+			if (resourcePath == null) {
+				LOG.warn("Resource {} not found during deletion. It may already be removed.", path);
+				return;
+			}
+			resourceResolver.delete(resourcePath);
+			resourceResolver.commit();
+			LOG.info("Deleted resource on author: {}", resourcePath);
+			if (session != null) {
+				try {
+					replicator.replicate(session, ReplicationActionType.DELETE, path);
+					LOG.info("Requested DELETE replication for {}", path);
+				} catch (Exception e) {
+					LOG.warn("DELETE replication failed for {} : {}", path, e.getMessage(), e);
+				}
+			}
+
+		} catch (PersistenceException e) {
+			LOG.error("Failed to delete asset at '{}': {}", path, e.getMessage(), e);
+
+		} catch (Exception e) {
+			LOG.error("Unexpected error when deleting asset '{}': {}", path, e.getMessage(), e);
+
+		}
+
+	}
+
+     
+    
     @Override
     public void deleteAsset(Resource assetResource) {
         resourceResolver.refresh();
@@ -485,7 +553,8 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
                     assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
         }
     }
-
+    
+    
     @Override
     public void commit() {
         LOG.info("committing resolver");

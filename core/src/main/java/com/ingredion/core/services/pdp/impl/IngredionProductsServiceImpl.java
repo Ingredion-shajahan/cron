@@ -161,21 +161,25 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
     }
 
     private List<ImporterResult> deleteProducts(List<String> cfIds, List<String> sharepointIds, ResourceResolver resourceResolver, String cqModel) {
-        resourceResolver.refresh();
+        LOG.info("Inside delete product method");
+    	resourceResolver.refresh();
         List<ImporterResult> results = new ArrayList<>();
 
         for (String cfId : cfIds) {
             Resource cfResource = resourceResolver.getResource(cfId);
+            LOG.info("CF Resource to be deleted:{}",cfResource);
             if (cfResource == null) continue;
 
             Resource data = cfResource.getChild("jcr:content/data");
             String modelPath = data == null ? null : data.getValueMap().get("cq:model", String.class);
             String id = cfId.substring(cfId.lastIndexOf('/') + 1);
+            LOG.info("CF ID after trimming:{}",id);
             // If SharePoint does NOT have this ID OR the cqModel does not match, delete the content fragment
             if (!sharepointIds.isEmpty() && (!sharepointIds.contains(id) || (cqModel != null && !cqModel.equals(modelPath)))) {
                 results.add(new ImporterResult(cfId, id, ImportStatus.DELETED));
                 LOG.info("CF with ID {} NOT found in SharePoint IDs (marked for deletion).", cfId);
-                assetManager.deleteAsset(cfResource);
+                //assetManager.deleteAsset(cfResource);
+                assetManager.deleteCFAsset(cfResource);
             }else {
                 LOG.info("CF with ID '{}' exists in SharePoint IDs and model matches (no action taken).", cfId);
             }

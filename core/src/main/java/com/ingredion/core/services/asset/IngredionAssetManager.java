@@ -48,4 +48,8 @@ public interface IngredionAssetManager {
      * Revert all pending changes.
      */
     public abstract void revert();
+
+    //public abstract void deleteProductAsset(Resource assetResource);
+
+    public abstract void deleteCFAsset(Resource assetResource);
 }

@@ -283,6 +283,20 @@ class DefaultIngredionAssetManagerTest {
     }
 
     @Test
+    void testdeleteProductAsset() throws PersistenceException {
+        // Setup
+        Resource assetResource = mock(Resource.class);
+        lenient().when(assetResource.getPath()).thenReturn("/content/dam/test/asset.pdf");
+        lenient().when(resourceResolver.adaptTo(Session.class)).thenReturn(session);
+        // Execute
+        assetManager.deleteAsset(assetResource);
+        
+        // Verify
+        verify(resourceResolver).delete(assetResource);
+        verify(resourceResolver).commit();
+    }
+
+    @Test
     void testDeleteAsset_HandlesException() throws PersistenceException {
         // Setup
         Resource assetResource = mock(Resource.class);
