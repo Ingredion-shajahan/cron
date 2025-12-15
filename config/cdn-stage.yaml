@@ -96,7 +96,7 @@ data:
               doesNotMatch: "^https://.*.ingredion.com/na/en-us.*"
         action:
           type: selectOrigin
-          originName: aem65-origin
+          originName: eds-origin
           skipCache: false
 
     origins:
