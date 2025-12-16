@@ -212,6 +212,8 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 properties.put(PROPERTY_DOCUMENT_TYPE_ID, technicalDocument.getDocumentType() != null ? technicalDocument.getDocumentType().getTitle() : null);
                 properties.put("ingredion:productIds", technicalDocument.getProducts().stream()
                         .map(p -> p.getId().toString()).toArray(String[]::new));
+                LOG.info("INGREDION PRODUCTS: {}", technicalDocument.getProducts().stream().map(p -> p.getId().toString()));
+                        
                 properties.put(PROPERTY_LAST_MODIFIED, technicalDocument.getModified());
                 properties.put(PROPERTY_DOC_CATEGORY, "technical");
                 properties.put(PROPERTY_PUBLIC, technicalDocument.isPublick());

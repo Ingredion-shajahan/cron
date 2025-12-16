@@ -193,6 +193,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
         return technicalDocumentAssets;
     }
+    
     @Override
     public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(final Region region, Integer productId) {
         resourceResolver.refresh();
@@ -491,6 +492,11 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
 		if (resourceResolver == null || !resourceResolver.isLive()) {
 			LOG.error("RESOURCE RESOLVER is null or not live");
+			return;
+		}
+		
+		if(replicator == null) {
+			LOG.error("Replicator service is null - cannot perform replication");
 			return;
 		}
 
