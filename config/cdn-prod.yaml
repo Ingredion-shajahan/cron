@@ -122,7 +122,7 @@ data:
               doesNotMatch: "^https://.*.ingredion.com/na/en-us.*"
         action:
           type: selectOrigin
-          originName: eds-origin
+          originName: aem65-origin
           skipCache: false
 
       - name: aem65-sites-rule
@@ -136,7 +136,7 @@ data:
               matches: "^(/na/es-mx.*|/na/disclaimer.*|/sa/pt-br.*|/sa/es-co.*|/sa/es-ar.*|/emea/en-uk.*|/apac/en-sg.*|/apac/ja-jp.*)"
         action:
           type: selectOrigin
-          originName: eds-origin
+          originName: aem65-origin
           skipCache: false
 
       - name: aem65-origin-rule-kerr
@@ -154,7 +154,7 @@ data:
               matches: ".*"
         action:
           type: selectOrigin
-          originName: eds-origin
+          originName: aem65-origin
           skipCache: false
 
     origins:
