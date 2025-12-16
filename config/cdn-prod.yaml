@@ -64,7 +64,7 @@ data:
           type: selectOrigin
           originName: eds-origin
           skipCache: false
-          
+
       - name: eds-disclaimer
         when:
           allOf:
@@ -166,7 +166,7 @@ data:
         timeout: 60
 
       - name: aem65-origin
-        domain: publish-p154883-e1640302.adobeaemcloud.com
+        domain: ingredion65prod.adobecqms.net
         forwardHost: true
         forwardCookie: true
         forwardAuthorization: false
