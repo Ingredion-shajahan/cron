@@ -166,7 +166,7 @@ data:
         timeout: 60
 
       - name: aem65-origin
-        domain: publish-p154883-e1640302.adobeaemcloud.com
+        domain: ingredion65prod.adobecqms.net
         forwardHost: true
         forwardCookie: true
         forwardAuthorization: false
@@ -178,7 +178,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: ["ingredion.com", "ingredion.us", "www.ingredion.us"]
+              in: ["ingredion.com", "ingredion.us", "www.ingredion.us","www.nationalstarch.com"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -195,7 +195,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: ["www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us"]
+              in: ["www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us","www.nationalstarch.com"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
