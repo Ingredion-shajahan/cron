@@ -119,10 +119,10 @@ data:
             - reqProperty: path
               matches: ".*"
             - reqHeader: Referer
-              doesNotMatch: "^https://.*.ingredion.com/na/en-us.*"
+              doesNotMatch: "^https://.*.ingredion.com/.*"
         action:
           type: selectOrigin
-          originName: aem65-origin
+          originName: eds-origin
           skipCache: false
 
       - name: aem65-sites-rule
@@ -152,9 +152,11 @@ data:
               doesNotMatch: "^/na/kerr.*"
             - reqProperty: path
               matches: ".*"
+            - reqHeader: Referer
+              doesNotMatch: "^https://www.kerrbyingredion.com/na/kerr/.*"
         action:
           type: selectOrigin
-          originName: aem65-origin
+          originName: eds-origin
           skipCache: false
 
     origins:
