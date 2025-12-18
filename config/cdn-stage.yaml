@@ -92,6 +92,10 @@ data:
               doesNotMatch: "^/na/kerr.*"
             - reqProperty: path
               matches: ".*"
+            - reqHeader: Referer
+              doesNotMatch:
+              - "^https://.*.ingredion.com/.*"
+              - "^https://www.kerrbyingredion.com/na/kerr/.*"
         action:
           type: selectOrigin
           originName: eds-origin
