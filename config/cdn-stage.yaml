@@ -93,7 +93,7 @@ data:
             - reqProperty: path
               matches: ".*"
             - reqHeader: Referer
-              doesNotMatch: [ "^https://.*.ingredion.com/na/en-us.*","^https://.*.ingredion.com/na/es-mx.*" ]
+              doesNotMatch: "^https://.*.ingredion.com/na/es-mx.*"
         action:
           type: selectOrigin
           originName: eds-origin
