@@ -93,9 +93,9 @@ data:
             - reqProperty: path
               matches: ".*"
             - reqHeader: Referer
-              doesNotMatch:
-              - "^https://.*.ingredion.com/.*"
-              - "^https://www.kerrbyingredion.com/na/kerr/.*"
+              doesNotMatch: "^https://.*.ingredion.com/.*"
+            - reqHeader: Referer
+              doesNotMatch: "^https://www.kerrbyingredion.com/na/kerr/.*"
         action:
           type: selectOrigin
           originName: eds-origin
