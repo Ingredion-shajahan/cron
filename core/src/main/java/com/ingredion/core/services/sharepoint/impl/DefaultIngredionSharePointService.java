@@ -266,10 +266,10 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                     Integer documentTypeId = dtMap != null ? getInteger(dtMap, "WssId") : null;
                     List<Map<String, Object>> prodList = (List<Map<String, Object>>) it.get("Product");
                     List<Integer> productIds = prodList != null ? prodList.stream().map(prod -> getInteger(prod, "WssId")).collect(Collectors.toList()) : Collections.emptyList();
-
+                    LOG.info("TECHNICAL DOCUMENt products: {}",productIds);
                     DocumentType documentType = documentTypesMap.get(documentTypeId);
                     List<Product> productsForDoc = productIds.stream().map(productsMap::get).filter(Objects::nonNull).collect(Collectors.toList());
-
+                    LOG.info("TECHNICAL DOCUMENt products 2 : {}",productsForDoc);
                     String url = "";
                     try {
                         url = it.get("EncodedAbsUrl") != null ? URLDecoder.decode((String) it.get("EncodedAbsUrl"), Charsets.UTF_8.name()) : "";
@@ -287,6 +287,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                                 productNumber = productNumber.replace("]", " ").trim();
                         }
                     }
+                    LOG.info("TECHNICAL DOCUMENt products Number : {}",productNumber);
                     return new TechnicalDocument(id, (String) it.get("LinkFilename"), getModified(it),
                             documentType, "Yes".equals(it.get("Public")), "Yes".equals(it.get("Extranet")),
                             productsForDoc, url, languageCode, productNumber);
