@@ -27,7 +27,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.ingredion.mx", "ingredion.mx", "www.ingredion.co", "ingredion.co", "www.ingredion.com.br", "ingredion.com.br", "emea.ingredion.com", "www.ingredion.com.ar", "ingredion.com.ar", "apac.ingredion.com", "www.ingredion.jp", "ingredion.jp"]
+              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us", "www.ingredion.mx", "ingredion.mx", "www.ingredion.co", "ingredion.co", "www.ingredion.com.br", "ingredion.com.br", "emea.ingredion.com", "www.ingredion.com.ar", "ingredion.com.ar", "apac.ingredion.com", "www.ingredion.jp", "ingredion.jp", "www.ingredion.cn", "ingredion.cn"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -277,6 +277,20 @@ data:
           status: 301
           location: "https://www.ingredion.com/apac/ja-jp/"
 
+      - name: redirect-root-to-apac-cn
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.cn", "ingredion.cn" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/$"
+        action:
+          type: redirect
+          status: 301
+          location: "https://www.ingredion.com/apac/sc-cn/"
+
       - name: redirect-root-to-apac-sg
         when:
           allOf:
@@ -450,6 +464,20 @@ data:
           type: redirect
           status: 301
           location: "/apac/ja-jp/"
+
+      - name: add-trailing-slash-apac-cn
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.cn", "ingredion.cn" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/apac/sc-cn$"
+        action:
+          type: redirect
+          status: 301
+          location: "/apac/sc-cn/"
 
       - name: add-trailing-slash-kerr
         when:
@@ -637,6 +665,28 @@ data:
               - op: replace
                 match: "^/apac/ja-jp/ingredient/"
                 replacement: "/apac/ja-jp/ingredient?name="
+              - op: replace
+                match: "\\.html$"
+                replacement: ""
+
+      - name: redirect-ingredient-paths-apac-cn
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.cn", "ingredion.cn" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/apac/sc-cn/ingredient/([^/]+)\\.html$"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: path
+            transform:
+              - op: replace
+                match: "^/apac/sc-cn/ingredient/"
+                replacement: "/apac/sc-cn/ingredient?name="
               - op: replace
                 match: "\\.html$"
                 replacement: ""
@@ -847,6 +897,29 @@ data:
               matches: "publish"
             - reqProperty: path
               matches: "^/apac/ja-jp/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
+        action:
+          type: redirect
+          status: 301
+          location:
+            reqProperty: url
+            transform:
+              - op: tolower
+              - op: replace
+                match: "(?<!utm)_"
+                replacement: "-"
+              - op: replace
+                match: "\\.html(?=\\?|$)"
+                replacement: ""
+
+      - name: normalize-eds-urls-apac-cn
+        when:
+          allOf:
+            - reqProperty: domain
+              in: [ "www.ingredion.com", "ingredion.com", "www.ingredion.cn", "ingredion.cn" ]
+            - reqProperty: tier
+              matches: "publish"
+            - reqProperty: path
+              matches: "^/apac/sc-cn/(?!.*media_)(?!.*\\.plain\\.html$).*([A-Z]|_|\\.html$)"
         action:
           type: redirect
           status: 301
