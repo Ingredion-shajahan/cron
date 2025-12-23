@@ -31,7 +31,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^/(na/en-us|na/es-mx|emea/en-uk|sa/pt-br|sa/es-ar|sa/es-co|apac/en-sg|apac/ja-jp)(?:$|/.*|\\.html$)"
+              matches: "^/(na/en-us|na/es-mx|emea/en-uk|sa/pt-br|sa/es-ar|sa/es-co|apac/en-sg|apac/sc-cn|apac/ja-jp)(?:$|/.*|\\.html$)"
         action:
           type: selectOrigin
           originName: eds-origin
