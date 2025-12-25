@@ -485,6 +485,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
      */
     @Override
 	public void deleteCFAsset(Resource assetResource) {
+        LOG.info("Inside deleteCFAsset method");
 		if (assetResource == null) {
 			LOG.warn("deleteAsset called with null resource");
 			return;
@@ -508,8 +509,8 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 				return;
 			} else {
 				try {
+                    LOG.info("Requesting DEACTIVATE for {}", path);
 					replicator.replicate(session, ReplicationActionType.DEACTIVATE, path);
-					LOG.info("Requested DEACTIVATE for {}", path);
 				} catch (Exception e) {
 					LOG.error("Failed to DEACTIVATE {} : {}", path, e.getMessage(), e);
 				}
@@ -521,9 +522,10 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 				LOG.warn("Resource {} not found during deletion. It may already be removed.", path);
 				return;
 			}
+            LOG.info("Resource path to be deleted: {}", resourcePath);
 			resourceResolver.delete(resourcePath);
 			resourceResolver.commit();
-			LOG.info("Deleted resource on author: {}", resourcePath);
+            LOG.info("Deleted resource on author: {}", resourcePath);
 			if (session != null) {
 				try {
 					replicator.replicate(session, ReplicationActionType.DELETE, path);
