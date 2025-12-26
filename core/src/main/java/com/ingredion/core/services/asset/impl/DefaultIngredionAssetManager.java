@@ -509,8 +509,9 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 				return;
 			} else {
 				try {
-                    LOG.info("Requesting DEACTIVATE for {}", path);
+                    LOG.info("Requesting DEACTIVATE by new logic for: {}", path);
 					replicator.replicate(session, ReplicationActionType.DEACTIVATE, path);
+					LOG.info("Deactivated path by new logic :{}", path);
 				} catch (Exception e) {
 					LOG.error("Failed to DEACTIVATE {} : {}", path, e.getMessage(), e);
 				}

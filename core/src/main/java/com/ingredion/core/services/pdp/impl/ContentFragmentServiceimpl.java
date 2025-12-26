@@ -92,8 +92,7 @@ public class ContentFragmentServiceimpl implements ContentFragmentService {
 						String newSpProductName = String.valueOf(appMap.get("productName"));
 						if (newSpProductName != null && !newSpProductName.equals(cfName)) {
 							cfoldName.setContent(newSpProductName, cfoldName.getContentType());
-							LOGGER.info("Product name updated for CF '{}': '{}' -> '{}'", fragmentName, cfName,
-									newSpProductName);
+							LOGGER.info("Product name updated for CF '{}': '{}' -> '{}'", fragmentName, (cfName == null || cfName.isBlank()) ? "<empty>" : cfName,   newSpProductName);
 						}
 					}
 				}
