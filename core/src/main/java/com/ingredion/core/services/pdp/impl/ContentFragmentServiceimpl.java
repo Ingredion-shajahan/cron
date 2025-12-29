@@ -85,6 +85,18 @@ public class ContentFragmentServiceimpl implements ContentFragmentService {
                         ? fragmentTemplate.createFragment(parentResource, fragmentName, fragmentName)
                         : cfResource.adaptTo(ContentFragment.class);
 
+                if (cfResult != null && appMap.containsKey("productName")) {
+					ContentElement cfoldName = cfResult.getElement("productName");
+					if (cfoldName != null) {
+						String cfName = cfoldName.getContent();
+						String newSpProductName = String.valueOf(appMap.get("productName"));
+						if (newSpProductName != null && !newSpProductName.equals(cfName)) {
+							cfoldName.setContent(newSpProductName, cfoldName.getContentType());
+							LOGGER.info("Product name updated for CF '{}': '{}' -> '{}'", fragmentName, (cfName == null || cfName.isBlank()) ? "<empty>" : cfName,   newSpProductName);
+						}
+					}
+				}
+
                 if(options.isForce() || status != ImportStatus.IGNORED) {
                     this.populateContentFragment(resolver, cfResult, fragmentTemplate, appMap);
                 }
