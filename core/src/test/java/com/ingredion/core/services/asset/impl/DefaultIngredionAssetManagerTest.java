@@ -664,4 +664,4 @@ class DefaultIngredionAssetManagerTest {
 		assertEquals(resourceResolverFactory, assetManager.getResourceResolverFactory());
 	}
 }
-}
+
