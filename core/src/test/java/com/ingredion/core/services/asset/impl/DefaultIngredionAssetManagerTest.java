@@ -17,9 +17,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import com.day.cq.replication.ReplicationActionType;
+import com.day.cq.replication.Replicator;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import java.util.*;
@@ -566,4 +571,97 @@ class DefaultIngredionAssetManagerTest {
         // Verify
         verify(resourceResolver).close();
     }
+
+    @Test
+	void testFindAllAssets() {
+
+		// mock folder
+		Resource folder = Mockito.mock(Resource.class);
+
+		Resource asset1 = Mockito.mock(Resource.class);
+		Mockito.when(asset1.getResourceType()).thenReturn("dam:Asset");
+
+		Resource asset2 = Mockito.mock(Resource.class);
+		Mockito.when(asset2.getResourceType()).thenReturn("cq:Page");
+
+		Resource asset3 = Mockito.mock(Resource.class);
+		Mockito.when(asset3.getResourceType()).thenReturn("dam:Asset");
+
+		Mockito.when(folder.getChildren()).thenReturn(Arrays.asList(asset1, asset2, asset3));
+
+		DefaultIngredionAssetManager assetManager = new DefaultIngredionAssetManager() {
+			@Override
+			public List findAllAssetFolders(String parentPath) {
+				return Collections.singletonList(folder);
+			}
+		};
+
+		// execute
+		List result = assetManager.findAllAssets("/content/dam/test");
+
+		// verify
+		assertEquals(2, result.size());
+	}
+
+	private ValueMap invokeGetMetadataProperties(DefaultIngredionAssetManager sut, Asset asset) throws Exception {
+		Method m = sut.getClass().getDeclaredMethod("getMetadataProperties", Asset.class);
+		m.setAccessible(true);
+		return (ValueMap) m.invoke(sut, asset);
+	}
+
+	@Test
+	void testNullAssetReturnsEmpty() throws Exception {
+		DefaultIngredionAssetManager sut = new DefaultIngredionAssetManager();
+		ValueMap result = invokeGetMetadataProperties(sut, null);
+		assertSame(ValueMap.EMPTY, result);
+	}
+
+	@Test
+	void testPathhReturnsValueMap() throws Exception {
+		DefaultIngredionAssetManager sut = new DefaultIngredionAssetManager();
+
+		Asset asset = mock(Asset.class);
+		Resource assetResource = mock(Resource.class);
+		Resource metadataResource = mock(Resource.class);
+		ValueMap vm = mock(ValueMap.class);
+
+		when(asset.adaptTo(Resource.class)).thenReturn(assetResource);
+		when(assetResource.getChild("jcr:content/metadata")).thenReturn(metadataResource);
+
+		try (var mockedStatic = mockStatic(ResourceUtil.class)) {
+			mockedStatic.when(() -> ResourceUtil.getValueMap(metadataResource)).thenReturn(vm);
+			ValueMap result = invokeGetMetadataProperties(sut, asset);
+			assertSame(vm, result);
+		}
+	}
+
+	@Test
+	void testResourceResolver() {
+		assetManager.getResourceResolver();
+		assertEquals(resourceResolver, assetManager.getResourceResolver());
+	}
+
+	@Test
+	void testQueryBuilder() {
+		assetManager.getQueryBuilder();
+		assertEquals(queryBuilder, assetManager.getQueryBuilder());
+	}
+
+	@Test
+	void testResource() {
+		assetManager.getResource();
+		assertEquals(resource, assetManager.getResource());
+	}
+
+	@Test
+	void testSearchResults() {
+		assetManager.getSearchResult();
+	}
+
+	@Test
+	void testResourceResolverFactory() {
+		assetManager.getResourceResolverFactory();
+		assertEquals(resourceResolverFactory, assetManager.getResourceResolverFactory());
+	}
+}
 }
