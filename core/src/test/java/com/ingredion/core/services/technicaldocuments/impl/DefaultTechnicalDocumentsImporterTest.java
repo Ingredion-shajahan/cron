@@ -338,29 +338,39 @@ class DefaultTechnicalDocumentsImporterTest {
 
     @Test
     void testDeleteTechnicalDocuments() {
-        // Given
+
         List<TechnicalDocument> technicalDocuments = new ArrayList<>();
         technicalDocuments.add(technicalDocument);
         when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
         when(sharePointService.getRegion()).thenReturn(region);
+
         
-        // Setup asset manager mocks for this test
         when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
         when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+
         
-        // Mock existing assets that should be deleted
+        Resource assetResource = mock(Resource.class);
+        lenient().when(assetResource.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region/Old Document.pdf");
+
+      
         TechnicalDocumentAsset assetToDelete = mock(TechnicalDocumentAsset.class);
         lenient().when(assetToDelete.getName()).thenReturn("Old Document.pdf");
         when(assetToDelete.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region/Old Document.pdf");
-      //  when(assetToDelete.adaptTo(Resource.class)).thenReturn(assetResource);
-        
+        when(assetToDelete.adaptTo(Resource.class)).thenReturn(assetResource); // <-- IMPORTANT
+
         List<TechnicalDocumentAsset> existingAssets = new ArrayList<>();
         existingAssets.add(assetToDelete);
         when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(existingAssets);
         when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+
         
-        // Mock createOrUpdateAsset to return an asset
-        when(assetManager.createOrUpdateAsset(eq(regionFolder), eq("Test Document.pdf"), eq("http://example.com/test-document.pdf"), anyMap(), anyInt(), eq("technicalDocuments")))
+        when(assetManager.createOrUpdateAsset(
+                eq(regionFolder),
+                eq("Test Document.pdf"),
+                eq("http://example.com/test-document.pdf"),
+                anyMap(),
+                anyInt(),
+                eq("technicalDocuments")))
             .thenReturn(asset);
 
         // When
@@ -368,17 +378,21 @@ class DefaultTechnicalDocumentsImporterTest {
 
         // Then
         assertNotNull(results);
-        // We expect 2 results: 1 created + 1 deleted
+        // Expect 2 results: 1 created + 1 deleted
         assertEquals(2, results.size());
-        
+
         // Find the delete result
         Optional<ImporterResult> deleteResult = results.stream()
                 .filter(r -> r.getStatus() == ImportStatus.DELETED)
                 .findFirst();
-        
+
         assertTrue(deleteResult.isPresent());
         assertEquals("Old Document.pdf", deleteResult.get().getTitle());
-       // verify(assetManager).deleteAsset(assetResource);
+
+        // Verify deletion was invoked with the Resource
+        verify(assetManager).deleteAsset(assetResource);
+
+        // Optional: commit called at least once
         verify(assetManager, atLeastOnce()).commit();
     }
 

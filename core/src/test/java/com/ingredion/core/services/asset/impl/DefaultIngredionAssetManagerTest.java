@@ -75,6 +75,14 @@ class DefaultIngredionAssetManagerTest {
 
 	@Mock
 	private Replicator replicator;
+	
+	@Mock
+    private Resource assetResource;
+	
+	@Mock
+    private Resource resourcePath;
+	
+	private static final String ASSET_PATH = "/content/dam/sample.pdf";
 
 	@BeforeEach
 	void setUp() throws LoginException {
@@ -84,6 +92,7 @@ class DefaultIngredionAssetManagerTest {
 		// Use lenient() to avoid "unnecessary stubbing" errors
 		lenient().when(resourceResolverFactory.getServiceResourceResolver(param)).thenReturn(resourceResolver);
 		lenient().when(resourceResolver.adaptTo(Session.class)).thenReturn(session);
+		lenient().when(resource.getPath()).thenReturn(ASSET_PATH);
 
 		// Manually call activate since @InjectMocks doesn't trigger lifecycle methods
 		assetManager.activate();
@@ -272,47 +281,28 @@ class DefaultIngredionAssetManagerTest {
 	}
 
 	@Test
-	void testDeleteAsset() throws PersistenceException {
-		// Setup
-		Resource assetResource = mock(Resource.class);
-		lenient().when(assetResource.getPath()).thenReturn("/content/dam/test/asset.pdf");
+    public void testDeleteAsset_NullResource() {
+		assetManager.deleteAsset(null);
+        verifyNoInteractions(resourceResolver, replicator);
+    }
 
-		// Execute
-		assetManager.deleteAsset(assetResource);
+    @Test
+    public void testDeleteAsset() throws Exception {
+    	String ASSET_PATH = "/content/dam/sample.pdf";
 
-		// Verify
-		verify(resourceResolver).delete(assetResource);
-		verify(resourceResolver).commit();
-	}
+        when(resourceResolver.isLive()).thenReturn(true);
+        when(assetResource.getPath()).thenReturn(ASSET_PATH);
+        when(resourceResolver.adaptTo(Session.class)).thenReturn(session);
+        when(resourceResolver.getResource(ASSET_PATH)).thenReturn(resourcePath);
 
-	@Test
-	void testdeleteProductAsset() throws PersistenceException {
-		// Setup
-		Resource assetResource = mock(Resource.class);
-		lenient().when(assetResource.getPath()).thenReturn("/content/dam/test/asset.pdf");
-		lenient().when(resourceResolver.adaptTo(Session.class)).thenReturn(session);
-		// Execute
-		assetManager.deleteAsset(assetResource);
+        assetManager.deleteAsset(assetResource);
 
-		// Verify
-		verify(resourceResolver).delete(assetResource);
-		verify(resourceResolver).commit();
-	}
-
-	@Test
-	void testDeleteAsset_HandlesException() throws PersistenceException {
-		// Setup
-		Resource assetResource = mock(Resource.class);
-		lenient().when(assetResource.getPath()).thenReturn("/content/dam/test/asset.pdf");
-		doThrow(new PersistenceException("Test exception")).when(resourceResolver).delete(assetResource);
-
-		// Execute - should not throw exception
-		assetManager.deleteAsset(assetResource);
-
-		// Verify
-		verify(resourceResolver).delete(assetResource);
-		verify(resourceResolver, never()).commit();
-	}
+        verify(replicator).replicate(session, ReplicationActionType.DEACTIVATE, ASSET_PATH);
+        verify(resourceResolver).delete(resourcePath);
+        verify(resourceResolver).commit();
+        verify(replicator).replicate(session, ReplicationActionType.DELETE, ASSET_PATH);
+    }
+    
 
 	@Test
 	void testCommit() throws PersistenceException {
