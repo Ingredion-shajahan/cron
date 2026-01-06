@@ -3,6 +3,8 @@ package com.ingredion.core.services.asset.impl;
 import com.day.cq.commons.jcr.JcrUtil;
 import com.day.cq.dam.api.Asset;
 import com.day.cq.dam.commons.util.DamUtil;
+import com.day.cq.replication.ReplicationActionType;
+import com.day.cq.replication.Replicator;
 import com.day.cq.search.Predicate;
 import com.day.cq.search.PredicateGroup;
 import com.day.cq.search.Query;
@@ -67,6 +69,9 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
     @Reference
     private transient ProductManager productPageManager;
+    
+    @Reference
+    private Replicator replicator;
 
     @Override
     public Resource getAssetFolder(String parentPath, String name) {
@@ -471,20 +476,79 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
         return sdsAssetList;
     }
+    
     @Override
-    public void deleteAsset(Resource assetResource) {
-        resourceResolver.refresh();
-        try {
-            resourceResolver.delete(assetResource);
-            resourceResolver.commit();
-        } catch (PersistenceException e) {
-            LOG.error("Failed to delete asset at path '{}': {}",
-                    assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
-        } catch (Exception e) {
-            LOG.error("Unexpected error when deleting asset at path '{}': {}",
-                    assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
-        }
-    }
+	public void deleteAsset(Resource assetResource) {
+        LOG.info("Inside deleteCFAsset method");
+		if (assetResource == null) {
+			LOG.warn("deleteAsset called with null resource");
+			return;
+		}
+ 
+		if (resourceResolver == null || !resourceResolver.isLive()) {
+			LOG.error("RESOURCE RESOLVER is null or not live");
+			return;
+		}
+		if(replicator == null) {
+			LOG.error("Replicator service is null - cannot perform replication");
+			return;
+		}
+ 
+		final String path = assetResource.getPath();
+		try {
+			Session session = resourceResolver.adaptTo(Session.class);
+			if (session == null) {
+				LOG.error("Session is null - cannot perform replication for {}", path);
+				return;
+			} else {
+				try {
+                    LOG.info("Requesting DEACTIVATE by new logic for: {}", path);
+					replicator.replicate(session, ReplicationActionType.DEACTIVATE, path);
+					LOG.info("Deactivated path by new logic :{}", path);
+				} catch (Exception e) {
+					LOG.error("Failed to DEACTIVATE {} : {}", path, e.getMessage(), e);
+				}
+			}
+			// 2) Delete from author
+			resourceResolver.refresh();
+			Resource resourcePath = resourceResolver.getResource(path);
+			if (resourcePath == null) {
+				LOG.warn("Resource {} not found during deletion. It may already be removed.", path);
+				return;
+			}
+            LOG.info("Resource path to be deleted: {}", resourcePath);
+			resourceResolver.delete(resourcePath);
+			resourceResolver.commit();
+            LOG.info("Deleted resource on author: {}", resourcePath);
+			if (session != null) {
+				try {
+					replicator.replicate(session, ReplicationActionType.DELETE, path);
+					LOG.info("Requested DELETE replication for {}", path);
+				} catch (Exception e) {
+					LOG.warn("DELETE replication failed for {} : {}", path, e.getMessage(), e);
+				}
+			}
+ 
+		} catch (PersistenceException e) {
+			LOG.error("Failed to delete asset at '{}': {}", path, e.getMessage(), e);
+ 
+		} catch (Exception e) {
+			LOG.error("Unexpected error when deleting asset '{}': {}", path, e.getMessage(), e);
+ 
+		}
+ 
+	}
+    
+	/*
+	 * @Override public void deleteAsset(Resource assetResource) {
+	 * resourceResolver.refresh(); try { resourceResolver.delete(assetResource);
+	 * resourceResolver.commit(); } catch (PersistenceException e) {
+	 * LOG.error("Failed to delete asset at path '{}': {}", assetResource != null ?
+	 * assetResource.getPath() : "null", e.getMessage(), e); } catch (Exception e) {
+	 * LOG.error("Unexpected error when deleting asset at path '{}': {}",
+	 * assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
+	 * } }
+	 */
 
     @Override
     public void commit() {

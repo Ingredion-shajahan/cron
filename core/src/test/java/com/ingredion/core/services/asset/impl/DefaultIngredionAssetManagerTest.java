@@ -64,9 +64,18 @@ class DefaultIngredionAssetManagerTest {
     private JobManager jobManager;
     @Mock
     private Resource resource;
+    
+    @Mock
+    private Resource resourcePath;
 
     @Mock
     private ProductManager productManager;
+    
+    @Mock
+	private Replicator replicator;
+    
+	@Mock
+    private Resource assetResource;
 
     @Mock
     private Session session;
@@ -274,32 +283,26 @@ class DefaultIngredionAssetManagerTest {
     }
 
     @Test
-    void testDeleteAsset() throws PersistenceException {
-        // Setup
-        Resource assetResource = mock(Resource.class);
-        lenient().when(assetResource.getPath()).thenReturn("/content/dam/test/asset.pdf");
-        
-        // Execute
-        assetManager.deleteAsset(assetResource);
-        
-        // Verify
-        verify(resourceResolver).delete(assetResource);
-        verify(resourceResolver).commit();
+    public void testDeleteAsset_NullResource() {
+		assetManager.deleteAsset(null);
+        verifyNoInteractions(resourceResolver, replicator);
     }
 
     @Test
-    void testDeleteAsset_HandlesException() throws PersistenceException {
-        // Setup
-        Resource assetResource = mock(Resource.class);
-        lenient().when(assetResource.getPath()).thenReturn("/content/dam/test/asset.pdf");
-        doThrow(new PersistenceException("Test exception")).when(resourceResolver).delete(assetResource);
-        
-        // Execute - should not throw exception
+    public void testDeleteAsset() throws Exception {
+    	String ASSET_PATH = "/content/dam/sample.pdf";
+
+        when(resourceResolver.isLive()).thenReturn(true);
+        when(assetResource.getPath()).thenReturn(ASSET_PATH);
+        when(resourceResolver.adaptTo(Session.class)).thenReturn(session);
+        when(resourceResolver.getResource(ASSET_PATH)).thenReturn(resourcePath);
+
         assetManager.deleteAsset(assetResource);
-        
-        // Verify
-        verify(resourceResolver).delete(assetResource);
-        verify(resourceResolver, never()).commit();
+
+        verify(replicator).replicate(session, ReplicationActionType.DEACTIVATE, ASSET_PATH);
+        verify(resourceResolver).delete(resourcePath);
+        verify(resourceResolver).commit();
+        verify(replicator).replicate(session, ReplicationActionType.DELETE, ASSET_PATH);
     }
 
     @Test
