@@ -495,12 +495,14 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 		}
  
 		final String path = assetResource.getPath();
+		LOG.info("Path to be upblished by new logic : {}", path);
 		try {
 			Session session = resourceResolver.adaptTo(Session.class);
 			if (session == null) {
 				LOG.error("Session is null - cannot perform replication for {}", path);
 				return;
 			} else {
+				LOG.info("deleteAsset: session userId  {}", session.getUserID());
 				try {
                     LOG.info("Requesting DEACTIVATE by new logic for: {}", path);
 					replicator.replicate(session, ReplicationActionType.DEACTIVATE, path);
@@ -511,6 +513,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 			}
 			// 2) Delete from author
 			resourceResolver.refresh();
+			LOG.info("Path to be sent to author to delete by new logic : {}", path);
 			Resource resourcePath = resourceResolver.getResource(path);
 			if (resourcePath == null) {
 				LOG.warn("Resource {} not found during deletion. It may already be removed.", path);
