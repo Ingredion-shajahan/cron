@@ -48,4 +48,6 @@ public interface IngredionAssetManager {
      * Revert all pending changes.
      */
     public abstract void revert();
+
+	boolean deleteAssetPublish(Resource assetResource);
 }

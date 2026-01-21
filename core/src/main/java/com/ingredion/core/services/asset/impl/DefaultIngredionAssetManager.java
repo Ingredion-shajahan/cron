@@ -3,6 +3,9 @@ package com.ingredion.core.services.asset.impl;
 import com.day.cq.commons.jcr.JcrUtil;
 import com.day.cq.dam.api.Asset;
 import com.day.cq.dam.commons.util.DamUtil;
+import com.day.cq.replication.ReplicationActionType;
+import com.day.cq.replication.ReplicationException;
+import com.day.cq.replication.Replicator;
 import com.day.cq.search.Predicate;
 import com.day.cq.search.PredicateGroup;
 import com.day.cq.search.Query;
@@ -67,6 +70,9 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
 
     @Reference
     private transient ProductManager productPageManager;
+    
+    @Reference
+    private Replicator replicator;
 
     @Override
     public Resource getAssetFolder(String parentPath, String name) {
@@ -485,7 +491,28 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
                     assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
         }
     }
-
+// replication
+    
+    @Override
+    public boolean deleteAssetPublish(Resource assetResource) {
+        resourceResolver.refresh();
+        Session session = resourceResolver.adaptTo(Session.class);
+        try {
+        	LOG.info("pre deleteAssetPublish: {}", assetResource.getPath());
+        	replicator.replicate(session, ReplicationActionType.DEACTIVATE, assetResource.getPath());
+        	LOG.info("post deleteAssetPublish: {}", assetResource.getPath());
+        } catch (ReplicationException e) {
+            LOG.error("Failed to delete asset at path '{}': {}",
+                    assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
+            return false;
+        } catch (Exception e) {
+            LOG.error("Unexpected error when deleting asset at path '{}': {}",
+                    assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
+            return false;
+        }
+        return true;
+    }
+    // over
     @Override
     public void commit() {
         LOG.info("committing resolver");
