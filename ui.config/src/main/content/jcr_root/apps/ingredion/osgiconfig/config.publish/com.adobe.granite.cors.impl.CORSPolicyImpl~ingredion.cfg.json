@@ -4,12 +4,14 @@
     "HEAD",
     "POST",
     "DELETE",
+	"OPTIONS",
     "PUT"
   ],
   "alloworigin":[
     "http://localhost:3000",
     "https://main--ingredion--aemsites.aem.live",
-    "https://main--ingredion--aemsites.aem.page"
+    "https://main--ingredion--aemsites.aem.page",
+	"https://ingredion.sharepoint.com"
   ],
   "allowedpaths":[
     ".*"
