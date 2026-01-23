@@ -267,7 +267,16 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                         if (!names.contains(asset.getName())) {
                             LOG.info("deleting technical document = {} asset name is {} ", asset.getPath(), asset.getName());
                             results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
-                            assetManager.deleteAsset(asset.adaptTo(Resource.class));
+                            
+                            if(assetManager.deleteAssetPublish(asset.adaptTo(Resource.class))) {
+                            	LOG.info("pre-technical deleteAsset: {} ", asset.adaptTo(Resource.class).getPath());
+                            	assetManager.deleteAsset(asset.adaptTo(Resource.class));
+                            	LOG.info("post-technical deleteAsset: {}", asset.adaptTo(Resource.class).getPath());
+                            }else {
+                            	LOG.info("no deleteAsset", asset.adaptTo(Resource.class).getPath());
+                            }
+                            
+                            
                         } else {
                             String assetName = asset.getName();
                             if (assetName != null && (assetName.toUpperCase().contains("SDS") || assetName.toUpperCase().contains("MSDS"))) {

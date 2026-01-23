@@ -175,7 +175,14 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             if (!sharepointIds.isEmpty() && (!sharepointIds.contains(id) || (cqModel != null && !cqModel.equals(modelPath)))) {
                 results.add(new ImporterResult(cfId, id, ImportStatus.DELETED));
                 LOG.info("CF with ID {} NOT found in SharePoint IDs (marked for deletion).", cfId);
-                assetManager.deleteAsset(cfResource);
+                if(assetManager.deleteAssetPublish(cfResource)) {
+                	LOG.info("pre-product deleteAsset: {} ", cfId);
+                	assetManager.deleteAsset(cfResource);
+                	LOG.info("post-product deleteAsset: {}", cfId);
+                }else {
+                	LOG.info("no deleteAsset", cfId);
+                }
+                
             }else {
                 LOG.info("CF with ID '{}' exists in SharePoint IDs and model matches (no action taken).", cfId);
             }
