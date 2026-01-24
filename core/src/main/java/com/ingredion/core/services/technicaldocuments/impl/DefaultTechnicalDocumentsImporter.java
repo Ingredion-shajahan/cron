@@ -239,7 +239,9 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     .map(td -> td.getTitle().replaceAll(IngredionImporterConstants.NON_VALID_CHARS, " "))
                     .collect(Collectors.toSet());
             LOG.info(" Sharepoint File Names: {}", names);
-
+            Set<Integer> ids = technicalDocuments.stream()
+            		.map(td -> td.getId())
+            		.collect(Collectors.toSet());
             Set<String> allDocIds = sharePointServices.stream()
                     .flatMap(sps -> sps.getTechnicalDocuments().stream())
                     .map(techDoc -> techDoc.getId().toString())
@@ -264,7 +266,8 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
                 assetManager.getTechnicalDocumentAssets(region).forEach(asset -> {
                     try {
-                        if (!names.contains(asset.getName())) {
+                    		LOG.info("no delete: {} ", asset.getId().toString());
+                        if (!ids.contains(asset.getId())) {
                             LOG.info("deleting technical document = {} asset name is {} ", asset.getPath(), asset.getName());
                             results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
                             
