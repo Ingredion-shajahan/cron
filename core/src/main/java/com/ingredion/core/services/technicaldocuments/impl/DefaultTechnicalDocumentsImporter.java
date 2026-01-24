@@ -102,7 +102,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
     private ImporterResult importTechnicalDocument(IngredionSharePointService sharePointService, Region region,
                                                    TechnicalDocument technicalDocument, boolean force) {
-    	LOG.info("INSIDE IMPORTING TECHNICAL DOCUMENT METHOD: {}");
+    	LOG.info("INSIDE IMPORTING TECHNICAL DOCUMENT METHODS: {}");
     	LOG.info("Region: {}", region);
     	LOG.info("TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {}",technicalDocument);
         Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);
