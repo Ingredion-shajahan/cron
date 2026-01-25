@@ -526,4 +526,63 @@ class DefaultTechnicalDocumentsImporterTest {
             fail("Exception accessing sharePointServices field: " + e.getMessage());
         }
     }
+
+    @Test
+    void testImportWithForceOptionDisabled() {
+        // Given - force option is false (default)
+        ImporterOptions disableForceOptions = new ImporterOptions();
+        disableForceOptions.setForce(false);
+        
+        lenient().when(sharePointService.getTechnicalDocuments()).thenReturn(Collections.emptyList());
+        lenient().when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(disableForceOptions);
+
+        // Then
+        assertNotNull(results);
+        verify(assetManager, atLeastOnce()).commit();
+    }
+
+    @Test
+    void testImportWithSdsDisabled() {
+        // Given - SDS import disabled
+        ImporterOptions sdsDisabledOptions = new ImporterOptions();
+        sdsDisabledOptions.setSds(false);
+        sdsDisabledOptions.setTechnicalDocuments(true);
+        
+        lenient().when(sharePointService.getTechnicalDocuments()).thenReturn(Collections.emptyList());
+        lenient().when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(sdsDisabledOptions);
+
+        // Then
+        assertNotNull(results);
+        verify(assetManager, atLeastOnce()).commit();
+    }
+
+    @Test
+    void testImportWithTechnicalDocumentsDisabled() {
+        // Given - Technical documents import disabled
+        ImporterOptions techDocsDisabledOptions = new ImporterOptions();
+        techDocsDisabledOptions.setTechnicalDocuments(false);
+        techDocsDisabledOptions.setSds(true);
+        
+        lenient().when(sharePointService.getTechnicalDocuments()).thenReturn(Collections.emptyList());
+        lenient().when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(techDocsDisabledOptions);
+
+        // Then
+        assertNotNull(results);
+        verify(assetManager, atLeastOnce()).commit();
+    }
 }
