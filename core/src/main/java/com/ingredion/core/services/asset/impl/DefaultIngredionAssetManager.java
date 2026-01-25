@@ -195,7 +195,6 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         return technicalDocumentAssets;
     }
     
-
     @Override
     public Map<Integer , TechnicalDocumentAsset> getTechnicalDocumentAssetsCon(Region region) {
         resourceResolver.refresh();

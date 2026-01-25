@@ -103,20 +103,19 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
     private ImporterResult importTechnicalDocument(IngredionSharePointService sharePointService, Region region,
                                                    TechnicalDocument technicalDocument, boolean force) {
-    	LOG.info("INSIDE IMPORTING TECHNICAL DOCUMENT METHODS: {}");
+    	LOG.info("INSIDE IMPORTING TECHNICAL DOCUMENT METHOD: {}");
     	LOG.info("Region: {}", region);
     	LOG.info("TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {}",technicalDocument);
         Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);
         DefaultIngredionAssetManager asset= new DefaultIngredionAssetManager();
-                
+        
         Map<Integer , TechnicalDocumentAsset> aemTechnicalDocuments= asset.getTechnicalDocumentAssetsCon(region);
         Integer spId = technicalDocument.getId();
-        LOG.info("the spID {}",spId);
-        TechnicalDocumentAsset tdasset = null;
         LOG.info("region folder {}",regionFolder.getPath());
         String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
         LOG.info("Name after replacing NON_VALID_CHARS :{}",name);
         Resource assetResource = null;
+        TechnicalDocumentAsset tdasset = null;
         String docType = String.valueOf(technicalDocument.getDocumentType());
         String docName = name.toUpperCase();
         ImportStatus status;
@@ -176,9 +175,11 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
         } else {
             // Technical Document Handling
-        	LOG.info("Inside Technical document block");
+        	LOG.info("Inside Technical document block ");
             assetResource = regionFolder.getChild(name);
             tdasset = aemTechnicalDocuments.get(spId);
+            LOG.info("sharepoint sp id {} ",spId);
+            LOG.info("aem id {} and the path {}", tdasset.getId(),tdasset.getName());
             LOG.info("Asset Resource: {}",assetResource);
             if (tdasset != null) {
                 if (force) {
@@ -187,11 +188,10 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     LOG.info("Enum Status: {}",status);
                     LOG.info("Force updating existing technical document: {}", assetResource.getPath());
                 } else {
-                    //Calendar lastModified = getAssetLastModified(assetResource);
-                	LOG.info("sharepoint sp id {} ",spId);
-                    LOG.info("aem id {} and the path {}", tdasset.getId(),tdasset.getName());
-                	Calendar lastModified = Calendar.getInstance();
-                	lastModified.setTimeInMillis(tdasset.getLastModified());
+
+                    Calendar lastModified = Calendar.getInstance();
+                    lastModified.setTimeInMillis(tdasset.getLastModified());
+                    
                     LOG.info("Last Modified Date from method: {}",lastModified);
                     status = technicalDocument.getModified().after(lastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
                     LOG.info("status of document to be: {}",status);
@@ -250,13 +250,15 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
             Set<String> names = technicalDocuments.stream()
                     .map(td -> td.getTitle().replaceAll(IngredionImporterConstants.NON_VALID_CHARS, " "))
                     .collect(Collectors.toSet());
-            LOG.info(" Sharepoint File Names: {}", names);
             Set<Integer> ids = technicalDocuments.stream()
-            		.map(td -> td.getId())
-            		.collect(Collectors.toSet());
+                    .map(td -> td.getId())
+                    .collect(Collectors.toSet());
+            LOG.info(" Sharepoint File Names: {}", names);
+
             Set<String> allDocIds = sharePointServices.stream()
                     .flatMap(sps -> sps.getTechnicalDocuments().stream())
                     .map(techDoc -> techDoc.getId().toString())
+                    
                     .collect(Collectors.toSet());
             LOG.info(" Sharepoint File DocIds: {}", allDocIds);
             if(!names.isEmpty() && !allDocIds.isEmpty()) {
@@ -278,7 +280,6 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
                 assetManager.getTechnicalDocumentAssets(region).forEach(asset -> {
                     try {
-                    		LOG.info("no delete: {} ", asset.getId().toString());
                         if (!ids.contains(asset.getId())) {
                             LOG.info("deleting technical document = {} asset name is {} ", asset.getPath(), asset.getName());
                             results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
