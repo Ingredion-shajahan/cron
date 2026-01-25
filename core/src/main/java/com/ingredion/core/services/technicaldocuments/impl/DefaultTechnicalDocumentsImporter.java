@@ -188,13 +188,13 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     //Calendar lastModified = getAssetLastModified(assetResource);
                 	LOG.info("sharepoint sp id {} ",spId);
                     LOG.info("aem id {} and the path {}", tdasset.getId(),tdasset.getName());
-                	Calendar lastModified = Calendar.getInstance();
-                	lastModified.setTimeInMillis(tdasset.getLastModified());
-                    LOG.info("Last Modified Date from method: {}",lastModified);
-                    status = technicalDocument.getModified().after(lastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
+                	Long AEMlastModified = tdasset.getLastModified();
+                	Long SPlastModified = technicalDocument.getModified().getTimeInMillis();
+                    LOG.info("Last Modified Date from method: {}",AEMlastModified);
+                    status = (SPlastModified > AEMlastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
                     LOG.info("status of document to be: {}",status);
-                    LOG.info("LAST MODIFIED DATE OF  AEM {}",lastModified);
-                    LOG.info("LAST MODIFIED DATE OF SHAREPOINT {}",technicalDocument.getModified());
+                    LOG.info("LAST MODIFIED DATE OF  AEMs {}",AEMlastModified);
+                    LOG.info("LAST MODIFIED DATE OF SHAREPOINTs {}",technicalDocument.getModified());
                     if (status == ImportStatus.UPDATED) {
                         LOG.info("Updating existing technical document: {}", assetResource.getPath());
                     } else {
