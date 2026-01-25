@@ -145,10 +145,12 @@ class DefaultTechnicalDocumentsImporterTest {
         when(sharePointService.getRegion()).thenReturn(region);
         when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
         when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(Collections.emptyMap());
         
         // Setup asset manager mocks for this test
         when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
         when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        when(regionFolder.getChild("Test Document.pdf")).thenReturn(null);
         
         // Mock createOrUpdateAsset to return an asset
         when(assetManager.createOrUpdateAsset(eq(regionFolder), eq("Test Document.pdf"), eq("http://example.com/test-document.pdf"), anyMap(), anyInt(), eq("technicalDocuments")))
@@ -220,32 +222,16 @@ class DefaultTechnicalDocumentsImporterTest {
         when(sharePointService.getRegion()).thenReturn(region);
         when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
         when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(Collections.emptyMap());
         
         // Setup asset manager mocks for this test
         when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
         when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        when(regionFolder.getChild("Test Document.pdf")).thenReturn(null);
         
-        // Mock createOrUpdateAsset to return an asset and set up the result to have UPDATED status
+        // Mock createOrUpdateAsset to return an asset
         when(assetManager.createOrUpdateAsset(eq(regionFolder), eq("Test Document.pdf"), eq("http://example.com/test-document.pdf"), anyMap(), anyInt(), eq("technicalDocuments")))
-            .thenAnswer(invocation -> {
-                // This will be executed when the method is called during the test
-                // We can use this to modify the results list that will be returned by importTechnicalDocuments
-                try {
-                    // Get the results field from the importer
-                    Field resultsField = DefaultTechnicalDocumentsImporter.class.getDeclaredField("results");
-                    resultsField.setAccessible(true);
-                    
-                    // Get the current results list
-                    List<ImporterResult> currentResults = (List<ImporterResult>) resultsField.get(importer);
-                    
-                    // Clear the list and add our custom result with UPDATED status
-                    currentResults.clear();
-                    currentResults.add(new ImporterResult(regionFolder.getPath() + "/Test Document.pdf", "Test Document.pdf", ImportStatus.UPDATED));
-                } catch (Exception e) {
-                    // Ignore exceptions
-                }
-                return asset;
-            });
+            .thenReturn(asset);
 
         // When
         List<ImporterResult> results = importer.importTechnicalDocuments(options);
@@ -268,32 +254,16 @@ class DefaultTechnicalDocumentsImporterTest {
         when(sharePointService.getRegion()).thenReturn(region);
         when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
         when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(Collections.emptyMap());
         
         // Setup asset manager mocks for this test
         when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
         when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        when(regionFolder.getChild("Test Document.pdf")).thenReturn(null);
         
-        // Mock createOrUpdateAsset to return an asset and set up the result to have UPDATED status
+        // Mock createOrUpdateAsset to return an asset
         when(assetManager.createOrUpdateAsset(eq(regionFolder), eq("Test Document.pdf"), eq("http://example.com/test-document.pdf"), anyMap(), anyInt(), eq("technicalDocuments")))
-            .thenAnswer(invocation -> {
-                // This will be executed when the method is called during the test
-                // We can use this to modify the results list that will be returned by importTechnicalDocuments
-                try {
-                    // Get the results field from the importer
-                    Field resultsField = DefaultTechnicalDocumentsImporter.class.getDeclaredField("results");
-                    resultsField.setAccessible(true);
-                    
-                    // Get the current results list
-                    List<ImporterResult> currentResults = (List<ImporterResult>) resultsField.get(importer);
-                    
-                    // Clear the list and add our custom result with UPDATED status
-                    currentResults.clear();
-                    currentResults.add(new ImporterResult(regionFolder.getPath() + "/Test Document.pdf", "Test Document.pdf", ImportStatus.UPDATED));
-                } catch (Exception e) {
-                    // Ignore exceptions
-                }
-                return asset;
-            });
+            .thenReturn(asset);
 
         // When
         List<ImporterResult> results = importer.importTechnicalDocuments(options);
@@ -317,10 +287,12 @@ class DefaultTechnicalDocumentsImporterTest {
         when(sharePointService.getRegion()).thenReturn(region);
         when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
         when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(Collections.emptyMap());
         
         // Setup asset manager mocks for this test
         when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
         when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        when(regionFolder.getChild("Test Document.pdf")).thenReturn(null);
         
         // Mock createOrUpdateAsset to return an asset
         when(assetManager.createOrUpdateAsset(eq(regionFolder), eq("Test Document.pdf"), eq("http://example.com/test-document.pdf"), anyMap(), anyInt(), eq("technicalDocuments")))
@@ -343,10 +315,12 @@ class DefaultTechnicalDocumentsImporterTest {
         technicalDocuments.add(technicalDocument);
         when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
         when(sharePointService.getRegion()).thenReturn(region);
+        when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(Collections.emptyMap());
         
         // Setup asset manager mocks for this test
         when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
         when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        when(regionFolder.getChild("Test Document.pdf")).thenReturn(null);
         
         // Mock existing assets that should be deleted
         TechnicalDocumentAsset assetToDelete = mock(TechnicalDocumentAsset.class);
