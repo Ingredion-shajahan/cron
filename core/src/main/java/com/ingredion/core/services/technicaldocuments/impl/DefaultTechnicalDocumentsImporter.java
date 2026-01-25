@@ -2,7 +2,7 @@ package com.ingredion.core.services.technicaldocuments.impl;
 
 import com.adobe.xfa.ut.StringUtils;
 import com.ingredion.core.services.asset.IngredionAssetManager;
-import com.ingredion.core.services.asset.impl.DefaultIngredionAssetManager;
+
 import com.ingredion.core.services.constants.IngredionImporterConstants;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.options.ImporterOptions;
@@ -10,7 +10,6 @@ import com.ingredion.core.services.result.ImporterResult;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.services.taxonomy.models.TechnicalDocument;
-import com.ingredion.core.services.taxonomy.models.TechnicalDocumentAsset;
 import com.ingredion.core.services.technicaldocuments.TechnicalDocumentsImporter;
 import org.apache.sling.api.resource.Resource;
 import org.osgi.service.component.annotations.*;
@@ -107,15 +106,10 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
     	LOG.info("Region: {}", region);
     	LOG.info("TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {}",technicalDocument);
         Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);
-        DefaultIngredionAssetManager asset= new DefaultIngredionAssetManager();
-        
-        Map<Integer , TechnicalDocumentAsset> aemTechnicalDocuments= asset.getTechnicalDocumentAssetsCon(region);
-        Integer spId = technicalDocument.getId();
         LOG.info("region folder {}",regionFolder.getPath());
         String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
         LOG.info("Name after replacing NON_VALID_CHARS :{}",name);
         Resource assetResource = null;
-        TechnicalDocumentAsset tdasset = null;
         String docType = String.valueOf(technicalDocument.getDocumentType());
         String docName = name.toUpperCase();
         ImportStatus status;
@@ -175,23 +169,17 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
         } else {
             // Technical Document Handling
-        	LOG.info("Inside Technical document block ");
+        	LOG.info("Inside Technical document block");
             assetResource = regionFolder.getChild(name);
-            tdasset = aemTechnicalDocuments.get(spId);
-            LOG.info("sharepoint sp id {} ",spId);
-            LOG.info("aem id {} and the path {}", tdasset.getId(),tdasset.getName());
             LOG.info("Asset Resource: {}",assetResource);
-            if (tdasset != null) {
+            if (assetResource != null) {
                 if (force) {
                 	LOG.info("Force Value: {}",force);
                     status = ImportStatus.UPDATED;
                     LOG.info("Enum Status: {}",status);
                     LOG.info("Force updating existing technical document: {}", assetResource.getPath());
                 } else {
-
-                    Calendar lastModified = Calendar.getInstance();
-                    lastModified.setTimeInMillis(tdasset.getLastModified());
-                    
+                    Calendar lastModified = getAssetLastModified(assetResource);
                     LOG.info("Last Modified Date from method: {}",lastModified);
                     status = technicalDocument.getModified().after(lastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
                     LOG.info("status of document to be: {}",status);

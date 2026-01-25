@@ -23,7 +23,7 @@ public interface IngredionAssetManager {
     public abstract Asset createOrUpdateAsset(Resource assetFolder, String fileName, String url, Map<String, Object> properties, Integer sdsId, String importOption);
 
     public abstract List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region);
-    public abstract Map<Integer , TechnicalDocumentAsset> getTechnicalDocumentAssetsCon(Region region);
+    //public abstract Map<Integer , TechnicalDocumentAsset> getTechnicalDocumentAssetsCon(Region region);
     public abstract List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region, Integer productId);
     public abstract List<Asset> getTechnicalDocuments(Region region, Integer productId, List<String> assetIds);
 

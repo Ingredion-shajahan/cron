@@ -195,27 +195,28 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         return technicalDocumentAssets;
     }
     
-    @Override
-    public Map<Integer , TechnicalDocumentAsset> getTechnicalDocumentAssetsCon(Region region) {
-        resourceResolver.refresh();
-        
-        Map<Integer , TechnicalDocumentAsset> technicalDocumentAssets = new HashMap<Integer, TechnicalDocumentAsset>();
-
-        List<Product> products = productPageManager.getProducts(region);
-        List<DocumentType> documentTypes = productPageManager.getDocumentTypes(region);
-        Resource regionFolder = resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" + region.getName());
-
-        if (regionFolder != null) {
-            Iterator<Asset> assets = DamUtil.getAssets(regionFolder);
-            while (assets.hasNext()) {
-                Asset asset = assets.next();
-                TechnicalDocumentAsset technicalDocumentAsset =  getTechnicalDocumentAsset(region, asset, products, documentTypes);
-                technicalDocumentAssets.put(technicalDocumentAsset.getId(),technicalDocumentAsset);
-            }
-        }
-
-        return technicalDocumentAssets;
-    }
+	/*
+	 * @Override public Map<Integer , TechnicalDocumentAsset>
+	 * getTechnicalDocumentAssetsCon(Region region) { resourceResolver.refresh();
+	 * 
+	 * Map<Integer , TechnicalDocumentAsset> technicalDocumentAssets = new
+	 * HashMap<Integer, TechnicalDocumentAsset>();
+	 * 
+	 * List<Product> products = productPageManager.getProducts(region);
+	 * List<DocumentType> documentTypes =
+	 * productPageManager.getDocumentTypes(region); Resource regionFolder =
+	 * resourceResolver.getResource(PATH_TECHNICAL_DOCUMENTS + "/" +
+	 * region.getName());
+	 * 
+	 * if (regionFolder != null) { Iterator<Asset> assets =
+	 * DamUtil.getAssets(regionFolder); while (assets.hasNext()) { Asset asset =
+	 * assets.next(); TechnicalDocumentAsset technicalDocumentAsset =
+	 * getTechnicalDocumentAsset(region, asset, products, documentTypes);
+	 * technicalDocumentAssets.put(technicalDocumentAsset.getId(),
+	 * technicalDocumentAsset); } }
+	 * 
+	 * return technicalDocumentAssets; }
+	 */
     @Override
     public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(final Region region, Integer productId) {
         resourceResolver.refresh();
