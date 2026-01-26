@@ -448,10 +448,10 @@ class DefaultTechnicalDocumentsImporterTest {
         // Given
         options.setForce(false);
         TechnicalDocumentAsset existingAsset = mock(TechnicalDocumentAsset.class);
-        when(existingAsset.getId()).thenReturn(123);
+        lenient().when(existingAsset.getId()).thenReturn(123);
         Calendar olderDate = Calendar.getInstance();
         olderDate.add(Calendar.DAY_OF_MONTH, -5);
-        when(existingAsset.getLastModified()).thenReturn(olderDate.getTimeInMillis());
+        lenient().when(existingAsset.getLastModified()).thenReturn(olderDate.getTimeInMillis());
         
         Map<Integer, TechnicalDocumentAsset> aemTechDocs = new HashMap<>();
         aemTechDocs.put(123, existingAsset);
@@ -685,9 +685,9 @@ class DefaultTechnicalDocumentsImporterTest {
         // Given
         options.setForce(false);
         TechnicalDocumentAsset existingAsset = mock(TechnicalDocumentAsset.class);
-        when(existingAsset.getId()).thenReturn(123);
+        lenient().when(existingAsset.getId()).thenReturn(123);
         Calendar newerDate = Calendar.getInstance(); // Current date is newer than technicalDocument's modified date
-        when(existingAsset.getLastModified()).thenReturn(newerDate.getTimeInMillis());
+        lenient().when(existingAsset.getLastModified()).thenReturn(newerDate.getTimeInMillis());
         
         Map<Integer, TechnicalDocumentAsset> aemTechDocs = new HashMap<>();
         aemTechDocs.put(123, existingAsset);
@@ -715,7 +715,7 @@ class DefaultTechnicalDocumentsImporterTest {
         // Given
         options.setForce(true);
         TechnicalDocumentAsset existingAsset = mock(TechnicalDocumentAsset.class);
-        when(existingAsset.getId()).thenReturn(123);
+        lenient().when(existingAsset.getId()).thenReturn(123);
         lenient().when(existingAsset.getLastModified()).thenReturn(0L);
         
         Map<Integer, TechnicalDocumentAsset> aemTechDocs = new HashMap<>();
