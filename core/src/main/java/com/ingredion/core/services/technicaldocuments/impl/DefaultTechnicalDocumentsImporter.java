@@ -117,6 +117,10 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
         String docType = String.valueOf(technicalDocument.getDocumentType());
         String docName = name.toUpperCase();
         ImportStatus status;
+        aemtdasset = aemTechnicalDocuments.get(spId);
+        int lastSlashIndex = aemtdasset.getPath().lastIndexOf("/");
+        
+        String aemname = aemtdasset.getPath().substring(lastSlashIndex + 1);
 
         LOG.debug("docName: {}, docType: {}", docName, docType);
 
@@ -173,10 +177,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
         } else {
             // Technical Document Handling
-        	LOG.info("Inside Technical document block");
-        
-            aemtdasset = aemTechnicalDocuments.get(spId);
-            
+        	LOG.info("Inside Technical document block");                             
             LOG.info("Sharepoint TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {} and {}",technicalDocument.getId(), technicalDocument.getUrl());
         	LOG.info("AEM TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {} and {}",aemtdasset.getId(), aemtdasset.getPath());
         	
@@ -221,10 +222,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 url = technicalDocument.getUrl();
                
                 LOG.debug("Import status: {} | Document: {} | url: {}", status, docName, url);
-                int lastSlashIndex = aemtdasset.getPath().lastIndexOf("/");
-                
-                String aemname = aemtdasset.getPath().substring(lastSlashIndex + 1);
-
+                                
                 Map<String, Object> properties = new HashMap<>();
                 properties.put(PROPERTY_ID, technicalDocument.getId());
                 properties.put(PROPERTY_DOCUMENT_TYPE_ID, technicalDocument.getDocumentType() != null ? technicalDocument.getDocumentType().getTitle() : null);
@@ -238,9 +236,10 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
                 if (!StringUtils.isEmpty(url)) {
                 	
-                	if(status.equals(ImportStatus.UPDATED) && !aemtdasset.getPath().equals(technicalDocument.getUrl())){
+                	if(status.equals(ImportStatus.UPDATED) && !aemname.equals(name)){
                 		LOG.info("INSIDE UPDATE ASSET METHOD name is {} aem path is {} spPath is {} ",aemname, aemtdasset.getPath(),technicalDocument.getUrl());
-                		assetManager.createOrUpdateAsset(regionFolder, aemname, aemtdasset.getPath(), properties, sdsId,"technicalDocuments");
+                		LOG.info("this is aem name and aem name from path {} and {}",aemtdasset.getName(),aemname);
+                		assetManager.createOrUpdateAsset(regionFolder, aemname, url, properties, sdsId,"technicalDocuments");
                 	}else {
                 		LOG.info("INSIDE CREATE ASSET METHOD");
                 		assetManager.createOrUpdateAsset(regionFolder, name, url, properties, sdsId,"technicalDocuments");
@@ -250,8 +249,10 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     LOG.info("Input stream is null for document: {} | Status: {} | Folder: {}", docName, status, regionFolder.getPath());
                 }
             }
-
-            return new ImporterResult(regionFolder.getPath() + "/" + name, name, status);
+            if(status.equals(ImportStatus.UPDATED) && !aemname.equals(name)){
+            	return new ImporterResult(regionFolder.getPath() + "/" + aemname, aemname, status);
+            }else
+            	return new ImporterResult(regionFolder.getPath() + "/" + name, name, status);
         }
     }
 

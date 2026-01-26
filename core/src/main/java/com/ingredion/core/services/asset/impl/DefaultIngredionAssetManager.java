@@ -157,6 +157,8 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         LOG.info(" Creating or Updating assets ");
         try {
             String assetPath = assetFolder.getPath() + "/" + fileName;
+            LOG.info(" Asset path is the concatination of {} and {} ",assetFolder.getPath(),fileName);
+            LOG.info(" Asset path {} ",assetPath);
             Map<String, Object> jobProps = new HashMap<>();
             jobProps.put("assetPath", assetPath);
             jobProps.put("fileName", fileName);
