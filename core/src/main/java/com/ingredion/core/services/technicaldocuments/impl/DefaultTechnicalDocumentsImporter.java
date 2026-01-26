@@ -109,7 +109,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
         
         Integer spId = technicalDocument.getId();
         
-        TechnicalDocumentAsset tdasset = null;
+        TechnicalDocumentAsset aemtdasset = null;
         
         String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
         LOG.info("Name after replacing NON_VALID_CHARS :{}",name);
@@ -175,36 +175,36 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
             // Technical Document Handling
         	LOG.info("Inside Technical document block");
         
-            tdasset = aemTechnicalDocuments.get(spId);
+            aemtdasset = aemTechnicalDocuments.get(spId);
             
             LOG.info("Sharepoint TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {} and {}",technicalDocument.getId(), technicalDocument.getUrl());
-        	LOG.info("AEM TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {} and {}",tdasset.getId(), tdasset.getPath());
+        	LOG.info("AEM TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {} and {}",aemtdasset.getId(), aemtdasset.getPath());
         	
-            if (tdasset != null) {
+            if (aemtdasset != null) {
                 if (force) {
                 	LOG.info("Force Value: {}",force);
                     status = ImportStatus.UPDATED;
                     LOG.info("Enum Status: {}",status);
-                    LOG.info("Force updating existing technical document: {}", tdasset.getPath());
+                    LOG.info("Force updating existing technical document: {}", aemtdasset.getPath());
                 } else {
-                    LOG.info("Date convertion starts for {} and  {}", tdasset.getId(),technicalDocument.getId());
+                    LOG.info("Date convertion starts for {} and  {}", aemtdasset.getId(),technicalDocument.getId());
                     
-                	Long AEMlastModified = tdasset.getLastModified();
+                	Long AEMlastModified = aemtdasset.getLastModified();
                 	Long SPlastModified = technicalDocument.getModified().getTimeInMillis();
                 	
                     LOG.info("Last Modified Date from method: {}",AEMlastModified);
                     
                     status = (SPlastModified > AEMlastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
                     
-                    LOG.info("status of document to be: {} and URL {}",status,tdasset.getPath());
+                    LOG.info("status of document to be: {} and URL {}",status,aemtdasset.getPath());
                     
                     LOG.info("LAST MODIFIED DATE OF  AEMs {}",AEMlastModified);
                     LOG.info("LAST MODIFIED DATE OF SHAREPOINTs {}",technicalDocument.getModified());
                     
                     if (status == ImportStatus.UPDATED) {
-                        LOG.info("Updating existing technical document: {}", tdasset.getPath());
+                        LOG.info("Updating existing technical document: {}", aemtdasset.getPath());
                     } else {
-                        LOG.info("Ignoring existing technical document: {}", tdasset.getPath());
+                        LOG.info("Ignoring existing technical document: {}", aemtdasset.getPath());
                     }
                 }
             } else {
@@ -221,7 +221,9 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 url = technicalDocument.getUrl();
                
                 LOG.debug("Import status: {} | Document: {} | url: {}", status, docName, url);
-
+                int lastSlashIndex = aemtdasset.getPath().lastIndexOf("/");
+                
+                String aemname = aemtdasset.getPath().substring(lastSlashIndex + 1);
 
                 Map<String, Object> properties = new HashMap<>();
                 properties.put(PROPERTY_ID, technicalDocument.getId());
@@ -235,8 +237,14 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 LOG.info("ID {} , is public {} , is extranet {} name {} ",technicalDocument.getId(),technicalDocument.isPublick(),  technicalDocument.isExtranet(), name);
 
                 if (!StringUtils.isEmpty(url)) {
-                	LOG.info("INSIDE CREATE OR UPDATE ASSET METHOD");
-                    assetManager.createOrUpdateAsset(regionFolder, name, url, properties, sdsId,"technicalDocuments");
+                	
+                	if(status.equals(ImportStatus.UPDATED) && !aemtdasset.getPath().equals(technicalDocument.getUrl())){
+                		LOG.info("INSIDE UPDATE ASSET METHOD name is {} aem path is {} spPath is {} ",aemname, aemtdasset.getPath(),technicalDocument.getUrl());
+                		assetManager.createOrUpdateAsset(regionFolder, aemname, aemtdasset.getPath(), properties, sdsId,"technicalDocuments");
+                	}else {
+                		LOG.info("INSIDE CREATE ASSET METHOD");
+                		assetManager.createOrUpdateAsset(regionFolder, name, url, properties, sdsId,"technicalDocuments");
+                	}
                     LOG.info("EXITED from CREATE OR UPDATE ASSET METHOD");
                 } else {
                     LOG.info("Input stream is null for document: {} | Status: {} | Folder: {}", docName, status, regionFolder.getPath());
