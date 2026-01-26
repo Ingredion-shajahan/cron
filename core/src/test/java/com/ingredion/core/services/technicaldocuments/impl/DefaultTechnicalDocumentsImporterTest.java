@@ -1402,5 +1402,271 @@ class DefaultTechnicalDocumentsImporterTest {
         // Then
         assertNotNull(results);
     }
+
+    @Test
+    void testImportWithThreeProducts() {
+        // Given
+        Product product1 = new Product();
+        product1.setId(1);
+        product1.setTitle("Product 1");
+        Product product2 = new Product();
+        product2.setId(2);
+        product2.setTitle("Product 2");
+        Product product3 = new Product();
+        product3.setId(3);
+        product3.setTitle("Product 3");
+        technicalDocument.setProducts(Arrays.asList(product1, product2, product3));
+        
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(technicalDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
+        lenient().when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
+
+    @Test
+    void testImportSdsWithEmptyProducts() {
+        // Given
+        sdsDocument.setProducts(new ArrayList<>());
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(sdsDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_SDS, sdsDocument.getLanguageCode())).thenReturn(assetFolder);
+        lenient().when(assetFolder.getPath()).thenReturn("/content/dam/ingredion/sds/en");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
+
+    @Test
+    void testImportTechnicalDocumentWithEmptyProducts() {
+        // Given
+        technicalDocument.setProducts(new ArrayList<>());
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(technicalDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
+        lenient().when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
+
+    @Test
+    void testImportWithLargeIdValue() {
+        // Given
+        technicalDocument.setId(999999999);
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(technicalDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
+        lenient().when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
+
+    @Test
+    void testImportWithSpecialCharactersInLanguageCode() {
+        // Given
+        sdsDocument.setLanguageCode("en-US");
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(sdsDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_SDS, "en-US")).thenReturn(assetFolder);
+        lenient().when(assetFolder.getPath()).thenReturn("/content/dam/ingredion/sds/en-US");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
+
+    @Test
+    void testImportWithMsdsTypeName() {
+        // Given
+        DocumentType msdsType = new DocumentType();
+        msdsType.setId(3);
+        msdsType.setTitle("MSDS");
+        technicalDocument.setDocumentType(msdsType);
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(technicalDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_SDS, technicalDocument.getLanguageCode())).thenReturn(assetFolder);
+        lenient().when(assetFolder.getPath()).thenReturn("/content/dam/ingredion/sds/en");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
+
+    @Test
+    void testImportWithProductNumberField() {
+        // Given
+        technicalDocument.setProductNumber("PROD-12345");
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(technicalDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
+        lenient().when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
+
+    @Test
+    void testImportWithLongTitle() {
+        // Given
+        technicalDocument.setTitle("This is a very long title with lots of text and special characters !@#$%^&*()_+ abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789");
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(technicalDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
+        lenient().when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
+
+    @Test
+    void testImportWithValidUrlProtocol() {
+        // Given
+        technicalDocument.setUrl("https://example.com/document.pdf");
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(technicalDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
+        lenient().when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
+
+    @Test
+    void testImportWithPublicFlag() {
+        // Given
+        technicalDocument.setTitle("Public Document");
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(technicalDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region)).thenReturn(regionFolder);
+        lenient().when(regionFolder.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
+
+    @Test
+    void testImportSdsWithDifferentTitle() {
+        // Given
+        sdsDocument.setTitle("Safety Data Sheet - Alternative");
+        List<TechnicalDocument> technicalDocuments = new ArrayList<>();
+        technicalDocuments.add(sdsDocument);
+        
+        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(assetManager.getTechnicalDocumentAssets(region)).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(new HashMap<>());
+        when(assetManager.getAssetFolder(PATH_SDS, sdsDocument.getLanguageCode())).thenReturn(assetFolder);
+        lenient().when(assetFolder.getPath()).thenReturn("/content/dam/ingredion/sds/en");
+        lenient().when(assetManager.createOrUpdateAsset(any(Resource.class), anyString(), anyString(), anyMap(), anyInt(), anyString())).thenReturn(asset);
+        
+        // When
+        List<ImporterResult> results = importer.importTechnicalDocuments(options);
+        
+        // Then
+        assertNotNull(results);
+    }
 }
 
