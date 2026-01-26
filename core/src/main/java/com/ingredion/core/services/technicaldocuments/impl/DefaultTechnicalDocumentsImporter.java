@@ -51,6 +51,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 List<TechnicalDocument> technicalDocuments = sharePointService.getTechnicalDocuments();
                 LOG.info("Technical Documents List: {}",technicalDocuments.toArray());
                 Region region = sharePointService.getRegion();
+                Map<Integer , TechnicalDocumentAsset> aemTechnicalDocuments= assetManager.getTechnicalDocumentAssetsCon(region);
                 for (TechnicalDocument technicalDocument : technicalDocuments) {
                     try {
                     	LOG.info("Iterating Technical Document:{}",technicalDocument);
@@ -62,7 +63,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                                     LOG.error("Error committing asset manager batch: {}", e.getMessage(), e);
                                 }
                             }
-                            results.add(importTechnicalDocument(sharePointService, region, technicalDocument, options.isForce()));
+                            results.add(importTechnicalDocument(aemTechnicalDocuments, region, technicalDocument, options.isForce()));
                             count++;
                         }
                     } catch (Exception e) {
@@ -100,18 +101,16 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
         sharePointServices.remove(sharePointService);
     }
 
-    private ImporterResult importTechnicalDocument(IngredionSharePointService sharePointService, Region region,
+    private ImporterResult importTechnicalDocument(Map<Integer , TechnicalDocumentAsset> aemTechnicalDocuments, Region region,
                                                    TechnicalDocument technicalDocument, boolean force) {
     	LOG.info("INSIDE IMPORTING TECHNICAL DOCUMENT METHODS: {}");
-    	LOG.info("Region: {}", region);
-    	LOG.info("TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {}",technicalDocument);
-        Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);
-                
-        Map<Integer , TechnicalDocumentAsset> aemTechnicalDocuments= assetManager.getTechnicalDocumentAssetsCon(region);
+    	
+        Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);                
+        
         Integer spId = technicalDocument.getId();
-        LOG.info("the spID {}",spId);
+        
         TechnicalDocumentAsset tdasset = null;
-        LOG.info("region folder {}",regionFolder.getPath());
+        
         String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
         LOG.info("Name after replacing NON_VALID_CHARS :{}",name);
         Resource assetResource = null;
@@ -175,30 +174,37 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
         } else {
             // Technical Document Handling
         	LOG.info("Inside Technical document block");
-            assetResource = regionFolder.getChild(name);
+        
             tdasset = aemTechnicalDocuments.get(spId);
-            LOG.info("Asset Resource: {}",assetResource);
+            
+            LOG.info("Sharepoint TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {} and {}",technicalDocument.getId(), technicalDocument.getUrl());
+        	LOG.info("AEM TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {} and {}",tdasset.getId(), tdasset.getPath());
+        	
             if (tdasset != null) {
                 if (force) {
                 	LOG.info("Force Value: {}",force);
                     status = ImportStatus.UPDATED;
                     LOG.info("Enum Status: {}",status);
-                    LOG.info("Force updating existing technical document: {}", assetResource.getPath());
+                    LOG.info("Force updating existing technical document: {}", tdasset.getPath());
                 } else {
-                    //Calendar lastModified = getAssetLastModified(assetResource);
-                	LOG.info("sharepoint sp id {} ",spId);
-                    LOG.info("aem id {} and the path {}", tdasset.getId(),tdasset.getName());
+                    LOG.info("Date convertion starts for {} and  {}", tdasset.getId(),technicalDocument.getId());
+                    
                 	Long AEMlastModified = tdasset.getLastModified();
                 	Long SPlastModified = technicalDocument.getModified().getTimeInMillis();
+                	
                     LOG.info("Last Modified Date from method: {}",AEMlastModified);
+                    
                     status = (SPlastModified > AEMlastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
-                    LOG.info("status of document to be: {}",status);
+                    
+                    LOG.info("status of document to be: {} and URL {}",status,tdasset.getPath());
+                    
                     LOG.info("LAST MODIFIED DATE OF  AEMs {}",AEMlastModified);
                     LOG.info("LAST MODIFIED DATE OF SHAREPOINTs {}",technicalDocument.getModified());
+                    
                     if (status == ImportStatus.UPDATED) {
-                        LOG.info("Updating existing technical document: {}", assetResource.getPath());
+                        LOG.info("Updating existing technical document: {}", tdasset.getPath());
                     } else {
-                        LOG.info("Ignoring existing technical document: {}", assetResource.getPath());
+                        LOG.info("Ignoring existing technical document: {}", tdasset.getPath());
                     }
                 }
             } else {
