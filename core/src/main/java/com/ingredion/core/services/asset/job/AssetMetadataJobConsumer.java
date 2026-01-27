@@ -29,15 +29,13 @@ public class AssetMetadataJobConsumer implements JobConsumer {
 
     @Reference
     private ResourceResolverFactory resolverFactory;
-    
-    private String spname=null;
 
     @Override
     public JobResult process(Job job) {
         log.info("AssetMetadataJobConsumer process");
         Map<String, Object> metadata = (Map<String, Object>) job.getProperty("metadata");
         String assetPath = (String) job.getProperty("assetPath");
-        spname = (String) job.getProperty("spname");
+        String spname = (String) job.getProperty("spname");
         log.info("spname in AssetMetadataJobConsumer {}",spname);
         Map<String, Object> authInfo = new HashMap<>();
         authInfo.put(ResourceResolverFactory.SUBSERVICE, "assetManager");
@@ -53,7 +51,7 @@ public class AssetMetadataJobConsumer implements JobConsumer {
                 return JobResult.FAILED;
             }
             log.info("AssetMetadataJobConsumer set properties");
-            setMetaDataProperties(metadata, assetPath, resourceResolver);
+            setMetaDataProperties(metadata, assetPath, resourceResolver, spname);
             return JobResult.OK;
         } catch (Exception e) {
             log.error("Error processing asset metadata job", e);
@@ -61,7 +59,7 @@ public class AssetMetadataJobConsumer implements JobConsumer {
         }
     }
 
-    private void setMetaDataProperties(Map<String, Object> properties, String assetPath, ResourceResolver resourceResolver) {
+    private void setMetaDataProperties(Map<String, Object> properties, String assetPath, ResourceResolver resourceResolver, String spname) {
 
         try {
             log.info("setMetaDataProperties -Asset path {} and {}", assetPath, spname);
@@ -94,16 +92,35 @@ public class AssetMetadataJobConsumer implements JobConsumer {
                         log.info("property {} set to field {} ", key, value);
                     }
                 }
+                
                 log.info("AssetMetadataJobConsumer check for sp name {}",spname);
                 if (spname != null) {
                     log.info("Renaming asset to {}", spname);
-                    String newPath = assetResource.getParent().getPath() + "/" + spname;
-                    resourceResolver.move(assetResource.getPath(), newPath);
+                    try {
+                        // Commit properties first
+                        resourceResolver.commit();
+                        
+                        // Refresh resource reference after commit
+                        resourceResolver.refresh();
+                        Resource refreshedAssetResource = resourceResolver.getResource(assetPath);
+                        
+                        if (refreshedAssetResource != null) {
+                            String newPath = refreshedAssetResource.getParent().getPath() + "/" + spname;
+                            log.info("Moving from {} to {}", assetPath, newPath);
+                            resourceResolver.move(assetPath, newPath);
+                            resourceResolver.commit();
+                            log.info("Asset renamed successfully");
+                        } else {
+                            log.error("Could not find asset after refresh at path: {}", assetPath);
+                        }
+                    } catch (Exception renameException) {
+                        log.error("Failed to rename asset from {} ", assetPath, renameException);
+                        throw renameException;
+                    }
+                } else {
+                    // Commit properties if no rename
                     resourceResolver.commit();
-                    log.info("Asset renamed successfully");
                 }
-                
-                resourceResolver.commit();
             } else {
                 throw new IllegalArgumentException("Metadata node not found for asset: " + assetPath);
             }
