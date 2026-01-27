@@ -12,6 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.jcr.Node;
+import javax.jcr.Session;
+
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,15 +30,19 @@ public class AssetMetadataJobConsumer implements JobConsumer {
 
     @Reference
     private ResourceResolverFactory resolverFactory;
+    
+    private String spname=null;
 
     @Override
     public JobResult process(Job job) {
         log.info("AssetMetadataJobConsumer process");
         Map<String, Object> metadata = (Map<String, Object>) job.getProperty("metadata");
         String assetPath = (String) job.getProperty("assetPath");
-
+        spname = (String) job.getProperty("spname");
+        log.info("spname in AssetMetadataJobConsumer {}",spname);
         Map<String, Object> authInfo = new HashMap<>();
         authInfo.put(ResourceResolverFactory.SUBSERVICE, "assetManager");
+        log.info("The spname is {} and the assetpath is {}",spname,assetPath);
         if (assetPath == null || metadata == null ) {
             log.error("Missing job property for metadata update");
             return JobResult.FAILED;
@@ -47,6 +53,7 @@ public class AssetMetadataJobConsumer implements JobConsumer {
                 log.error("Asset resource not found at path: {}", assetPath);
                 return JobResult.FAILED;
             }
+            log.info("AssetMetadataJobConsumer set properties");
             setMetaDataProperties(metadata, assetPath, resourceResolver);
             return JobResult.OK;
         } catch (Exception e) {
@@ -58,7 +65,7 @@ public class AssetMetadataJobConsumer implements JobConsumer {
     private void setMetaDataProperties(Map<String, Object> properties, String assetPath, ResourceResolver resourceResolver) {
 
         try {
-            log.info("setMetaDataProperties -Asset path {}", assetPath);
+            log.info("setMetaDataProperties -Asset path {}", assetPath, spname);
             Resource assetResource = resourceResolver.getResource(assetPath);
 
             Asset asset = assetResource.adaptTo(Asset.class);
@@ -70,7 +77,6 @@ public class AssetMetadataJobConsumer implements JobConsumer {
             Node assetNode = asset.adaptTo(Node.class);
             if (assetNode != null && assetNode.hasNode("jcr:content/metadata")) {
                 metadataNode = assetNode.getNode("jcr:content/metadata");
-
                 for (Map.Entry<String, Object> entry : properties.entrySet()) {
                     Object value = entry.getValue();
                     String key = entry.getKey();
@@ -89,6 +95,18 @@ public class AssetMetadataJobConsumer implements JobConsumer {
                         log.info("property {} set to field {} ", key, value);
                     }
                 }
+                log.info("AssetMetadataJobConsumer check for sp name {}",spname);
+                if (spname != null) {
+                	log.info("To set the name of the node ");
+	                Session session = assetNode.getSession();
+	                String newPath = assetNode.getParent().getPath() + "/"+spname;
+	                log.info("To set the name of the node to {} from {} ", assetPath, newPath);
+	                session.move(assetPath, newPath);
+	                log.info("moved");
+	                session.save();
+	                log.info("saved");
+                }
+                
                 resourceResolver.commit();
             } else {
                 throw new IllegalArgumentException("Metadata node not found for asset: " + assetPath);

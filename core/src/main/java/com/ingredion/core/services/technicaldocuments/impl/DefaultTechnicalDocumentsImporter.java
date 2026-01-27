@@ -200,7 +200,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     LOG.info("status of document to be: {} and URL {}",status,aemtdasset.getPath());
                     
                     LOG.info("LAST MODIFIED DATE OF  AEMs {}",AEMlastModified);
-                    LOG.info("LAST MODIFIED DATE OF SHAREPOINTs {}",technicalDocument.getModified());
+                    LOG.info("LAST MODIFIED DATE OF SHAREPOINTs {}",SPlastModified);
                     
                     if (status == ImportStatus.UPDATED) {
                         LOG.info("Updating existing technical document: {}", aemtdasset.getPath());
@@ -232,6 +232,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 properties.put(PROPERTY_DOC_CATEGORY, "technical");
                 properties.put(PROPERTY_PUBLIC, technicalDocument.isPublick());
                 properties.put(PROPERTY_EXTRANET, technicalDocument.isExtranet());
+                
                 LOG.info("ID {} , is public {} , is extranet {} name {} ",technicalDocument.getId(),technicalDocument.isPublick(),  technicalDocument.isExtranet(), name);
 
                 if (!StringUtils.isEmpty(url)) {

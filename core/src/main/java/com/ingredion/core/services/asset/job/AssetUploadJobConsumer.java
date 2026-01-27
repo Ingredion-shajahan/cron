@@ -66,6 +66,16 @@ public class AssetUploadJobConsumer implements JobConsumer {
                 Map<String, Object> jobProps = new HashMap<>();
                 jobProps.put("assetPath", assetPath);
                 jobProps.put("metadata", properties);
+                
+                int lastSlashIndex = url.lastIndexOf("/");
+                String spname = url.substring(lastSlashIndex + 1);
+                if (!spname.equals(fileName)) {
+                	LOG.info("spname is : {}",spname);
+                	jobProps.put("spname", spname);
+				}else {
+					LOG.info("spname is null");
+					jobProps.put("spname", null);
+				}
                 LOG.error("Adding update metadata to queue");
 
                 jobManager.addJob(TOPIC, jobProps);
