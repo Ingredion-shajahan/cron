@@ -12,7 +12,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.jcr.Node;
-import javax.jcr.Session;
 
 import java.util.Calendar;
 import java.util.HashMap;
@@ -65,7 +64,7 @@ public class AssetMetadataJobConsumer implements JobConsumer {
     private void setMetaDataProperties(Map<String, Object> properties, String assetPath, ResourceResolver resourceResolver) {
 
         try {
-            log.info("setMetaDataProperties -Asset path {}", assetPath, spname);
+            log.info("setMetaDataProperties -Asset path {} and {}", assetPath, spname);
             Resource assetResource = resourceResolver.getResource(assetPath);
 
             Asset asset = assetResource.adaptTo(Asset.class);
@@ -97,14 +96,11 @@ public class AssetMetadataJobConsumer implements JobConsumer {
                 }
                 log.info("AssetMetadataJobConsumer check for sp name {}",spname);
                 if (spname != null) {
-                	log.info("To set the name of the node ");
-	                Session session = assetNode.getSession();
-	                String newPath = assetNode.getParent().getPath() + "/"+spname;
-	                log.info("To set the name of the node to {} from {} ", assetPath, newPath);
-	                session.move(assetPath, newPath);
-	                log.info("moved");
-	                session.save();
-	                log.info("saved");
+                    log.info("Renaming asset to {}", spname);
+                    String newPath = assetResource.getParent().getPath() + "/" + spname;
+                    resourceResolver.move(assetResource.getPath(), newPath);
+                    resourceResolver.commit();
+                    log.info("Asset renamed successfully");
                 }
                 
                 resourceResolver.commit();
