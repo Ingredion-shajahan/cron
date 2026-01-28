@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.jcr.Node;
+import javax.jcr.Session;
 
 import java.util.Calendar;
 import java.util.HashMap;
@@ -62,7 +63,7 @@ public class AssetMetadataJobConsumer implements JobConsumer {
     private void setMetaDataProperties(Map<String, Object> properties, String assetPath, ResourceResolver resourceResolver, String spname) {
 
         try {
-            log.info("setMetaDataProperties -Asset path {} and {}", assetPath, spname);
+            log.info("setMetaDataProperties -Asset path {}", assetPath, spname);
             Resource assetResource = resourceResolver.getResource(assetPath);
 
             Asset asset = assetResource.adaptTo(Asset.class);
@@ -95,6 +96,7 @@ public class AssetMetadataJobConsumer implements JobConsumer {
                 
                 log.info("AssetMetadataJobConsumer check for sp name {}",spname);
                 if (spname != null) {
+<<<<<<< HEAD
                     log.info("Renaming asset to {}", spname);
                     try {
                         // Commit properties first
@@ -120,6 +122,16 @@ public class AssetMetadataJobConsumer implements JobConsumer {
                 } else {
                     // Commit properties if no rename
                     resourceResolver.commit();
+=======
+                	log.info("To set the name of the node ");
+	                Session session = assetNode.getSession();
+	                String newPath = assetNode.getParent().getPath() + "/"+spname;
+	                log.info("To set the name of the node to {} from {} ", assetPath, newPath);
+	                session.move(assetPath, newPath);
+	                log.info("moved");
+	                session.save();
+	                log.info("saved");
+>>>>>>> parent of 9fe9ade (renaming using the resource resolver)
                 }
             } else {
                 throw new IllegalArgumentException("Metadata node not found for asset: " + assetPath);
