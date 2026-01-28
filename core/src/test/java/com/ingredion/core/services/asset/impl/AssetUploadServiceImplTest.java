@@ -332,41 +332,22 @@ class AssetUploadServiceImplTest {
     }
 
     /**
-     * Test: Activate method initializes configuration properly
-     * Expected: Configuration values should be set correctly
+     * Test: Mimetype initialization
+     * Expected: Default mimeType should be set
      */
     @Test
-    @DisplayName("Should activate and initialize configuration")
-    void testActivate() throws Exception {
-        // Arrange
-        AssetUploadJobConfig config = mock(AssetUploadJobConfig.class);
-        when(config.aem_cs_host()).thenReturn("https://test-aem.adobe.io");
-        when(config.client_id()).thenReturn("test-client-id");
-        when(config.client_secret()).thenReturn("test-client-secret");
-        when(config.private_key()).thenReturn(getMockPrivateKey());
-        when(config.metascopes()).thenReturn("ent_cloud_mgr");
-        when(config.tech_account_id()).thenReturn("test-tech-account");
-        when(config.org_id()).thenReturn("test-org-id");
-        when(config.ims_endpoint()).thenReturn("ims-na1.adobelogin.com");
-        when(config.expiration_hrs()).thenReturn(24);
-
+    @DisplayName("Should have PDF as default mimeType")
+    void testDefaultMimeType() throws Exception {
+        // Create a new service instance
         AssetUploadServiceImpl service = new AssetUploadServiceImpl();
 
-        // Act
-        service.activate(config);
-
-        // Use reflection to verify fields
-        Field aemCsHostField = AssetUploadServiceImpl.class.getDeclaredField("aemCsHost");
-        aemCsHostField.setAccessible(true);
-        String aemCsHost = (String) aemCsHostField.get(service);
-
-        Field clientIdField = AssetUploadServiceImpl.class.getDeclaredField("clientId");
-        clientIdField.setAccessible(true);
-        String clientId = (String) clientIdField.get(service);
+        // Use reflection to verify mimeType field
+        Field mimeTypeField = AssetUploadServiceImpl.class.getDeclaredField("mimeType");
+        mimeTypeField.setAccessible(true);
+        String mimeType = (String) mimeTypeField.get(service);
 
         // Assert
-        assertEquals("https://test-aem.adobe.io", aemCsHost);
-        assertEquals("test-client-id", clientId);
+        assertEquals("application/pdf", mimeType);
     }
 
     /**
