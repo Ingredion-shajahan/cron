@@ -10,6 +10,7 @@ import com.ingredion.core.services.result.ImporterResult;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.Region;
 import com.ingredion.core.services.taxonomy.models.TechnicalDocument;
+import com.ingredion.core.services.taxonomy.models.TechnicalDocumentAsset;
 import com.ingredion.core.services.technicaldocuments.TechnicalDocumentsImporter;
 import org.apache.sling.api.resource.Resource;
 import org.osgi.service.component.annotations.*;
@@ -51,6 +52,8 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 List<TechnicalDocument> technicalDocuments = sharePointService.getTechnicalDocuments();
                 LOG.info("Technical Documents List: {}",technicalDocuments.toArray());
                 Region region = sharePointService.getRegion();
+                Map<Integer , TechnicalDocumentAsset> aemTechnicalDocuments= assetManager.getTechnicalDocumentAssetsCon(region);
+                
                 for (TechnicalDocument technicalDocument : technicalDocuments) {
                     try {
                     	LOG.info("Iterating Technical Document:{}",technicalDocument);
@@ -62,7 +65,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                                     LOG.error("Error committing asset manager batch: {}", e.getMessage(), e);
                                 }
                             }
-                            results.add(importTechnicalDocument(sharePointService, region, technicalDocument, options.isForce()));
+                            results.add(importTechnicalDocument(aemTechnicalDocuments, region, technicalDocument, options.isForce()));
                             count++;
                         }
                     } catch (Exception e) {
@@ -100,136 +103,170 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
         sharePointServices.remove(sharePointService);
     }
 
-    private ImporterResult importTechnicalDocument(IngredionSharePointService sharePointService, Region region,
-                                                   TechnicalDocument technicalDocument, boolean force) {
-    	LOG.info("INSIDE IMPORTING TECHNICAL DOCUMENT METHOD: {}");
-    	LOG.info("Region: {}", region);
-    	LOG.info("TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {}",technicalDocument);
-        Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);
-        LOG.info("region folder {}",regionFolder.getPath());
-        String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
-        LOG.info("Name after replacing NON_VALID_CHARS :{}",name);
-        Resource assetResource = null;
-        String docType = String.valueOf(technicalDocument.getDocumentType());
-        String docName = name.toUpperCase();
-        ImportStatus status;
+	private ImporterResult importTechnicalDocument(Map<Integer, TechnicalDocumentAsset> aemTechnicalDocuments,
+			Region region, TechnicalDocument technicalDocument, boolean force) {
+		LOG.info("INSIDE IMPORTING TECHNICAL DOCUMENT METHODS: {}");
 
-        LOG.debug("docName: {}, docType: {}", docName, docType);
+		Resource regionFolder = assetManager.getAssetFolder(PATH_TECHNICAL_DOCUMENTS, region);
 
-        if (docType != null && (docType.contains("SDS") || docType.contains("MSDS"))) {
-            // SDS Handling
-            TechnicalDocument sds = technicalDocument;
-            Resource assetFolder = assetManager.getAssetFolder(PATH_SDS, sds.getLanguageCode());
-            assetResource = assetFolder.getChild(name);
+		Integer spId = technicalDocument.getId();
 
-            if (assetResource != null) {
-                Calendar assetLastModified = getAssetLastModified(assetResource);
-                if (force) {
-                    status = ImportStatus.UPDATED;
-                    LOG.debug("Force updating existing SDS: {}", assetResource.getPath());
-                } else {
-                    status = sds.getModified().after(assetLastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
-                    if (status == ImportStatus.UPDATED) {
-                        LOG.info("Updating existing SDS: {}", assetResource.getPath());
-                    } else {
-                        LOG.info("Ignoring existing SDS: {}", assetResource.getPath());
-                    }
-                }
-            } else {
-                status = ImportStatus.CREATED;
-                LOG.info("Creating new SDS asset: {}", sds);
-            }
+		TechnicalDocumentAsset aemtdasset = null;
 
-            Boolean isPublic = sds.isPublick();
-            LOG.debug("SDS public flag: {} for document: {} type: {}", isPublic, docName, docType);
+		String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
+		LOG.info("Name after replacing NON_VALID_CHARS :{}", name);
+		Resource assetResource = null;
+		String docType = String.valueOf(technicalDocument.getDocumentType());
+		String docName = name.toUpperCase();
+		ImportStatus status;
+		aemtdasset = aemTechnicalDocuments.get(spId);
+		int lastSlashIndex = aemtdasset.getPath().lastIndexOf("/");
 
-            if (status != ImportStatus.IGNORED && Boolean.TRUE.equals(isPublic)) {
-                docUrl = sds.getUrl();
+		String aemname = aemtdasset.getPath().substring(lastSlashIndex + 1);
 
-                if (!StringUtils.isEmpty(docUrl)) {
-                    String[] productNumber = new String[] { sds.getProductNumber() };
+		LOG.debug("docName: {}, docType: {}", docName, docType);
 
-                    Map<String, Object> properties = new HashMap<>();
-                    properties.put(PROPERTY_ID, sds.getId());
-                    properties.put(PROPERTY_PRODUCT_NAME, sds.getTitle());
-                    properties.put(PROPERTY_PRODUCT_NUMBER, productNumber);
-                    properties.put(PROPERTY_LAST_MODIFIED, sds.getModified());
-                    properties.put(PROPERTY_LANGUAGE_CODE, sds.getLanguageCode());
-                    properties.put(PROPERTY_DOC_CATEGORY, "sds");
-                    properties.put(PROPERTY_PUBLIC, sds.isPublick());
-                    properties.put(PROPERTY_EXTRANET, sds.isExtranet());
+		if (docType != null && (docType.contains("SDS") || docType.contains("MSDS"))) {
+// SDS Handling
+			TechnicalDocument sds = technicalDocument;
+			Resource assetFolder = assetManager.getAssetFolder(PATH_SDS, sds.getLanguageCode());
+			assetResource = assetFolder.getChild(name);
 
-                    assetManager.createOrUpdateAsset(assetFolder, name, docUrl, properties, sdsId,"sds");
-                } else {
-                    LOG.info("Input stream is null for SDS: {} | Status: {} | Folder: {}", docName, status, regionFolder.getPath());
-                }
-            }
+			if (assetResource != null) {
+				Calendar assetLastModified = getAssetLastModified(assetResource);
+				if (force) {
+					status = ImportStatus.UPDATED;
+					LOG.debug("Force updating existing SDS: {}", assetResource.getPath());
+				} else {
+					status = sds.getModified().after(assetLastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
+					if (status == ImportStatus.UPDATED) {
+						LOG.info("Updating existing SDS: {}", assetResource.getPath());
+					} else {
+						LOG.info("Ignoring existing SDS: {}", assetResource.getPath());
+					}
+				}
+			} else {
+				status = ImportStatus.CREATED;
+				LOG.info("Creating new SDS asset: {}", sds);
+			}
 
-            return new ImporterResult(assetFolder.getPath() + "/" + name, name, status);
+			Boolean isPublic = sds.isPublick();
+			LOG.debug("SDS public flag: {} for document: {} type: {}", isPublic, docName, docType);
 
-        } else {
-            // Technical Document Handling
-        	LOG.info("Inside Technical document block");
-            assetResource = regionFolder.getChild(name);
-            LOG.info("Asset Resource: {}",assetResource);
-            if (assetResource != null) {
-                if (force) {
-                	LOG.info("Force Value: {}",force);
-                    status = ImportStatus.UPDATED;
-                    LOG.info("Enum Status: {}",status);
-                    LOG.info("Force updating existing technical document: {}", assetResource.getPath());
-                } else {
-                    Calendar lastModified = getAssetLastModified(assetResource);
-                    LOG.info("Last Modified Date from method: {}",lastModified);
-                    status = technicalDocument.getModified().after(lastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
-                    LOG.info("status of document to be: {}",status);
-                    LOG.info("LAST MODIFIED DATE OF  AEM {}",lastModified);
-                    LOG.info("LAST MODIFIED DATE OF SHAREPOINT {}",technicalDocument.getModified());
-                    if (status == ImportStatus.UPDATED) {
-                        LOG.info("Updating existing technical document: {}", assetResource.getPath());
-                    } else {
-                        LOG.info("Ignoring existing technical document: {}", assetResource.getPath());
-                    }
-                }
-            } else {
-                status = ImportStatus.CREATED;
-                LOG.info("Creating new technical document: {}/{}", regionFolder.getPath(), name);
-            }
+			if (status != ImportStatus.IGNORED && Boolean.TRUE.equals(isPublic)) {
+				docUrl = sds.getUrl();
 
-            Boolean isPublic = technicalDocument.isPublick();
-            if (docType == null) {
-                LOG.debug("Document type is null for: {}", docName);
-            }
+				if (!StringUtils.isEmpty(docUrl)) {
+					String[] productNumber = new String[] { sds.getProductNumber() };
 
-            if (status != ImportStatus.IGNORED && Boolean.TRUE.equals(isPublic)) {
-                url = technicalDocument.getUrl();
-               
-                LOG.debug("Import status: {} | Document: {} | url: {}", status, docName, url);
+					Map<String, Object> properties = new HashMap<>();
+					properties.put(PROPERTY_ID, sds.getId());
+					properties.put(PROPERTY_PRODUCT_NAME, sds.getTitle());
+					properties.put(PROPERTY_PRODUCT_NUMBER, productNumber);
+					properties.put(PROPERTY_LAST_MODIFIED, sds.getModified());
+					properties.put(PROPERTY_LANGUAGE_CODE, sds.getLanguageCode());
+					properties.put(PROPERTY_DOC_CATEGORY, "sds");
+					properties.put(PROPERTY_PUBLIC, sds.isPublick());
+					properties.put(PROPERTY_EXTRANET, sds.isExtranet());
 
+					assetManager.createOrUpdateAsset(assetFolder, name, docUrl, properties, sdsId, "sds");
+				} else {
+					LOG.info("Input stream is null for SDS: {} | Status: {} | Folder: {}", docName, status,
+							regionFolder.getPath());
+				}
+			}
 
-                Map<String, Object> properties = new HashMap<>();
-                properties.put(PROPERTY_ID, technicalDocument.getId());
-                properties.put(PROPERTY_DOCUMENT_TYPE_ID, technicalDocument.getDocumentType() != null ? technicalDocument.getDocumentType().getTitle() : null);
-                properties.put("ingredion:productIds", technicalDocument.getProducts().stream()
-                        .map(p -> p.getId().toString()).toArray(String[]::new));
-                properties.put(PROPERTY_LAST_MODIFIED, technicalDocument.getModified());
-                properties.put(PROPERTY_DOC_CATEGORY, "technical");
-                properties.put(PROPERTY_PUBLIC, technicalDocument.isPublick());
-                properties.put(PROPERTY_EXTRANET, technicalDocument.isExtranet());
-                LOG.info("ID {} , is public {} , is extranet {} name {} ",technicalDocument.getId(),technicalDocument.isPublick(),  technicalDocument.isExtranet(), name);
+			return new ImporterResult(assetFolder.getPath() + "/" + name, name, status);
 
-                if (!StringUtils.isEmpty(url)) {
-                	LOG.info("INSIDE CREATE OR UPDATE ASSET METHOD");
-                    assetManager.createOrUpdateAsset(regionFolder, name, url, properties, sdsId,"technicalDocuments");
-                    LOG.info("EXITED from CREATE OR UPDATE ASSET METHOD");
-                } else {
-                    LOG.info("Input stream is null for document: {} | Status: {} | Folder: {}", docName, status, regionFolder.getPath());
-                }
-            }
+		} else {
+// Technical Document Handling
+			LOG.info("Inside Technical document block");
+			LOG.info("Sharepoint TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {} and {}",
+					technicalDocument.getId(), technicalDocument.getUrl());
+			LOG.info("AEM TECHNICAL DOCUMENT IN IMPORT TECHINCAL DOCUMENT METHOD: {} and {}", aemtdasset.getId(),
+					aemtdasset.getPath());
 
-            return new ImporterResult(regionFolder.getPath() + "/" + name, name, status);
-        }
-    }
+			if (aemtdasset != null) {
+				if (force) {
+					LOG.info("Force Value: {}", force);
+					status = ImportStatus.UPDATED;
+					LOG.info("Enum Status: {}", status);
+					LOG.info("Force updating existing technical document: {}", aemtdasset.getPath());
+				} else {
+					LOG.info("Date convertion starts for {} and  {}", aemtdasset.getId(), technicalDocument.getId());
+
+					Long AEMlastModified = aemtdasset.getLastModified();
+					Long SPlastModified = technicalDocument.getModified().getTimeInMillis();
+
+					LOG.info("Last Modified Date from method: {}", AEMlastModified);
+
+					status = (SPlastModified > AEMlastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
+
+					LOG.info("status of document to be: {} and URL {}", status, aemtdasset.getPath());
+
+					LOG.info("LAST MODIFIED DATE OF  AEMs {}", AEMlastModified);
+					LOG.info("LAST MODIFIED DATE OF SHAREPOINTs {}", technicalDocument.getModified());
+
+					if (status == ImportStatus.UPDATED) {
+						LOG.info("Updating existing technical document: {}", aemtdasset.getPath());
+					} else {
+						LOG.info("Ignoring existing technical document: {}", aemtdasset.getPath());
+					}
+				}
+			} else {
+				status = ImportStatus.CREATED;
+				LOG.info("Creating new technical document: {}/{}", regionFolder.getPath(), name);
+			}
+
+			Boolean isPublic = technicalDocument.isPublick();
+			if (docType == null) {
+				LOG.debug("Document type is null for: {}", docName);
+			}
+
+			if (status != ImportStatus.IGNORED && Boolean.TRUE.equals(isPublic)) {
+				url = technicalDocument.getUrl();
+
+				LOG.debug("Import status: {} | Document: {} | url: {}", status, docName, url);
+
+				Map<String, Object> properties = new HashMap<>();
+				properties.put(PROPERTY_ID, technicalDocument.getId());
+				properties.put(PROPERTY_DOCUMENT_TYPE_ID,
+						technicalDocument.getDocumentType() != null ? technicalDocument.getDocumentType().getTitle()
+								: null);
+				properties.put("ingredion:productIds",
+						technicalDocument.getProducts().stream().map(p -> p.getId().toString()).toArray(String[]::new));
+				properties.put(PROPERTY_LAST_MODIFIED, technicalDocument.getModified());
+				properties.put(PROPERTY_DOC_CATEGORY, "technical");
+				properties.put(PROPERTY_PUBLIC, technicalDocument.isPublick());
+				properties.put(PROPERTY_EXTRANET, technicalDocument.isExtranet());
+				LOG.info("ID {} , is public {} , is extranet {} name {} ", technicalDocument.getId(),
+						technicalDocument.isPublick(), technicalDocument.isExtranet(), name);
+
+				if (!StringUtils.isEmpty(url)) {
+
+					if (status.equals(ImportStatus.UPDATED) && !aemname.equals(name)) {
+						LOG.info("INSIDE UPDATE ASSET METHOD name is {} aem path is {} spPath is {} ", aemname,
+								aemtdasset.getPath(), technicalDocument.getUrl());
+						LOG.info("this is aem name and aem name from path {} and {}", aemtdasset.getName(), aemname);
+						assetManager.createOrUpdateAsset(regionFolder, aemname, url, properties, sdsId,
+								"technicalDocuments");
+					} else {
+						LOG.info("INSIDE CREATE ASSET METHOD");
+						assetManager.createOrUpdateAsset(regionFolder, name, url, properties, sdsId,
+								"technicalDocuments");
+					}
+					LOG.info("EXITED from CREATE OR UPDATE ASSET METHOD");
+				} else {
+					LOG.info("Input stream is null for document: {} | Status: {} | Folder: {}", docName, status,
+							regionFolder.getPath());
+				}
+			}
+			if (status.equals(ImportStatus.UPDATED) && !aemname.equals(name)) {
+				return new ImporterResult(regionFolder.getPath() + "/" + aemname, aemname, status);
+			} else
+				return new ImporterResult(regionFolder.getPath() + "/" + name, name, status);
+		}
+	}
 
 
     private List<ImporterResult> deleteTechnicalDocuments(Region region, List<TechnicalDocument> technicalDocuments) {
@@ -239,7 +276,9 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     .map(td -> td.getTitle().replaceAll(IngredionImporterConstants.NON_VALID_CHARS, " "))
                     .collect(Collectors.toSet());
             LOG.info(" Sharepoint File Names: {}", names);
-
+            Set<Integer> ids = technicalDocuments.stream()
+            		.map(td -> td.getId())
+            		.collect(Collectors.toSet());
             Set<String> allDocIds = sharePointServices.stream()
                     .flatMap(sps -> sps.getTechnicalDocuments().stream())
                     .map(techDoc -> techDoc.getId().toString())
@@ -264,7 +303,8 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
                 assetManager.getTechnicalDocumentAssets(region).forEach(asset -> {
                     try {
-                        if (!names.contains(asset.getName())) {
+                    		LOG.info("no delete: {} ", asset.getId().toString());
+                        if (!ids.contains(asset.getId())) {
                             LOG.info("deleting technical document = {} asset name is {} ", asset.getPath(), asset.getName());
                             results.add(new ImporterResult(asset.getPath(), asset.getName(), ImportStatus.DELETED));
                             

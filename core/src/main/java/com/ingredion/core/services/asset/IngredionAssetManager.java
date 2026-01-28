@@ -26,7 +26,7 @@ public interface IngredionAssetManager {
 
     public abstract List<TechnicalDocumentAsset> getTechnicalDocumentAssets(Region region, Integer productId);
     public abstract List<Asset> getTechnicalDocuments(Region region, Integer productId, List<String> assetIds);
-
+    public abstract Map<Integer, TechnicalDocumentAsset> getTechnicalDocumentAssetsCon(Region region);
     public abstract Long getTechnicalDocuments(Region region, Integer productId);
 
     public abstract List<SdsAsset> getSdsAssets();
@@ -50,4 +50,6 @@ public interface IngredionAssetManager {
     public abstract void revert();
 
 	boolean deleteAssetPublish(Resource assetResource);
+
+	
 }
