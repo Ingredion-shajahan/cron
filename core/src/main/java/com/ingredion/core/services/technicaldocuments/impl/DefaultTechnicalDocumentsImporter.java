@@ -248,6 +248,8 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 						LOG.info("INSIDE UPDATE ASSET METHOD name is {} aem path is {} spPath is {} ", aemname,
 								aemtdasset.getPath(), technicalDocument.getUrl());
 						LOG.info("this is aem name and aem name from path {} and {}", aemtdasset.getName(), aemname);
+						LOG.info("INSIDE UPDATE ASSETUrl()");
+						
 						assetManager.createOrUpdateAsset(regionFolder, aemname, url, properties, sdsId,
 								"technicalDocuments");
 					} else {
