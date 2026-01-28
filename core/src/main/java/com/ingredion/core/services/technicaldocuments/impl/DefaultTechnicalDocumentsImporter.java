@@ -250,8 +250,14 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 						LOG.info("this is aem name and aem name from path {} and {}", aemtdasset.getName(), aemname);
 						LOG.info("INSIDE UPDATE ASSETUrl()");
 						
-						assetManager.createOrUpdateAsset(regionFolder, aemname, url, properties, sdsId,
-								"technicalDocuments");
+						if(assetManager.deleteAssetPublish(aemtdasset.adaptTo(Resource.class))) {
+                        	LOG.info("pre-technical deleteAsset: {} ", aemtdasset.adaptTo(Resource.class).getPath());
+                        	assetManager.deleteAsset(aemtdasset.adaptTo(Resource.class));
+                        	LOG.info("post-technical deleteAsset: {}", aemtdasset.adaptTo(Resource.class).getPath());
+                        	status = ImportStatus.DELETED;
+                        }else {
+                        	LOG.info("no deleteAsset", aemtdasset.adaptTo(Resource.class).getPath());
+                        }
 					} else {
 						LOG.info("INSIDE CREATE ASSET METHOD");
 						assetManager.createOrUpdateAsset(regionFolder, name, url, properties, sdsId,
