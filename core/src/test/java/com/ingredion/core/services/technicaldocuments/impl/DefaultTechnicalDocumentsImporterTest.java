@@ -142,18 +142,18 @@ class DefaultTechnicalDocumentsImporterTest {
         // Given
         List<TechnicalDocument> technicalDocuments = new ArrayList<>();
         technicalDocuments.add(technicalDocument);
-        when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
-        when(sharePointService.getRegion()).thenReturn(region);
+        lenient().when(sharePointService.getTechnicalDocuments()).thenReturn(technicalDocuments);
+        lenient().when(sharePointService.getRegion()).thenReturn(region);
         
         // Mock the getTechnicalDocumentAssetsCon to return map with the existing document
         TechnicalDocumentAsset existingAsset = mock(TechnicalDocumentAsset.class);
-        when(existingAsset.getId()).thenReturn(123);
-        when(existingAsset.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region/Test Document.pdf");
-        when(existingAsset.getLastModified()).thenReturn(System.currentTimeMillis() - 100000);
+        lenient().when(existingAsset.getId()).thenReturn(123);
+        lenient().when(existingAsset.getPath()).thenReturn("/content/dam/ingredion/technical-documents/test-region/Test Document.pdf");
+        lenient().when(existingAsset.getLastModified()).thenReturn(System.currentTimeMillis() - 100000);
         
         Map<Integer, TechnicalDocumentAsset> assetMap = new HashMap<>();
         assetMap.put(123, existingAsset);
-        when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(assetMap);
+        lenient().when(assetManager.getTechnicalDocumentAssetsCon(region)).thenReturn(assetMap);
         lenient().when(assetManager.getSdsAssets()).thenReturn(Collections.emptyList());
 
         // Setup asset manager mocks for this test
