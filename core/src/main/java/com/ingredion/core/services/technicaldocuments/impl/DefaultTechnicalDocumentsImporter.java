@@ -17,6 +17,7 @@ import org.osgi.service.component.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
@@ -197,8 +198,10 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
 					Long AEMlastModified = aemtdasset.getLastModified();
 					Long SPlastModified = technicalDocument.getModified().getTimeInMillis();
-
-					LOG.info("Last Modified Date from method: {}", AEMlastModified);
+					Instant instantaem = Instant.ofEpochMilli(AEMlastModified);
+					
+					LOG.info("Last Modified Date from method: {}", instantaem);
+					LOG.info("Last Modified Date from method: {}", technicalDocument.getModified());
 
 					status = (SPlastModified > AEMlastModified) ? ImportStatus.UPDATED : ImportStatus.IGNORED;
 
