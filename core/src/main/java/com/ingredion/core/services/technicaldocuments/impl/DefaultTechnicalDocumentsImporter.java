@@ -173,6 +173,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 			LOG.info("INSIDE technical document block");
 			
 			TechnicalDocumentAsset aemtdasset = aemTechnicalDocuments.get(technicalDocument.getId());
+			if (aemtdasset != null) {
 			int lastSlashIndex = aemtdasset.getPath().lastIndexOf("/");
 
 			String aemname = aemtdasset.getPath().substring(lastSlashIndex + 1);
@@ -191,6 +192,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 }else {
                 	LOG.info("no deleteAsset", aemtdasset.adaptTo(Resource.class).getPath());
                 }
+			}
 			}
 			// Technical Document Handling
             assetResource = regionFolder.getChild(name);
