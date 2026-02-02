@@ -133,7 +133,7 @@ data:
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
-              matches: "^(/content/dam/ingredion/sds-documents.*|/na/es-mx.*|/na/disclaimer.*|/sa/pt-br.*|/sa/es-co.*|/sa/es-ar.*|/emea/en-uk.*|/apac/en-sg.*|/apac/ja-jp.*)"
+              matches: "^(/na/es-mx.*|/na/disclaimer.*|/sa/pt-br.*|/sa/es-co.*|/sa/es-ar.*|/emea/en-uk.*|/apac/en-sg.*|/apac/ja-jp.*)"
         action:
           type: selectOrigin
           originName: aem65-origin
