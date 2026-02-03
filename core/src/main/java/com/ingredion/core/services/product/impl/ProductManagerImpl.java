@@ -8,6 +8,7 @@ import com.day.cq.search.QueryBuilder;
 import com.day.cq.search.result.Hit;
 import com.day.cq.search.result.SearchResult;
 import com.ingredion.core.services.constants.IngredionImporterConstants;
+import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.product.ProductManager;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.*;
@@ -315,6 +316,30 @@ public class ProductManagerImpl implements ProductManager {
         }
 
         return cfIds;
+    }
+    
+    @Override
+    public Map<Integer, Resource> getCfIdsCon(Region region, String rootpath) {
+        String cfFolderPath = rootpath +"/"+ region.getName();
+        Resource cfFolder = resourceResolver.getResource(cfFolderPath);
+        Map<Integer, Resource> cfResourceMap = new HashMap<Integer, Resource>();
+        Integer cfId = null;
+        LOG.info("Folder path {} ",cfFolderPath);
+        if (cfFolder != null) {
+        	LOG.info("get Resource");
+            for (Resource cfResource : cfFolder.getChildren()) {
+            	Resource meta = cfResource.getChild("jcr:content/data/master");
+            	LOG.info("before metadata");
+                if (meta != null) {
+                	LOG.info("get the id for map before");
+                    cfId= meta.getValueMap().get("id", Integer.class);
+                    LOG.info("get the id for map before {}",cfId);
+                    cfResourceMap.put(cfId,cfResource);
+                }
+            }
+        }
+
+        return cfResourceMap;
     }
 
     @Override

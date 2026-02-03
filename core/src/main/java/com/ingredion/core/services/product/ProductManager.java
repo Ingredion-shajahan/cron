@@ -3,8 +3,10 @@ package com.ingredion.core.services.product;
 import com.day.cq.search.QueryBuilder;
 import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.sling.api.SlingHttpServletRequest;
+import org.apache.sling.api.resource.Resource;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ProductManager {
     /**
@@ -40,4 +42,6 @@ public interface ProductManager {
      * Revert all pending changes.
      */
     void revert();
+
+	Map<Integer, Resource> getCfIdsCon(Region region, String rootpath);
 }
