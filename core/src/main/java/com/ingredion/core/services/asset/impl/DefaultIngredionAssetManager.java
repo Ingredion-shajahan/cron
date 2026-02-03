@@ -523,6 +523,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         	LOG.info("pre deleteAssetPublish: {}", assetResource.getPath());
         	replicator.replicate(session, ReplicationActionType.DEACTIVATE, assetResource.getPath());
         	LOG.info("post deleteAssetPublish: {}", assetResource.getPath());
+        	return true;
         } catch (ReplicationException e) {
             LOG.error("Failed to delete asset at path '{}': {}",
                     assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
@@ -532,7 +533,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
                     assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);
             return false;
         }
-        return true;
+        
     }
     // over
     @Override
