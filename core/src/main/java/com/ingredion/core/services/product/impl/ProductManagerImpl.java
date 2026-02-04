@@ -313,7 +313,7 @@ public class ProductManagerImpl implements ProductManager {
                 cfIds.add(cfResource.getPath());
             }
         }
-
+        LOG.info("cfcf");
         return cfIds;
     }
 
