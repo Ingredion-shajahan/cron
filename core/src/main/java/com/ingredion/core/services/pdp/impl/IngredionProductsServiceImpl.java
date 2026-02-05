@@ -370,9 +370,9 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             }
             if (cfNodeName.equals("productName")) {
             	LOG.info("inside id concatination {}",fragmentName);
-            	String fragmentId = appMap.get(cfNodeName).toString();
+            	String fragmentId = appMap.get("id").toString();
             	//fragmentName = fragmentName + "@" + fragmentId;
-            	LOG.info("inside id concatination after {}",fragmentId);
+            	LOG.info("inside id concatination after {}",fragmentName + "@" + fragmentId);
             }
             	
             ContentFragment fragment = contentFragmentService.getOrCreateFragment(
