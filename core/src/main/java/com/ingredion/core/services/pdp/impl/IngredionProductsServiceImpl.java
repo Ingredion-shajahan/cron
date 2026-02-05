@@ -17,6 +17,7 @@ import com.ingredion.core.services.constants.IngredionImporterConstants;
 import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.resource.*;
+import org.apache.sling.jcr.resource.api.JcrResourceConstants;
 import org.osgi.service.component.annotations.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -360,6 +361,32 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
         if (fragmentTemplate == null) {
             throw new IllegalStateException("CF Model not found at " + cfModelPath);
         }
+        Map<String, Resource> cfMap = new HashMap<String, Resource>();
+        LOG.info("create of cf map cfNodeName is {}",cfNodeName);
+        if (cfNodeName.equals("productName")) {
+	        Resource parentResource;
+			try {
+				parentResource = ResourceUtil.getOrCreateResource(resourceResolver, parentCfPath + "/" + region,
+				        JcrResourceConstants.NT_SLING_FOLDER, JcrResourceConstants.NT_SLING_FOLDER, false);
+				LOG.info("get children before");
+				Iterable <Resource> cfResource = parentResource.getChildren();
+				LOG.info("get children after");
+				for (Resource resource : cfResource) {
+	            	Resource meta = resource.getChild("jcr:content/data/master");
+                    if (meta != null) {
+                        String cfId = meta.getValueMap().get("id", String.class);
+                        LOG.info("the id is {}",cfId);
+                        cfMap.put(cfId, resource);
+                    }
+	            }
+
+			} catch (PersistenceException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+        }
+        LOG.info("end of cf map ");
+        
         for (Map<String, Object> appMap : applicationsMaps) {
             String fragmentName = appMap.get(cfNodeName).toString();
             fragmentName = fragmentName.replace(" - ", " ").replaceAll("[^a-zA-Z0-9 ]+", "").replaceAll(" ", "-").toLowerCase();
@@ -368,11 +395,11 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 LOG.warn("Skipping application with missing id: {}", appMap);
                 continue;
             }
+            //my code
             if (cfNodeName.equals("productName")) {
             	LOG.info("inside id concatination {}",fragmentName);
             	String fragmentId = appMap.get("id").toString();
-            	//fragmentName = fragmentName + "@" + fragmentId;
-            	LOG.info("inside id concatination after {}",fragmentName + "@" + fragmentId);
+            	LOG.info("inside id concatination after {}",fragmentName);
             }
             	
             ContentFragment fragment = contentFragmentService.getOrCreateFragment(
