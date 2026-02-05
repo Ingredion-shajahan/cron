@@ -98,7 +98,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 List<String> subApplicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications");
                 List<String> attributeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "attributes");
                 List<String> documentTypeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "document-type");
-                LOG.info("get all cf ids");
+                
                 List<String> applicationSharepointIds = applications.stream()
                         .map(Application::getId)
                         .map(String::valueOf)
@@ -115,23 +115,13 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                         .map(DocumentType::getId)
                         .map(String::valueOf)
                         .collect(Collectors.toList());
-                List<String> productSharepointIds = products.stream()
-                        .map(Product::getTitle)
-                        .filter(Objects::nonNull)
-                        .map(title -> title
-                                .replace(" - ", " ")           // Replace " - " with space
-                                .replaceAll("[^a-zA-Z0-9 ]+", "") // Remove non-alphanumeric except space
-                                .trim()                        // Remove leading/trailing space
-                                .replaceAll("\\s+", "-")       // Replace 1+ spaces with single hyphen
-                                .toLowerCase())
-                        .collect(Collectors.toList());
-                
+                                
                 List<String> productSpIds = products.stream()
                         .map(Product::getId)
                         .map(String::valueOf)
                         .collect(Collectors.toList());
-                
                 LOG.info("productspids are {}",productSpIds);
+                
                 List<String> productsCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "products");
 
                 applicationsMaps = getApplicationsAsMap(applications);
@@ -176,22 +166,16 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
         List<ImporterResult> results = new ArrayList<>();
         
         if(cqModel.contains("products")) {
-        	LOG.info("get Resource");
-                   	
+        	
 	        for (String cfpath : cfIds) {
 	            Resource cfResource = resourceResolver.getResource(cfpath);
 	            if (cfResource == null) continue;
 	
 	            Resource model = cfResource.getChild("jcr:content/data");
 	            String modelPath = model == null ? null : model.getValueMap().get("cq:model", String.class);
-	            LOG.info("model path: {} ", modelPath);
-	            
 	            String path = cfpath.substring(cfpath.lastIndexOf('/') + 1);
-	            LOG.info("path : {} ", path);
-	            
 	            Resource data = cfResource.getChild("jcr:content/data/master");
 	            String cfId= data.getValueMap().get("id", String.class);
-	            LOG.info("content fragment id deleteAsset: {} ", cfId);
 	            
 	            // If SharePoint does NOT have this ID OR the cqModel does not match, delete the content fragment
 	            if (!sharepointIds.isEmpty() && (!sharepointIds.contains(cfId) || (cqModel != null && !cqModel.equals(modelPath)))) {
@@ -384,7 +368,13 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 LOG.warn("Skipping application with missing id: {}", appMap);
                 continue;
             }
-
+            if (cfNodeName.equals("productName")) {
+            	LOG.info("inside id concatination {}",fragmentName);
+            	String fragmentId = appMap.get(cfNodeName).toString();
+            	//fragmentName = fragmentName + "@" + fragmentId;
+            	LOG.info("inside id concatination after {}",fragmentId);
+            }
+            	
             ContentFragment fragment = contentFragmentService.getOrCreateFragment(
                     resourceResolver, parentCfPath + "/" + region, fragmentName, fragmentTemplate, results, appMap, options);
 
