@@ -362,20 +362,16 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             throw new IllegalStateException("CF Model not found at " + cfModelPath);
         }
         Map<String, Resource> cfMap = new HashMap<String, Resource>();
-        LOG.info("create of cf map cfNodeName is {}",cfNodeName);
         if (cfNodeName.equals("productName")) {
 	        Resource parentResource;
 			try {
 				parentResource = ResourceUtil.getOrCreateResource(resourceResolver, parentCfPath + "/" + region,
 				        JcrResourceConstants.NT_SLING_FOLDER, JcrResourceConstants.NT_SLING_FOLDER, false);
-				LOG.info("get children before");
 				Iterable <Resource> cfResource = parentResource.getChildren();
-				LOG.info("get children after");
 				for (Resource resource : cfResource) {
 	            	Resource meta = resource.getChild("jcr:content/data/master");
                     if (meta != null) {
                         String cfId = meta.getValueMap().get("id", String.class);
-                        LOG.info("the id is {}",cfId);
                         cfMap.put(cfId, resource);
                     }
 	            }
@@ -385,23 +381,39 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 				e.printStackTrace();
 			}
         }
-        LOG.info("end of cf map ");
-        
+                
         for (Map<String, Object> appMap : applicationsMaps) {
-            String fragmentName = appMap.get(cfNodeName).toString();
-            fragmentName = fragmentName.replace(" - ", " ").replaceAll("[^a-zA-Z0-9 ]+", "").replaceAll(" ", "-").toLowerCase();
+            String fragmentName1 = appMap.get(cfNodeName).toString();
+            String fragmentName = fragmentName1.replace(" - ", " ").replaceAll("[^a-zA-Z0-9 ]+", "").replaceAll(" ", "-").toLowerCase();
 
             if (fragmentName == null || fragmentName.isEmpty()) {
                 LOG.warn("Skipping application with missing id: {}", appMap);
                 continue;
             }
             //my code
+            LOG.info("start comparision ");
             if (cfNodeName.equals("productName")) {
-            	LOG.info("inside id concatination {}",fragmentName);
-            	String fragmentId = appMap.get("id").toString();
-            	LOG.info("inside id concatination after {}",fragmentName);
-            }
+            	String spId =appMap.get("id").toString();
+            	Resource cfResource = cfMap.get(spId);
+            	Resource name = cfResource.getChild("jcr:content/data/master");
+                String cfname = name.getValueMap().get(cfNodeName, String.class);
+                LOG.info("spId, cfid, fragmentName, cfname and path is  ",spId, fragmentName1,cfname, cfResource.getPath());
             	
+				/*
+				 * if (cfResource != null && fragmentName.equals(cfResource.getName())) {
+				 * 
+				 * }
+				 
+            	if(assetManager.deleteAssetPublish(cfResource)) {
+                	LOG.info("pre-product deleteAsset: {} ", cfId);
+                	assetManager.deleteAsset(cfResource);
+                	LOG.info("post-product deleteAsset: {}", cfId);
+                }else {
+                	LOG.info("no deleteAsset", cfId);
+                }*/
+            }
+            LOG.info("end comparision ");
+            //	
             ContentFragment fragment = contentFragmentService.getOrCreateFragment(
                     resourceResolver, parentCfPath + "/" + region, fragmentName, fragmentTemplate, results, appMap, options);
 
