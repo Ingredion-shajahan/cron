@@ -397,7 +397,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             	Resource cfResource = cfMap.get(spId);
             	Resource name = cfResource.getChild("jcr:content/data/master");
                 String cfname = name.getValueMap().get(cfNodeName, String.class);
-                LOG.info("spId, cfid, fragmentName, cfname and path is  ",spId, fragmentName1,cfname, cfResource.getPath());
+                LOG.info("spId, cfid, fragmentName, cfname and path is spid {} fragname {} cfname {} path   ",spId, fragmentName1,cfname, cfResource.getPath());
             	
 				/*
 				 * if (cfResource != null && fragmentName.equals(cfResource.getName())) {
