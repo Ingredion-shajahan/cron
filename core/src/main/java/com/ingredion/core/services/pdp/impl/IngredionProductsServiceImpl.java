@@ -397,13 +397,12 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             	Resource cfResource = cfMap.get(spId);
             	Resource name = cfResource.getChild("jcr:content/data/master");
                 String cfname = name.getValueMap().get(cfNodeName, String.class);
-                LOG.info("spId, cfid, fragmentName, cfname and path is spid {} fragname {} cfname {} path   ",spId, fragmentName1,cfname, cfResource.getPath());
-            	
-				/*
-				 * if (cfResource != null && fragmentName.equals(cfResource.getName())) {
-				 * 
-				 * }
-				 
+                LOG.info("spid {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
+            
+				if (cfResource != null && fragmentName1.equals(cfResource.getName())) {
+					LOG.info("The names are different SPname {} and CFname {}", fragmentName1,cfname);
+				}
+				 /*
             	if(assetManager.deleteAssetPublish(cfResource)) {
                 	LOG.info("pre-product deleteAsset: {} ", cfId);
                 	assetManager.deleteAsset(cfResource);
