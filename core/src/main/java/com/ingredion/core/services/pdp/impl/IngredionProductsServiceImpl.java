@@ -392,35 +392,32 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             }
             //my code
             LOG.info("start comparision ");
+            
             if (cfNodeName.equals("productName")) {
             	String spId =appMap.get("id").toString();
             	Resource cfResource = cfMap.get(spId);
-            	Resource name = cfResource.getChild("jcr:content/data/master");
-                String cfname = name.getValueMap().get(cfNodeName, String.class);
-                LOG.info("spid {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
-                
-				if (cfResource != null && !fragmentName1.equals(cfname)) {
-					LOG.info("The names are different SPname {} and CFname {}", fragmentName1,cfname);
-				}
-				 /*
-            	if(assetManager.deleteAssetPublish(cfResource)) {
-                	LOG.info("pre-product deleteAsset: {} ", cfId);
-                	assetManager.deleteAsset(cfResource);
-                	LOG.info("post-product deleteAsset: {}", cfId);
-                }else {
-                	LOG.info("no deleteAsset", cfId);
-                }*/
-            }
-            LOG.info("end comparision ");
+            	LOG.info("start now comparision ");              
+				if (cfResource != null) {
+					Resource name = cfResource.getChild("jcr:content/data/master");
+	                String cfname = name.getValueMap().get(cfNodeName, String.class);
+	                LOG.info("spid {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
+					if (!fragmentName1.equals(cfname)) {
+						LOG.info("inside comparision");
+					}
+				} 
+             }
+                        LOG.info("end comparision ");
             //	
-            ContentFragment fragment = contentFragmentService.getOrCreateFragment(
-                    resourceResolver, parentCfPath + "/" + region, fragmentName, fragmentTemplate, results, appMap, options);
+            
+        ContentFragment fragment = contentFragmentService.getOrCreateFragment(
+                resourceResolver, parentCfPath + "/" + region, fragmentName, fragmentTemplate, results, appMap, options);
 
-            if (fragment == null) {
-                throw new IllegalStateException("Failed to create CF for " + fragmentName);
-            }
-
+        if (fragment == null) {
+            throw new IllegalStateException("Failed to create CF for " + fragmentName);
         }
+
+    }
+    
         return results;
     }
     /**
