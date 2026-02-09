@@ -398,8 +398,8 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             	Resource name = cfResource.getChild("jcr:content/data/master");
                 String cfname = name.getValueMap().get(cfNodeName, String.class);
                 LOG.info("spid {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
-            
-				if (cfResource != null && fragmentName1.equals(cfResource.getName())) {
+                
+				if (cfResource != null && !fragmentName1.equals(cfname)) {
 					LOG.info("The names are different SPname {} and CFname {}", fragmentName1,cfname);
 				}
 				 /*
