@@ -402,7 +402,15 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 	                String cfname = name.getValueMap().get(cfNodeName, String.class);
 	                LOG.info("spid {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
 					if (!fragmentName1.equals(cfname)) {
-						LOG.info("inside comparision");
+						LOG.info("inside comparision of names");
+						LOG.info("CF NOT found in SharePoint IDs (marked for deletion) and the cfid is {}.", cfResource.getPath());
+		                if(assetManager.deleteAssetPublish(cfResource)) {
+		                	LOG.info("pre-product deleteAsset: {} ", cfResource.getPath());
+		                	assetManager.deleteAsset(cfResource);
+		                	LOG.info("post-product deleteAsset: {}", cfResource.getPath());
+		                }else {
+		                	LOG.info("no deleteAsset", cfResource.getPath());
+		                }
 					}
 				} 
              }
