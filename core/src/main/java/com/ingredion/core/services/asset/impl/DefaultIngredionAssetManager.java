@@ -520,9 +520,9 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         resourceResolver.refresh();
         Session session = resourceResolver.adaptTo(Session.class);
         try {
-        	LOG.info("pre deleteAssetPublish: {}", assetResource.getPath());
+        	LOG.info("pre deleteAsset Publish: {}", assetResource.getPath());
         	replicator.replicate(session, ReplicationActionType.DEACTIVATE, assetResource.getPath());
-        	LOG.info("post deleteAssetPublish: {}", assetResource.getPath());
+        	LOG.info("post deleteAsset Publish: {}", assetResource.getPath());
         } catch (ReplicationException e) {
             LOG.error("Failed to delete asset at path '{}': {}",
                     assetResource != null ? assetResource.getPath() : "null", e.getMessage(), e);

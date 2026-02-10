@@ -181,11 +181,11 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 	            // If SharePoint does NOT have this ID OR the cqModel does not match, delete the content fragment
 	            if (!sharepointIds.isEmpty() && (!sharepointIds.contains(cfId) || (cqModel != null && !cqModel.equals(modelPath)))) {
 	                results.add(new ImporterResult(cfpath, path, ImportStatus.DELETED));
-	                LOG.info("CF NOT found in SharePoint IDs (marked for deletion) and the cfid is {}.", cfId);
+	                LOG.info("CF NOT found in SharePoint IDs (marked for deletion) and the cfpath is {}.", cfId);
 	                if(assetManager.deleteAssetPublish(cfResource)) {
-	                	LOG.info("pre-product deleteAsset: {} ", cfId);
+	                	LOG.info("pre-product deleteAsset author: {} ", cfId);
 	                	assetManager.deleteAsset(cfResource);
-	                	LOG.info("post-product deleteAsset: {}", cfId);
+	                	LOG.info("post-product deleteAsset author: {}", cfId);
 	                }else {
 	                	LOG.info("no deleteAsset", cfId);
 	                }
@@ -400,11 +400,10 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 				if (cfResource != null) {
 					Resource name = cfResource.getChild("jcr:content/data/master");
 	                String cfname = name.getValueMap().get(cfNodeName, String.class);
-	                LOG.info("spid {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
+	                LOG.info("spid try again {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
 					if (!fragmentName1.equals(cfname)) {
 						LOG.info("inside comparision of names");
-						LOG.info("CF NOT found in SharePoint IDs (marked for deletion) and the cfid is {}.", cfResource.getPath());
-		                if(assetManager.deleteAssetPublish(cfResource)) {
+						if(assetManager.deleteAssetPublish(cfResource)) {
 		                	LOG.info("pre-product deleteAsset: {} ", cfResource.getPath());
 		                	assetManager.deleteAsset(cfResource);
 		                	LOG.info("post-product deleteAsset: {}", cfResource.getPath());
