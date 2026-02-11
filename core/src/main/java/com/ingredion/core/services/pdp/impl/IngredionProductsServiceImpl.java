@@ -179,6 +179,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 	            String cfId= data.getValueMap().get("id", String.class);
 	            LOG.info("To delete the no marked content fragment {} the id is {}", !sharepointIds.contains(cfId),cfId);
 	            // If SharePoint does NOT have this ID OR the cqModel does not match, delete the content fragment
+	            LOG.info("i am inside delete ");
 	            if ((!sharepointIds.isEmpty() && (!sharepointIds.contains(cfId)) || (cqModel != null && !cqModel.equals(modelPath)))) {
 	                results.add(new ImporterResult(cfpath, path, ImportStatus.DELETED));
 	                LOG.info("CF NOT found in SharePoint IDs (marked for deletion) and the cfpath is {}.", cfId);
@@ -205,7 +206,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 	            // If SharePoint does NOT have this ID OR the cqModel does not match, delete the content fragment
 	            if (!sharepointIds.isEmpty() && (!sharepointIds.contains(id) || (cqModel != null && !cqModel.equals(modelPath)))) {
 	                results.add(new ImporterResult(cfId, id, ImportStatus.DELETED));
-	                LOG.info("CF with ID {} NOT found in SharePoint IDs (marked for deletion).", cfId);
+	                LOG.info("CF with ID {} NOT found in SharePoint ID (marked for deletion).", cfId);
 	                if(assetManager.deleteAssetPublish(cfResource)) {
 	                	LOG.info("pre-product deleteAsset: {} ", cfId);
 	                	assetManager.deleteAsset(cfResource);
@@ -375,7 +376,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                         cfMap.put(cfId, resource);
                     }
 	            }
-
+				LOG.info("the content fragments are populated to map ");
 			} catch (PersistenceException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
@@ -395,10 +396,12 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
             	String spId =appMap.get("id").toString();
             	Resource cfResource = cfMap.get(spId);           
 				if (cfResource != null) {
+					LOG.info("not null");
 					Resource name = cfResource.getChild("jcr:content/data/master");
 	                String cfname = name.getValueMap().get(cfNodeName, String.class);
-	                LOG.info("spid {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
+	                LOG.info("spid is {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
 					if (!fragmentName1.equals(cfname)) {
+						LOG.info("the names are different ");
 						if(assetManager.deleteAssetPublish(cfResource)) {
 		                	LOG.info("pre-product deleteAsset: {} ", cfResource.getPath());
 		                	assetManager.deleteAsset(cfResource);
