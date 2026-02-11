@@ -13,3 +13,7 @@ $include "./default_filters.any"
 /0102 { /type "allow" /extension "json" /path "/bin/ingredion-com/*" }
 
 /0103 { /type "allow" /extension "zip" /path "/bin/ingredion-com/*" }
+
+/0104 { /type "allow" /method "GET" /url "/bin/importer/technical-documents" }
+
+/0105 { /type "allow" /method "GET" /url "/bin/importer/technical-documents/*" }
