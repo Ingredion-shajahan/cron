@@ -177,9 +177,9 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 	            String path = cfpath.substring(cfpath.lastIndexOf('/') + 1);
 	            Resource data = cfResource.getChild("jcr:content/data/master");
 	            String cfId= data.getValueMap().get("id", String.class);
-	            
+	            LOG.info("To delete the no marked content fragment {} the id is {}", !sharepointIds.contains(cfId),cfId);
 	            // If SharePoint does NOT have this ID OR the cqModel does not match, delete the content fragment
-	            if (!sharepointIds.isEmpty() && (!sharepointIds.contains(cfId) || (cqModel != null && !cqModel.equals(modelPath)))) {
+	            if ((!sharepointIds.isEmpty() && (!sharepointIds.contains(cfId)) || (cqModel != null && !cqModel.equals(modelPath)))) {
 	                results.add(new ImporterResult(cfpath, path, ImportStatus.DELETED));
 	                LOG.info("CF NOT found in SharePoint IDs (marked for deletion) and the cfpath is {}.", cfId);
 	                if(assetManager.deleteAssetPublish(cfResource)) {
@@ -390,19 +390,15 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 LOG.warn("Skipping application with missing id: {}", appMap);
                 continue;
             }
-            //my code
-            LOG.info("start comparision ");
-            
+                       
             if (cfNodeName.equals("productName")) {
             	String spId =appMap.get("id").toString();
-            	Resource cfResource = cfMap.get(spId);
-            	LOG.info("start now comparision ");              
+            	Resource cfResource = cfMap.get(spId);           
 				if (cfResource != null) {
 					Resource name = cfResource.getChild("jcr:content/data/master");
 	                String cfname = name.getValueMap().get(cfNodeName, String.class);
-	                LOG.info("spid try again {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
+	                LOG.info("spid {} fragname {} cfname {} path {}  ",spId, fragmentName1,cfname, cfResource.getPath());
 					if (!fragmentName1.equals(cfname)) {
-						LOG.info("inside comparision of names");
 						if(assetManager.deleteAssetPublish(cfResource)) {
 		                	LOG.info("pre-product deleteAsset: {} ", cfResource.getPath());
 		                	assetManager.deleteAsset(cfResource);
@@ -414,8 +410,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 				} 
              }
                         LOG.info("end comparision ");
-            //	
-            
+                        
         ContentFragment fragment = contentFragmentService.getOrCreateFragment(
                 resourceResolver, parentCfPath + "/" + region, fragmentName, fragmentTemplate, results, appMap, options);
 
