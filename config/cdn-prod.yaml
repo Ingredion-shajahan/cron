@@ -23,20 +23,6 @@ data:
 
   originSelectors:
     rules:
-      - name: publish-cloud-origin-rule
-        when:
-          allOf:
-            - reqProperty: domain
-              in: [ "www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us" ]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/content/dam/.*\\.(pdf|PDF)$"
-        action:
-          type: selectOrigin
-          originName: publish-cloud-origin
-          skipCache: true
-
       - name: eds-sites
         when:
           allOf:
@@ -174,13 +160,6 @@ data:
           skipCache: false
 
     origins:
-      - name: publish-cloud-origin
-        domain: preview-p154883-e1640302.adobeaemcloud.com
-        forwardHost: false
-        forwardCookie: true
-        forwardAuthorization: false
-        timeout: 60
-
       - name: eds-origin
         domain: main--ingredion--aemsites.aem.live
         forwardHost: false
