@@ -573,6 +573,9 @@ public class SearchRepository {
                     resultObject.addProperty("assetType", asset.getMetadata("ingredion:documentTypeId").toString());
                 }
                 String assetFormat = !StringUtils.isEmpty(asset.getMimeType()) ? MediaType.parse(asset.getMimeType()).subtype().toUpperCase() : "";
+                log.info("MIME type using old MediaType in SearchRepository:{}",assetFormat);
+                String newAssetFormat = MimeUtils.mimeSubType(asset.getMimeType());
+                log.info("MIME type using new util class in SearchRepository: {}",newAssetFormat);
                 resultObject.addProperty("assetFormat", assetFormat);
                 resultObject.addProperty("assetSize", FileUtils.byteCountToDisplaySize(asset.getOriginal().getSize()));
                 resultObject.addProperty("assetLabel", "Download");
@@ -583,7 +586,7 @@ public class SearchRepository {
                 log.debug(" -- resource resolve is closed in getSearchListingResultsByTechnicalAndSdsDocuments method-{}", resource);
             }
         }
-
+        log.info("RESULTS OBJECT using new approach:{}",resultJsonObject.toString());
         return resultJsonObject;
     }
 

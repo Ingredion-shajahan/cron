@@ -2,7 +2,6 @@ package com.ingredion.core.helpers;
 
 import com.day.cq.dam.api.Asset;
 import com.day.cq.dam.api.Rendition;
-import com.google.common.net.MediaType;
 import com.ingredion.core.bean.SdsDocumentView;
 import com.ingredion.core.bean.TechnicalDocumentsView;
 import com.ingredion.core.services.asset.IngredionAssetManager;

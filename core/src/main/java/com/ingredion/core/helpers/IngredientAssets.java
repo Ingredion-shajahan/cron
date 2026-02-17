@@ -28,7 +28,7 @@ import java.util.zip.ZipOutputStream;
 public class IngredientAssets {
 
     protected final Logger log = LoggerFactory.getLogger(this.getClass());
-
+    
     public List<TechnicalDocumentAsset> getTechnicalDocumentAssets(IngredionAssetManager assetManager, Region region, int productId) {
         List<TechnicalDocumentAsset> technicalDocumentAssets = new ArrayList<TechnicalDocumentAsset>();
         if (region != null && productId != 0) {
@@ -264,6 +264,9 @@ public class IngredientAssets {
                     TechnicalDocumentsView technicalDocumentsView = new TechnicalDocumentsView();
                     technicalDocumentsView.setDocumentType(asset.getTechnicalDocument().getDocumentType().getDisplayName());
                     String assetFormat = !StringUtils.isEmpty(asset.getMimeType()) ? MediaType.parse(asset.getMimeType()).subtype().toUpperCase() : "";
+                    log.info("MIME type using old MediaType:{}",assetFormat);
+                    String newAssetFormat = MimeUtils.mimeSubType(asset.getMimeType());
+                    log.info("MIME type using new util class: {}",newAssetFormat);
                     technicalDocumentsView.setFormat(assetFormat);
                     technicalDocumentsView.setSize(FileUtils.byteCountToDisplaySize(asset.getAsset().getOriginal().getSize()));
                     technicalDocumentsView.setPath(asset.getPath());
