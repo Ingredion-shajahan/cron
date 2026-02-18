@@ -14,7 +14,7 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import static com.google.common.base.Preconditions.checkArgument;
 import javax.jcr.Node;
 import javax.jcr.NodeIterator;
 import javax.jcr.PathNotFoundException;
@@ -25,7 +25,7 @@ import java.util.*;
 
 import static com.day.cq.commons.jcr.JcrConstants.JCR_CONTENT;
 import static com.day.cq.commons.jcr.JcrConstants.MIX_CREATED;
-import static com.google.common.base.Preconditions.checkArgument;
+
 import static com.ingredion.core.services.constants.IngredionImporterConstants.*;
 
 /**
@@ -118,11 +118,20 @@ public class DefaultImporterAuditService implements ImporterAuditService {
     @Override
     public List<ImporterAuditRecord> getAuditRecords(Calendar startDate, Calendar endDate) {
         SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT);
+        
+        /*
         checkArgument(!startDate.after(endDate), "start date %s must not be after end date %s",
-                dateFormat.format(startDate.getTime()), dateFormat.format(endDate.getTime()));
+                dateFormat.format(startDate.getTime()), dateFormat.format(endDate.getTime())); */
+        
+        if (startDate.after(endDate)) {
+            throw new IllegalArgumentException(String.format(
+                "start date %s must not be after end date %s",
+                dateFormat.format(startDate.getTime()),
+                dateFormat.format(endDate.getTime())
+            ));
+        }
 
         List<ImporterAuditRecord> auditRecords = new ArrayList<>();
-
         try {
             Node auditNode = getSession().getNode(PATH_AUDIT);
             Calendar currentDate = (Calendar) startDate.clone();

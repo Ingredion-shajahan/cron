@@ -13,13 +13,8 @@ import com.ingredion.core.services.taxonomy.services.interceptors.LoggingRespons
 import com.ingredion.core.services.taxonomy.services.interceptors.SharepointHeaderInterceptor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.*;
-import org.apache.http.auth.AuthScope;
-import org.apache.http.auth.NTCredentials;
-import org.apache.http.client.CredentialsProvider;
 import org.apache.http.client.config.RequestConfig;
-import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
@@ -271,8 +266,12 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                     List<Product> productsForDoc = productIds.stream().map(productsMap::get).filter(Objects::nonNull).collect(Collectors.toList());
 
                     String url = "";
+                    String urlNew = "";
                     try {
-                        url = it.get("EncodedAbsUrl") != null ? URLDecoder.decode((String) it.get("EncodedAbsUrl"), Charsets.UTF_8.name()) : "";
+                    	url = it.get("EncodedAbsUrl") != null ? URLDecoder.decode((String) it.get("EncodedAbsUrl"), Charsets.UTF_8.name()) : "";
+                    	LOG.info("old URL using Charsets:{}", url);
+                    	urlNew = it.get("EncodedAbsUrl") != null ? URLDecoder.decode((String) it.get("EncodedAbsUrl"), StandardCharsets.UTF_8) : "";
+                        LOG.info("New URL using StandardCharsets:{}", urlNew);
                     } catch (Exception e) {
                         LOG.warn("Error decoding EncodedAbsUrl for technical document: {}", e.getMessage());
                     }
