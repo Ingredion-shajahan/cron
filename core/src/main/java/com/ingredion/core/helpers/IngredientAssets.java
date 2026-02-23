@@ -1,7 +1,6 @@
 package com.ingredion.core.helpers;
 
 import com.day.cq.dam.api.Asset;
-import com.google.common.net.MediaType;
 import com.ingredion.core.bean.SdsDocumentView;
 import com.ingredion.core.bean.TechnicalDocumentsView;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -263,10 +262,10 @@ public class IngredientAssets {
                 for (TechnicalDocumentAsset asset : technicalDocumentAssets) {
                     TechnicalDocumentsView technicalDocumentsView = new TechnicalDocumentsView();
                     technicalDocumentsView.setDocumentType(asset.getTechnicalDocument().getDocumentType().getDisplayName());
-                    String assetFormat = !StringUtils.isEmpty(asset.getMimeType()) ? MediaType.parse(asset.getMimeType()).subtype().toUpperCase() : "";
-                    log.info("MIME type using old MediaType:{}",assetFormat);
-                    String newAssetFormat = MimeUtils.mimeSubType(asset.getMimeType());
-                    log.info("MIME type using new util class: {}",newAssetFormat);
+                    //String oldassetFormat = !StringUtils.isEmpty(asset.getMimeType()) ? MediaType.parse(asset.getMimeType()).subtype().toUpperCase() : "";
+                    //log.info("MIME type using old MediaType:{}",oldassetFormat);
+                    String assetFormat = MimeUtils.mimeSubType(asset.getMimeType());
+                    log.info("MIME type using new util class: {}",assetFormat);
                     technicalDocumentsView.setFormat(assetFormat);
                     technicalDocumentsView.setSize(FileUtils.byteCountToDisplaySize(asset.getAsset().getOriginal().getSize()));
                     technicalDocumentsView.setPath(asset.getPath());

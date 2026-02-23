@@ -6,6 +6,8 @@ import com.google.common.base.Joiner;
 import com.ingredion.core.services.audit.ImporterAuditRecord;
 import com.ingredion.core.services.audit.ImporterAuditService;
 import com.ingredion.core.services.result.ImporterExecutionResult;
+import com.ingredion.core.services.result.ImporterResult;
+
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.sling.api.resource.*;
 import org.osgi.service.component.annotations.Activate;
@@ -14,7 +16,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import static com.google.common.base.Preconditions.checkArgument;
 import javax.jcr.Node;
 import javax.jcr.NodeIterator;
 import javax.jcr.PathNotFoundException;
@@ -22,6 +23,8 @@ import javax.jcr.RepositoryException;
 import javax.jcr.Session;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.day.cq.commons.jcr.JcrConstants.JCR_CONTENT;
 import static com.day.cq.commons.jcr.JcrConstants.MIX_CREATED;
@@ -62,11 +65,13 @@ public class DefaultImporterAuditService implements ImporterAuditService {
         try {
             Resource auditRecordRes = createAuditRecordResource(this.resourceResolver);
             ModifiableValueMap props = auditRecordRes.adaptTo(ModifiableValueMap.class);
-
+            LOG.info("results (count={}): {}",
+                    result.getResults().size(), 
+                    result.getResults());
             String[] resultStrings = result.getResults().stream()
                     .map(r -> MAP_JOINER.join((Iterable<?>) r.toList()))
                     .toArray(String[]::new);
-            
+            LOG.info("resultsStrings: {}",resultStrings.toString());   
             props.put(PROPERTY_RESULTS, resultStrings);
             props.put(PROPERTY_DURATION, result.getDuration());
 

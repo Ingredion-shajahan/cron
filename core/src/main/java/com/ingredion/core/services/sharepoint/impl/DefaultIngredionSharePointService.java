@@ -2,7 +2,6 @@ package com.ingredion.core.services.sharepoint.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.base.Charsets;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -266,12 +265,12 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                     List<Product> productsForDoc = productIds.stream().map(productsMap::get).filter(Objects::nonNull).collect(Collectors.toList());
 
                     String url = "";
-                    String urlNew = "";
+                   // String urlNew = "";
                     try {
-                    	url = it.get("EncodedAbsUrl") != null ? URLDecoder.decode((String) it.get("EncodedAbsUrl"), Charsets.UTF_8.name()) : "";
-                    	LOG.info("old URL using Charsets:{}", url);
-                    	urlNew = it.get("EncodedAbsUrl") != null ? URLDecoder.decode((String) it.get("EncodedAbsUrl"), StandardCharsets.UTF_8) : "";
-                        LOG.info("New URL using StandardCharsets:{}", urlNew);
+                    	//url = it.get("EncodedAbsUrl") != null ? URLDecoder.decode((String) it.get("EncodedAbsUrl"), Charsets.UTF_8.name()) : "";
+                    	//LOG.info("old URL using Charsets:{}", url);
+                    	url = it.get("EncodedAbsUrl") != null ? URLDecoder.decode((String) it.get("EncodedAbsUrl"), StandardCharsets.UTF_8) : "";
+                        LOG.info("New URL using StandardCharsets:{}", url);
                     } catch (Exception e) {
                         LOG.warn("Error decoding EncodedAbsUrl for technical document: {}", e.getMessage());
                     }
