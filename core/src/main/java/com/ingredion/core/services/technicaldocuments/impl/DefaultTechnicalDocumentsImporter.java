@@ -109,8 +109,8 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 		LOG.info("INSIDE IMPORTING TECHNICAL DOCUMENT METHODS: {}");
 
 		Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);
-        LOG.info("region folder {}",regionFolder.getPath());
         String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
+        LOG.info("the title of the document is 1 {}",technicalDocument.getTitle());
         Resource assetResource = null;
         String docType = String.valueOf(technicalDocument.getDocumentType());
         String docName = name.toUpperCase();
@@ -223,7 +223,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 url = technicalDocument.getUrl();
                 LOG.debug("Import status: {} | Document: {}", status, docName);
 
-
+                LOG.info("the title of the document is 2 {}",technicalDocument.getTitle());
                 Map<String, Object> properties = new HashMap<>();
                 properties.put(PROPERTY_ID, technicalDocument.getId());
                 properties.put(PROPERTY_DOCUMENT_TYPE_ID, technicalDocument.getDocumentType() != null ? technicalDocument.getDocumentType().getTitle() : null);
@@ -233,6 +233,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 properties.put(PROPERTY_DOC_CATEGORY, "technical");
                 properties.put(PROPERTY_PUBLIC, technicalDocument.isPublick());
                 properties.put(PROPERTY_EXTRANET, technicalDocument.isExtranet());
+                properties.put("dc:title", technicalDocument.getTitle());
                 LOG.info("ID {} , is public {} , is extranet {} name {} ",technicalDocument.getId(),technicalDocument.isPublick(),  technicalDocument.isExtranet(), name);
 
                 if (!StringUtils.isEmpty(url)) {
