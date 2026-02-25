@@ -2,9 +2,6 @@ package com.ingredion.core.services.sharepoint.impl;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
 import com.ingredion.core.services.sharepoint.IngredionSharePointService;
 import com.ingredion.core.services.taxonomy.models.*;
 import com.ingredion.core.services.taxonomy.services.interceptors.LoggingRequestInterceptor;
@@ -22,8 +19,6 @@ import org.osgi.service.component.annotations.*;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import static java.util.concurrent.TimeUnit.HOURS;
-
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -33,8 +28,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.concurrent.ExecutionException;
-
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Component(
@@ -87,10 +82,15 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
     public static final String CONNECT_TIMEOUT = "connect.timeout";
 
     public static final String SOCKET_TIMEOUT = "socket.timeout";
+    
+    
+    private final Map<String, CacheEntry> cache = new ConcurrentHashMap<>();
 
+    private static final long CACHE_EXPIRY_MILLIS = TimeUnit.HOURS.toMillis(20);
+    
     final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    
     private Region region;
-    private LoadingCache<String, Object> cache;
     private final Map<String, String> selectFields = new HashMap<>();
     private volatile String sharePointUrl;
     private volatile int sharePointMaxResults;
@@ -102,32 +102,27 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         LOG.info("regionName {}, regionName {}, regionTitle {}",regionName, regionName, regionTitle);
         return region;
     }
-    @Override
-    public List<Application> getApplications() {
-        List<Map<String, Object>> items = null;
-        try {
-            items = (List<Map<String, Object>>) cache.get(applicationsTitle);
-        } catch (ClassCastException | ExecutionException e) {
-            LOG.error("Failed to get items from cache for key '{}': {}", subApplicationsTitle, e.getMessage(), e);
-            return Collections.emptyList();
-        }
-        return items.stream()
-                .map(it -> new Application(
-                        (Integer) it.get("ID"),
-                        (String) it.get("Title"),
-                        getModified(it)))
-                .collect(Collectors.toList());
-    }
-
+    
+	@Override
+	public List<Application> getApplications() {
+		List<Map<String, Object>> items = getListFromCache(applicationsTitle);
+		LOG.info("Applications list in updated class: {}", items.toString());
+		return items.stream()
+				.map(it -> new Application((Integer) it.get("ID"), (String) it.get("Title"), getModified(it)))
+				.collect(Collectors.toList());
+	}
+    
+    @SuppressWarnings("unchecked")
     @Override
     public List<SubApplication> getSubApplications() {
         try {
             List<Application> applications = getApplications();
+            LOG.info("Applications from getApplications : {}", applications.size());
             List<Map<String, Object>> items = (List<Map<String, Object>>) getListFromCache(subApplicationsTitle);
-
+              
             return items.stream()
                     .map(it -> {
-                        List<Integer> applicationIds = (List<Integer>) it.get("ApplicationId");
+						List<Integer> applicationIds = (List<Integer>) it.get("ApplicationId");
                         List<Application> applicationsForSubApplication = applications.stream()
                                 .filter(app -> applicationIds.contains(app.getId()))
                                 .collect(Collectors.toList());
@@ -144,10 +139,12 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         }
     }
 
-    @Override
+    @SuppressWarnings("unchecked")
+	@Override
     public List<Attribute> getAttributes() {
         try{
         List<SubApplication> subApplications = getSubApplications();
+        LOG.info("Sub Applications from updated classes : {}", subApplications.size());
         List<Map<String, Object>> items = (List<Map<String, Object>>) getListFromCache(attributesTitle);
 
         return items.stream()
@@ -211,25 +208,21 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                 .collect(Collectors.toList());
     }
 
+    @SuppressWarnings("unchecked")
     @Override
     public List<DocumentType> getDocumentTypes() {
-        List<Map<String, Object>> items = null;
-        try {
-            items = (List<Map<String, Object>>) cache.get(documentTypesTitle);
-        } catch (ExecutionException e) {
-            throw new RuntimeException(e);
-        }
+        List<Map<String, Object>> items = getListFromCache(documentTypesTitle);
+        LOG.info("Document Type List from upgraded class :{}", items.size());
+        LOG.info("Got the response from sharepoint");
         List<DocumentType> documentTypes = new ArrayList<>();
-
         for (Map<String, Object> item : items) {
             Integer id = (Integer) item.get("ID");
             String title = (String) item.get("Title");
             Calendar modified = getModified(item);
-            Integer wssId = null;
-
-            Map<String, Object> docType = (Map<String, Object>) item.get("Document_x0020_Type");
+            Integer wssId = null;            
+			Map<String, Object> docType = (Map<String, Object>) item.get("Document_x0020_Type");
             if (docType != null) {
-                wssId = (Integer) docType.get("WssId");
+                wssId = getInteger(docType,"WssId");
             }
 
             String displayName = (String) item.get("DocTypeDisplayName");
@@ -239,11 +232,12 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             DocumentType docTypeObj = new DocumentType(id, title, modified, wssId, displayName, isPublic, isExtranet);
             documentTypes.add(docTypeObj);
         }
-
+       LOG.info("document types after upgrade: {}",documentTypes);
         return documentTypes;
     }
 
-    @Override
+    @SuppressWarnings("unchecked")
+	@Override
     public List<TechnicalDocument> getTechnicalDocuments() {
     	LOG.info("INSIDE GETTING TECHNICAL DOCUMENTS");
         List<DocumentType> dts = getDocumentTypes();
@@ -352,7 +346,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
     @Override
     public void invalidateCache() {
-        cache.invalidateAll();
+        cache.clear();
     }
 
     @Activate
@@ -369,26 +363,23 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         this.getProducts();
         this.getTechnicalDocuments();*/
     }
+    
+	/*
+	 * @Override public void initializeCache() { cache = CacheBuilder.newBuilder()
+	 * .expireAfterWrite(20, HOURS) .build(new CacheLoader<String, Object>() {
+	 * 
+	 * @Override public Object load(String title) throws Exception { return
+	 * getListItemsAsJson(title); } }); }
+	 */
+    
     @Override
     public void initializeCache() {
-        cache = CacheBuilder.newBuilder()
-                .expireAfterWrite(20, HOURS)
-                .build(new CacheLoader<String, Object>() {
-                    @Override
-                    public Object load(String title) throws Exception {
-                        return getListItemsAsJson(title);
-                    }
-                });
+    	cache.clear();
     }
-
+    
     @Override
     public void refreshCache() {
-        cache.refresh(applicationsTitle);
-        cache.refresh(subApplicationsTitle);
-        cache.refresh(productsTitle);
-        cache.refresh(documentTypesTitle);
-        cache.refresh(technicalDocumentsTitle);
-
+    	sharepointTitle().forEach(this::refreshCache);
     }
 
     @Override
@@ -401,10 +392,20 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         list.add(technicalDocumentsTitle);
         return list;
     }
-    @Override
-    public void refreshCache(String title) {
-        cache.refresh(title);
-    }
+    
+    
+	@Override
+	@SuppressWarnings("unchecked")
+	public void refreshCache(String title) {
+		List<Map<String, Object>> data = (List<Map<String, Object>>) getListItemsAsJson(title);
+		if (data != null) {
+			cache.put(title, new CacheEntry(data));
+			LOG.info("cache refreshed successfully for title: {}", title);
+		} else {
+			LOG.info("No data returned while refreshing the cache for title: {}", title);
+		}
+	}
+        
 
     private Object getListItemsAsJson(String title) {
 
@@ -542,23 +543,31 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         }
     }
 
-    @Deactivate
-    public void deactivate() {
-        cache = null;
-        LOG.info("SharePoint service deactivated.");
-    }
+	@Deactivate
+	public void deactivate() {
+		if (cache != null) {
+			cache.clear();
+		}
+		LOG.info("SharePoint service deactivated.");
+	}
 
+	@SuppressWarnings("unchecked")
     private List<Map<String, Object>> getListFromCache(String title) {
         try {
-            if(cache != null || cache.size() != 0 || cache.get(title) !=
-                    null){
-                Object item = cache.get(title);
-                if (item instanceof List) {
-                    return (List<Map<String, Object>>) item;
-                }
-            }else {
-                initializeCache();
+            CacheEntry entry = cache.get(title);
+            if (entry == null || entry.isExpired()) {
+            	synchronized (this) {
+					entry = cache.get(title);
+					if (entry == null || entry.isExpired()) {
+						List<Map<String, Object>> data = (List<Map<String, Object>>) getListItemsAsJson(title);
+						entry = new CacheEntry(data);
+						cache.put(title, entry);
+					}
+				}
             }
+            
+             return (List<Map<String, Object>>) entry.getValue();
+            
         } catch (Exception e) {
             LOG.error("Error loading cache for {}: {}", title, e.getMessage(), e);
         }
@@ -633,10 +642,18 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         );
     }
 
-    private static Map<Integer, Product> buildProductItemMap(List<Product> items) {
-
-        return items.stream().collect(Collectors.toMap(Product::getTaxonomyId, item -> item));
-    }
+    
+	/*
+	 * Never used anywhere
+	 * 	 
+	 * private static Map<Integer, Product> buildProductItemMap(List<Product> items)
+	 * {
+	 * 
+	 * // handle duplicates by keeping the first entry, logging a warning return
+	 * items.stream().collect(Collectors.toMap( Product::getTaxonomyId, item ->
+	 * item, (existing, replacement) -> { LOG.warn("Duplicate taxonomyId found: {}",
+	 * existing.getTaxonomyId()); return existing; } )); }
+	 */
 
     private static Calendar getModified(Map<String, Object> item) {
         try {
@@ -678,4 +695,23 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                 .addInterceptorLast(loggingResponseInterceptor)
                 .build();
     }
+    
+    
+	private static class CacheEntry {
+		private final List<Map<String, Object>> value;
+		private final long timestamp;
+
+		CacheEntry(List<Map<String, Object>> value) {
+			this.value = value;
+			this.timestamp = System.currentTimeMillis();
+		}
+
+		boolean isExpired() {
+			return System.currentTimeMillis() - timestamp > CACHE_EXPIRY_MILLIS;
+		}
+
+		Object getValue() {
+			return value;
+		}
+	}
 }
