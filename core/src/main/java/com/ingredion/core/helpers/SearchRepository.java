@@ -565,7 +565,7 @@ public class SearchRepository {
             Resource resource = resources.next();
             Asset asset= resource.adaptTo(Asset.class);
             JsonObject resultObject = new JsonObject();
-            System.out.println("hi i am outside");
+            
             if (asset != null) {
             	if (asset.getMetadata("dc:title") != null) {
                     resultObject.addProperty("assetName", asset.getMetadata("dc:title").toString());
