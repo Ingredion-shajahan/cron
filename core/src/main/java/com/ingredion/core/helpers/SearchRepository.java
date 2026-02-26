@@ -569,11 +569,11 @@ public class SearchRepository {
             if (asset != null) {
             	if (asset.getMetadata("dc:title") != null) {
                     resultObject.addProperty("assetName", asset.getMetadata("dc:title").toString());
-                    System.out.println("hi i am here");
+                    log.info("i am in search rep {}",asset.getMetadata("dc:title").toString());
                 }else {
                 	resultObject.addProperty("assetName", asset.getName());
                 }
-            	log.info("i am in search rep");
+            	
                 resultObject.addProperty("assetUrl", asset.getPath());
                 // resultObject.addProperty("assetUrl",asset.getPath());
                 if (asset.getMetadata("ingredion:documentTypeId") != null) {

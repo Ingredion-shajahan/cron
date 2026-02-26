@@ -110,6 +110,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
 		Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);
         String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
+        
         LOG.info("the title of the document is 1 {}",technicalDocument.getTitle());
         Resource assetResource = null;
         String docType = String.valueOf(technicalDocument.getDocumentType());
@@ -171,7 +172,9 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
 		} else {
 			LOG.info("INSIDE technical document block");
-			
+			name = name.replaceAll("[^a-zA-Z0-9 -]+", " ")
+	                .trim()
+	                .replaceAll(" +", " ");
 			TechnicalDocumentAsset aemtdasset = aemTechnicalDocuments.get(technicalDocument.getId());
 			if (aemtdasset != null) {
 			int lastSlashIndex = aemtdasset.getPath().lastIndexOf("/");
