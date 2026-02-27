@@ -567,9 +567,11 @@ public class SearchRepository {
             JsonObject resultObject = new JsonObject();
             
             if (asset != null) {
-            	if (asset.getMetadata("dc:title") != null) {
-                    resultObject.addProperty("assetName", asset.getMetadataValue("dc:title").toString());
-                    resultObject.addProperty("hi", asset.getMetadataValue("dc:title").toString());
+            	Resource meta = resource.getChild("jcr:content/metadata");
+                if (meta != null) {
+                    String title = meta.getValueMap().get("dc:title", String.class);
+                    resultObject.addProperty("assetName", title);
+                    
                 }else {
                 	resultObject.addProperty("assetName", asset.getName());
                 }
