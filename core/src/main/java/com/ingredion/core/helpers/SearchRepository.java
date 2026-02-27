@@ -570,7 +570,7 @@ public class SearchRepository {
             	if (asset.getMetadata("dc:title") != null) {
                     resultObject.addProperty("assetName", asset.getMetadata("dc:title").toString());
                     log.info("i am in search rep {}",asset.getMetadata("dc:title").toString());
-                    resultObject.addProperty("dummyName", "hi");
+                    resultObject.addProperty("dummyNames", String.valueOf(asset.getMetadata("dc:title")));
                     resultObject.addProperty("alldata", asset.toString());
                 }else {
                 	resultObject.addProperty("assetName", asset.getName());
