@@ -570,6 +570,8 @@ public class SearchRepository {
             	if (asset.getMetadata("dc:title") != null) {
                     resultObject.addProperty("assetName", asset.getMetadata("dc:title").toString());
                     log.info("i am in search rep {}",asset.getMetadata("dc:title").toString());
+                    resultObject.addProperty("dummyName", "hi");
+                    resultObject.addProperty("alldata", asset.toString());
                 }else {
                 	resultObject.addProperty("assetName", asset.getName());
                 }
@@ -578,6 +580,7 @@ public class SearchRepository {
                 // resultObject.addProperty("assetUrl",asset.getPath());
                 if (asset.getMetadata("ingredion:documentTypeId") != null) {
                     resultObject.addProperty("assetType", asset.getMetadata("ingredion:documentTypeId").toString());
+                    log.info("i am in search rep {}",asset.getMetadata("ingredion:documentTypeId").toString());
                 }
                 String assetFormat = !StringUtils.isEmpty(asset.getMimeType()) ? MediaType.parse(asset.getMimeType()).subtype().toUpperCase() : "";
                 resultObject.addProperty("assetFormat", assetFormat);
