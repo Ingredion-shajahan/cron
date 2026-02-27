@@ -2,12 +2,9 @@ package com.ingredion.core.services.audit.impl;
 
 import com.day.cq.commons.jcr.JcrConstants;
 import com.day.cq.commons.jcr.JcrUtil;
-import com.google.common.base.Joiner;
 import com.ingredion.core.services.audit.ImporterAuditRecord;
 import com.ingredion.core.services.audit.ImporterAuditService;
 import com.ingredion.core.services.result.ImporterExecutionResult;
-import com.ingredion.core.services.result.ImporterResult;
-
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.sling.api.resource.*;
 import org.osgi.service.component.annotations.Activate;
@@ -24,8 +21,6 @@ import javax.jcr.Session;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-
 import static com.day.cq.commons.jcr.JcrConstants.JCR_CONTENT;
 import static com.day.cq.commons.jcr.JcrConstants.MIX_CREATED;
 
@@ -38,8 +33,6 @@ import static com.ingredion.core.services.constants.IngredionImporterConstants.*
 public class DefaultImporterAuditService implements ImporterAuditService {
 
     private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterAuditService.class);
-
-    private static final Joiner MAP_JOINER = Joiner.on("|");
 
     protected static final String DATE_FORMAT = "yyyy/MM/dd";
 
@@ -65,13 +58,21 @@ public class DefaultImporterAuditService implements ImporterAuditService {
         try {
             Resource auditRecordRes = createAuditRecordResource(this.resourceResolver);
             ModifiableValueMap props = auditRecordRes.adaptTo(ModifiableValueMap.class);
-            LOG.info("results (count={}): {}",
+            LOG.info("results in default importer audit service (count={}): {}",
                     result.getResults().size(), 
                     result.getResults());
-            String[] resultStrings = result.getResults().stream()
-                    .map(r -> MAP_JOINER.join((Iterable<?>) r.toList()))
-                    .toArray(String[]::new);
-            LOG.info("resultsStrings: {}",resultStrings.toString());   
+           
+			/*
+			 * String[] resultStrings = result.getResults().stream() .map(r ->
+			 * MAP_JOINER.join((Iterable<?>) r.toList())) .toArray(String[]::new);
+			 */
+            
+            
+			String[] resultStrings = result.getResults().stream()
+					.map(r -> r.toList().stream().map(String::valueOf).collect(Collectors.joining("|")))
+					.toArray(String[]::new);
+            
+            LOG.info("resultsStrings: {}",Arrays.toString(resultStrings));   
             props.put(PROPERTY_RESULTS, resultStrings);
             props.put(PROPERTY_DURATION, result.getDuration());
 

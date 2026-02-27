@@ -176,7 +176,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         Map<Integer, Attribute> attributesMap = buildListItemMap(attributes);
 
         List<Map<String, Object>> items = getListFromCache(productsTitle);
-
+        LOG.info("Products from upgraded class : {} and products : {}", items.size(), items.toString());
         return items.stream()
                 .map(it -> {
                     Integer id = getInteger(it, "ID");
@@ -408,7 +408,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
         
 
     private Object getListItemsAsJson(String title) {
-
+        LOG.info("Inside LISTITEM AS JSON after Upgradation");
         try {
             // Build the query string safely
             StringBuilder urlBuilder = new StringBuilder();
@@ -553,12 +553,14 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
 	@SuppressWarnings("unchecked")
     private List<Map<String, Object>> getListFromCache(String title) {
+		LOG.info("Inside new upgraded cache method");
         try {
             CacheEntry entry = cache.get(title);
             if (entry == null || entry.isExpired()) {
             	synchronized (this) {
 					entry = cache.get(title);
 					if (entry == null || entry.isExpired()) {
+						LOG.info("Cache cleared and getting data from SharePoint");
 						List<Map<String, Object>> data = (List<Map<String, Object>>) getListItemsAsJson(title);
 						entry = new CacheEntry(data);
 						cache.put(title, entry);
