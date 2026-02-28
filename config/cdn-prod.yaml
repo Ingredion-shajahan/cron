@@ -180,7 +180,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: ["ingredion.com", "ingredion.us", "www.ingredion.us","www.shop.ingredion.us","www.nationalstarch.com","www.cornproducts.com","www.foodinnovation.com","www.ingredionpapercorr.com","www.ingrediongreensolutions.com","www.hi-maize.com","www.resistantstarch.com","www.biodegradable.com","www.5-in-1-fiber.com","www.cleanlabelinsights.com","www.cleanlabelexpertise.com","www.ingredionincorporated.com"]
+              in: ["ingredion.com", "ingredion.us", "www.ingredion.us","www.shop.ingredion.us"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -192,23 +192,6 @@ data:
             join:
               args: [ { reqProperty: path } ]
               format: "https://www.ingredion.com%s"
-
-      - name: redirect-purecircle-to-www-ingredion-com
-        when:
-          allOf:
-            - reqProperty: domain
-              in: ["www.purecircle.com"]
-            - reqProperty: tier
-              matches: "publish"
-            - reqProperty: path
-              matches: "^/.+"
-        action:
-          type: redirect
-          status: 301
-          location:
-            join:
-              args: [ { reqProperty: path } ]
-              format: "https://www.ingredion.com/na/en-us/ingredients/ingredient-product-families/purecircle-clean-taste-solutions"
 
       - name: redirect-root-to-en-us
         when:
