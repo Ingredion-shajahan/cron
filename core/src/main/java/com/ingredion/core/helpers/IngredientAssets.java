@@ -2,6 +2,7 @@ package com.ingredion.core.helpers;
 
 import com.day.cq.dam.api.Asset;
 import com.google.common.net.MediaType;
+import org.apache.sling.api.resource.ValueMap;
 import com.ingredion.core.bean.SdsDocumentView;
 import com.ingredion.core.bean.TechnicalDocumentsView;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -225,9 +226,11 @@ public class IngredientAssets {
         try {
             if (technicalDocumentsList != null) {
                 for (Asset techDocsAsset : technicalDocumentsList) {
+                	ValueMap metadata = (ValueMap) techDocsAsset.getMetadata();
+                	String title = metadata.get("dc:title", String.class);
                     InputStream is1 = techDocsAsset.getOriginal().getStream();
                     BufferedInputStream bis = new BufferedInputStream(is1);
-                    ZipEntry entry = new ZipEntry(techDocsAsset.getName()+"check");
+                    ZipEntry entry = new ZipEntry(title+"check");
                     zos.putNextEntry(entry);
                     int bytesRead;
                     while ((bytesRead = bis.read(bytes)) != -1) {
