@@ -227,13 +227,13 @@ public class IngredientAssets {
             if (technicalDocumentsList != null) {
                 for (Asset techDocsAsset : technicalDocumentsList) {
                 	log.info("i am here" );
-                	//ValueMap metadata = (ValueMap) techDocsAsset.getMetadata();
-                	//String title = metadata.get("dc:title", String.class);
-                	//log.info("title is {}", title );
+                	ValueMap metadata = (ValueMap) techDocsAsset.getMetadata();
+                	String title = metadata.get("dc:title", String.class);
+                	log.info("title is {}", title );
                 	
                     InputStream is1 = techDocsAsset.getOriginal().getStream();
                     BufferedInputStream bis = new BufferedInputStream(is1);
-                    ZipEntry entry = new ZipEntry(techDocsAsset.getName()+"check");
+                    ZipEntry entry = new ZipEntry(techDocsAsset.getName()+"_"+title);
                     zos.putNextEntry(entry);
                     int bytesRead;
                     while ((bytesRead = bis.read(bytes)) != -1) {
