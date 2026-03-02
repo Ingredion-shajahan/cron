@@ -236,7 +236,8 @@ public class IngredientAssets {
 					 * meta.getValueMap().get("dc:title", String.class); }else { title =
 					 * techDocsAsset.getName(); }
 					 */
-                    ZipEntry entry = new ZipEntry(techDocsAsset.getName());
+                    //ZipEntry entry = new ZipEntry(techDocsAsset.getName());
+                    ZipEntry entry = new ZipEntry("document.pdf");
                     zos.putNextEntry(entry);
                     int bytesRead;
                     while ((bytesRead = bis.read(bytes)) != -1) {
