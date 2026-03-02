@@ -109,6 +109,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 		LOG.info("INSIDE IMPORTING TECHNICAL DOCUMENT METHODS: {}");
 
 		Resource regionFolder = assetManager.getAssetFolder( PATH_TECHNICAL_DOCUMENTS, region);
+		String docTitle=technicalDocument.getTitle();
         String name = technicalDocument.getTitle().replaceAll(NON_VALID_CHARS, " ");
         
         LOG.info("the title of the document is 1 {}",technicalDocument.getTitle());
@@ -234,7 +235,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 properties.put(PROPERTY_DOC_CATEGORY, "technical");
                 properties.put(PROPERTY_PUBLIC, technicalDocument.isPublick());
                 properties.put(PROPERTY_EXTRANET, technicalDocument.isExtranet());
-                properties.put("dc:title", technicalDocument.getTitle());
+                properties.put("ingredion:title", technicalDocument.getTitle());
                 LOG.info("ID {} , is public {} , is extranet {} name {} ",technicalDocument.getId(),technicalDocument.isPublick(),  technicalDocument.isExtranet(), name);
 
                 if (!StringUtils.isEmpty(url)) {
