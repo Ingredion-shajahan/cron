@@ -230,9 +230,9 @@ public class IngredientAssets {
                     BufferedInputStream bis = new BufferedInputStream(is1);
                     
                     Resource metadataNode = techDocsAsset.adaptTo(Resource.class);
-					/*
-					 * Resource meta = metadataNode.getChild("jcr:content/metadata"); if (meta !=
-					 * null && techDocsAsset.getPath().contains("technical-documents")) { title =
+					Resource meta = metadataNode.getChild("jcr:content/metadata"); 
+					Boolean n=techDocsAsset.getPath().contains("technical-documents");
+					 /* if (meta !=null && techDocsAsset.getPath().contains("technical-documents")) { title =
 					 * meta.getValueMap().get("dc:title", String.class); }else { title =
 					 * techDocsAsset.getName(); }
 					 */
