@@ -231,13 +231,14 @@ public class IngredientAssets {
                     
                     Resource metadataNode = techDocsAsset.adaptTo(Resource.class);
 					Resource meta = metadataNode.getChild("jcr:content/metadata"); 
-					Boolean n=techDocsAsset.getPath().contains("technical-documents");
-					 /* if (meta !=null && techDocsAsset.getPath().contains("technical-documents")) { title =
-					 * meta.getValueMap().get("dc:title", String.class); }else { title =
-					 * techDocsAsset.getName(); }
-					 */
-                    //ZipEntry entry = new ZipEntry(techDocsAsset.getName());
-                    ZipEntry entry = new ZipEntry("document.pdf");
+					
+					  if (meta !=null && techDocsAsset.getPath().contains("technical-documents")) { 
+                        title = meta.getValueMap().get("dc:title", String.class); }
+                        else { 
+                        title =  techDocsAsset.getName();
+                      }
+					 
+                    ZipEntry entry = new ZipEntry(techDocsAsset.getName() + "_document.pdf");
                     zos.putNextEntry(entry);
                     int bytesRead;
                     while ((bytesRead = bis.read(bytes)) != -1) {
