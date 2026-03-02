@@ -29,8 +29,6 @@ import static com.ingredion.core.services.constants.IngredionImporterConstants.P
  * Represents an audit record for importer operations.
  */
 public class ImporterAuditRecord {
-
-    private static final Splitter MAP_SPLITTER = Splitter.on("|");
     
     private static final Logger LOG = LoggerFactory.getLogger(ImporterAuditRecord.class);
 
@@ -82,7 +80,15 @@ public class ImporterAuditRecord {
             	LOG.info("resultsValue in AuditRecord: {}", Arrays.toString(resultsValue));
                 for (String value : resultsValue) {
                 	LOG.info("Value: {}", value);
-                	Map<String, String> map = (Map<String, String>) MAP_SPLITTER.split(value);
+                	//Map<String, String> map = (Map<String, String>) MAP_SPLITTER.split(value);
+					Map<String, String> map = new HashMap<>();
+					String[] parts = value.split("\\|");
+					for (String part : parts) {
+						String[] keyValue = part.split(":", 2);
+						if (keyValue.length == 2) {
+							map.put(keyValue[0], keyValue[1]);
+						}
+					}
                     results.add(ImporterResult.fromMap(map));
                     LOG.info("result in AuditRecord: {}", results.toString());
                 }
