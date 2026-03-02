@@ -2,7 +2,6 @@ package com.ingredion.core.helpers;
 
 import com.day.cq.dam.api.Asset;
 import com.google.common.net.MediaType;
-import org.apache.sling.api.resource.ValueMap;
 import com.ingredion.core.bean.SdsDocumentView;
 import com.ingredion.core.bean.TechnicalDocumentsView;
 import com.ingredion.core.services.asset.IngredionAssetManager;
@@ -224,16 +223,20 @@ public class IngredientAssets {
         ZipOutputStream zos = new ZipOutputStream(baos);
         byte[] bytes = new byte[2048];
         try {
+        	String title ="check";
             if (technicalDocumentsList != null) {
                 for (Asset techDocsAsset : technicalDocumentsList) {
-                	log.info("i am here" );
-                	ValueMap metadata = (ValueMap) techDocsAsset.getMetadata();
-                	String title = metadata.get("dc:title", String.class);
-                	log.info("title is {}", title );
-                	
                     InputStream is1 = techDocsAsset.getOriginal().getStream();
                     BufferedInputStream bis = new BufferedInputStream(is1);
-                    ZipEntry entry = new ZipEntry(techDocsAsset.getName()+"_"+title);
+                    
+                    Resource metadataNode = techDocsAsset.adaptTo(Resource.class);
+                    Resource meta = metadataNode.getChild("jcr:content/metadata");
+                    if (meta != null && techDocsAsset.getPath().contains("technical-documents")) {
+                         title = meta.getValueMap().get("dc:title", String.class);                      
+                    }else {
+                    	title = techDocsAsset.getName();
+                    }
+                    ZipEntry entry = new ZipEntry(title);
                     zos.putNextEntry(entry);
                     int bytesRead;
                     while ((bytesRead = bis.read(bytes)) != -1) {
