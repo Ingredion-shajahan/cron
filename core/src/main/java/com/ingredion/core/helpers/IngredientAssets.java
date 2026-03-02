@@ -230,13 +230,13 @@ public class IngredientAssets {
                     BufferedInputStream bis = new BufferedInputStream(is1);
                     
                     Resource metadataNode = techDocsAsset.adaptTo(Resource.class);
-                    Resource meta = metadataNode.getChild("jcr:content/metadata");
-                    if (meta != null && techDocsAsset.getPath().contains("technical-documents")) {
-                         title = meta.getValueMap().get("dc:title", String.class);                      
-                    }else {
-                    	title = techDocsAsset.getName();
-                    }
-                    ZipEntry entry = new ZipEntry(title);
+					/*
+					 * Resource meta = metadataNode.getChild("jcr:content/metadata"); if (meta !=
+					 * null && techDocsAsset.getPath().contains("technical-documents")) { title =
+					 * meta.getValueMap().get("dc:title", String.class); }else { title =
+					 * techDocsAsset.getName(); }
+					 */
+                    ZipEntry entry = new ZipEntry(techDocsAsset.getName());
                     zos.putNextEntry(entry);
                     int bytesRead;
                     while ((bytesRead = bis.read(bytes)) != -1) {
