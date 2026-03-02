@@ -568,14 +568,14 @@ public class SearchRepository {
             
             if (asset != null) {
             	Resource meta = resource.getChild("jcr:content/metadata");
-                if (meta != null && asset.getPath().contains("technical-documents")) {
+                /*if (meta != null && asset.getPath().contains("technical-documents")) {
                     String title = meta.getValueMap().get("dc:title", String.class);
                     resultObject.addProperty("assetName", title);
                     
                 }else {
                 	resultObject.addProperty("assetName", asset.getName());
-                }
-            	
+                }*/
+            	resultObject.addProperty("assetName", asset.getName());
                 resultObject.addProperty("assetUrl", asset.getPath());
                 // resultObject.addProperty("assetUrl",asset.getPath());
                 if (asset.getMetadata("ingredion:documentTypeId") != null) {
