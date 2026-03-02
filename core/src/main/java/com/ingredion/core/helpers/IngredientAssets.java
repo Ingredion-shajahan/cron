@@ -238,7 +238,7 @@ public class IngredientAssets {
                         title =  techDocsAsset.getName();
                       }
 					 
-                    ZipEntry entry = new ZipEntry(techDocsAsset.getName() + "_document.pdf");
+                    ZipEntry entry = new ZipEntry(title+ ".pdf");
                     zos.putNextEntry(entry);
                     int bytesRead;
                     while ((bytesRead = bis.read(bytes)) != -1) {
