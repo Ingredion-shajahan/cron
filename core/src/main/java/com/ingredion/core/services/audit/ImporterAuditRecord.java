@@ -1,7 +1,6 @@
 package com.ingredion.core.services.audit;
 
 import com.day.cq.commons.jcr.JcrConstants;
-import com.google.common.base.Splitter;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.result.ImporterResult;
 import com.ingredion.core.services.sharepoint.impl.DefaultIngredionSharePointService;
