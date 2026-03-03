@@ -570,12 +570,15 @@ public class SearchRepository {
             	Resource meta = resource.getChild("jcr:content/metadata");
                 if (meta != null && asset.getPath().contains("technical-documents")) {
                     String title = meta.getValueMap().get("ingredion:title", String.class);
+                    if (title == null || title.isEmpty()) {
+                        title = asset.getName();
+                    }
                     resultObject.addProperty("assetName", title);
                     
                 }else {
                 	resultObject.addProperty("assetName", asset.getName());
                 }
-            	resultObject.addProperty("assetName", asset.getName());
+            	
                 resultObject.addProperty("assetUrl", asset.getPath());
                 // resultObject.addProperty("assetUrl",asset.getPath());
                 if (asset.getMetadata("ingredion:documentTypeId") != null) {
