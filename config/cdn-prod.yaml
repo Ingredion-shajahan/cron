@@ -180,7 +180,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: ["ingredion.com", "ingredion.us", "www.ingredion.us","www.shop.ingredion.us"]
+              in: ["ingredion.com", "ingredion.us", "www.ingredion.us"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
@@ -197,7 +197,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: ["www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us","www.nationalstarch.com"]
+              in: ["www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us","www.nationalstarch.com","www.shop.ingredion.us"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
