@@ -197,7 +197,7 @@ data:
         when:
           allOf:
             - reqProperty: domain
-              in: ["www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us","www.nationalstarch.com"]
+              in: ["www.ingredion.com", "ingredion.com", "ingredion.us", "www.ingredion.us","www.nationalstarch.com","www.shop.ingredion.us","www.cornproducts.com","www.foodinnovation.com","www.ingredionpapercorr.com","www.ingrediongreensolutions.com","www.hi-maize.com","www.resistantstarch.com","www.biodegradable.com","www.5-in-1-fiber.com","www.cleanlabelinsights.com","www.cleanlabelexpertise.com","www.ingredionincorporated.com"]
             - reqProperty: tier
               matches: "publish"
             - reqProperty: path
