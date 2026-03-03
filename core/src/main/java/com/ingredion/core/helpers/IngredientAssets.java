@@ -233,7 +233,7 @@ public class IngredientAssets {
 					Resource meta = metadataNode.getChild("jcr:content/metadata"); 
 					
 					  if (meta !=null && techDocsAsset.getPath().contains("technical-documents")) { 
-                        title = meta.getValueMap().get("dc:title", String.class); }
+                        title = meta.getValueMap().get("ingredion:title", String.class); }
                         else { 
                         title =  techDocsAsset.getName();
                       }
