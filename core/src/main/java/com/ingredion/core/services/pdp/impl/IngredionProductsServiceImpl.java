@@ -3,7 +3,6 @@ package com.ingredion.core.services.pdp.impl;
 import com.adobe.cq.dam.cfm.ContentFragment;
 import com.adobe.cq.dam.cfm.ContentFragmentException;
 import com.adobe.cq.dam.cfm.FragmentTemplate;
-import com.google.common.cache.LoadingCache;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.options.ImporterOptions;
@@ -48,7 +47,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
     @Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
     private final List<IngredionSharePointService> sharePointServices = new CopyOnWriteArrayList<>();
     private Region region;
-    private LoadingCache<String, Object> cache;
+    //private LoadingCache<String, Object> cache;
     private volatile String regionName, regionTitle;
     /**
      * Returns the Region object with current region name and title.

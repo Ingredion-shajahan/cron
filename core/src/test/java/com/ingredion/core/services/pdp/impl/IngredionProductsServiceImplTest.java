@@ -3,7 +3,6 @@ package com.ingredion.core.services.pdp.impl;
 import com.adobe.cq.dam.cfm.ContentFragment;
 import com.adobe.cq.dam.cfm.ContentFragmentException;
 import com.adobe.cq.dam.cfm.FragmentTemplate;
-import com.google.common.cache.LoadingCache;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.constants.IngredionImporterConstants;
 import com.ingredion.core.services.options.ImporterOptions;
@@ -187,16 +186,7 @@ class IngredionProductsServiceImplTest {
 
     @Test
     void testDeactivate() throws Exception {
-        // Setup - set cache using reflection
-        LoadingCache<String, Object> mockCache = mock(LoadingCache.class);
-        Field cacheField = IngredionProductsServiceImpl.class.getDeclaredField("cache");
-        cacheField.setAccessible(true);
-        cacheField.set(productsService, mockCache);
-        
-        // Test
         productsService.deactivate();
-
-
     }
 
     @Test
