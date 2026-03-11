@@ -173,7 +173,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 
 		} else {
 			LOG.info("INSIDE technical document block");
-			name = name.replaceAll("[^a-zA-Z0-9 .()&,\\-]+", " ").trim().replaceAll(" +", " ");
+			name = name.replaceAll("[^a-zA-Z0-9 .()&,_-]+", " ").trim().replaceAll(" +", " ");
 			TechnicalDocumentAsset aemtdasset = aemTechnicalDocuments.get(technicalDocument.getId());
 			if (aemtdasset != null) {
 			int lastSlashIndex = aemtdasset.getPath().lastIndexOf("/");
