@@ -9,7 +9,6 @@ import com.day.cq.search.facets.Bucket;
 import com.day.cq.search.facets.Facet;
 import com.day.cq.search.result.Hit;
 import com.day.cq.search.result.SearchResult;
-import com.google.common.net.MediaType;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -584,7 +583,10 @@ public class SearchRepository {
                 if (asset.getMetadata("ingredion:documentTypeId") != null) {
                     resultObject.addProperty("assetType", asset.getMetadata("ingredion:documentTypeId").toString());
                 }
-                String assetFormat = !StringUtils.isEmpty(asset.getMimeType()) ? MediaType.parse(asset.getMimeType()).subtype().toUpperCase() : "";
+                //String oldAssetFormat = !StringUtils.isEmpty(asset.getMimeType()) ? MediaType.parse(asset.getMimeType()).subtype().toUpperCase() : "";
+                //log.info("MIME type using old MediaType in SearchRepository:{}",assetFormat);
+                String assetFormat = MimeUtils.mimeSubType(asset.getMimeType());
+                log.info("MIME type using new util class in SearchRepository: {}",assetFormat);
                 resultObject.addProperty("assetFormat", assetFormat);
                 resultObject.addProperty("assetSize", FileUtils.byteCountToDisplaySize(asset.getOriginal().getSize()));
                 resultObject.addProperty("assetLabel", "Download");
@@ -595,7 +597,7 @@ public class SearchRepository {
                 log.debug(" -- resource resolve is closed in getSearchListingResultsByTechnicalAndSdsDocuments method-{}", resource);
             }
         }
-
+        log.info("RESULTS OBJECT using new approach:{}",resultJsonObject.toString());
         return resultJsonObject;
     }
 

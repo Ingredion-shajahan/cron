@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonGenerator.Feature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.net.MediaType;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.servlets.SlingAllMethodsServlet;
 import org.slf4j.Logger;
@@ -12,6 +11,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.servlet.ServletException;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
 
@@ -26,11 +26,10 @@ public abstract class AbstractJsonResponseServlet extends SlingAllMethodsServlet
 
     private static final JsonFactory FACTORY = new JsonFactory().disable(Feature.AUTO_CLOSE_TARGET);
 
-    private static final MediaType MEDIA_TYPE = MediaType.JSON_UTF_8;
+    // MediaType.JSON_UTF_8 = "application/json; charset=utf-8"
+    private static final String ENCODING = StandardCharsets.UTF_8.name();
 
-    private static final String ENCODING = MEDIA_TYPE.charset().get().name();
-
-    private static final String CONTENT_TYPE = MEDIA_TYPE.withoutParameters().toString();
+    private static final String CONTENT_TYPE = "application/json";
 
     private static final long serialVersionUID = 1L;
 

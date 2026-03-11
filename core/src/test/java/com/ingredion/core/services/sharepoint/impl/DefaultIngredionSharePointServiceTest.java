@@ -1,267 +1,244 @@
 package com.ingredion.core.services.sharepoint.impl;
 
-import com.google.common.cache.LoadingCache;
 import com.ingredion.core.services.taxonomy.models.*;
 import org.apache.http.HttpEntity;
-import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.ProtocolVersion;
 import org.apache.http.client.methods.HttpGet;
+import org.apache.http.entity.ByteArrayEntity;
+import org.apache.http.message.BasicStatusLine;
 import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.sling.api.resource.ResourceResolverFactory;
+import org.apache.http.client.methods.CloseableHttpResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.*;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.io.ByteArrayInputStream;
+import org.mockito.junit.jupiter.MockitoSettings;
+import java.io.InputStream;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
-/**
- * Additional test class for DefaultIngredionSharePointService to increase test coverage
- * for methods not covered in the main test class.
- */
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = org.mockito.quality.Strictness.LENIENT)
 class DefaultIngredionSharePointServiceTest {
 
-    @Mock
-    private ResourceResolverFactory resourceResolverFactory;
-
-    @Spy
-    @InjectMocks
     private DefaultIngredionSharePointService service;
 
     @Mock
     private SharePointConfig config;
 
-    @Mock
-    private LoadingCache<String, Object> cache;
-
     @BeforeEach
-    void setUp() throws Exception {
-        // Setup basic configuration
-        when(config.region_name()).thenReturn("NA");
-        when(config.region_title()).thenReturn("North America");
-        when(config.sharepoint_title_applications()).thenReturn("Applications Master");
-        when(config.sharepoint_title_subapplications()).thenReturn("SubApplicationsMaster");
-        when(config.sharepoint_title_attributes()).thenReturn("Attributes");
-        when(config.sharepoint_title_products()).thenReturn("Product Master");
-        when(config.sharepoint_title_document_types()).thenReturn("Product Master Document Types");
-        when(config.sharepoint_title_technical_documents()).thenReturn("Product");
-        //when(config.clientID()).thenReturn("clientID");
-        //when(config.secretKey()).thenReturn("secretId");
-        //when(config.resource()).thenReturn("resource");
-        //when(config.endPoint()).thenReturn("https://accounts.accesscontrol.windows.net/");
-        // Inject cache mock into service
+    void setup() throws Exception {
+        service = new DefaultIngredionSharePointService();
+        // default stub values for configuration
+        when(config.region_name()).thenReturn("test-region");
+        when(config.region_title()).thenReturn("Test Region");
+        when(config.sharepoint_url()).thenReturn("http://dummy");
+        when(config.sharepoint_max_results()).thenReturn(10);
+        when(config.sharepoint_title_applications()).thenReturn(DefaultIngredionSharePointService.DEFAULT_APPLICATIONS_TITLE);
+        when(config.sharepoint_title_subapplications()).thenReturn(DefaultIngredionSharePointService.DEFAULT_SUBAPPLICATIONS_TITLE);
+        when(config.sharepoint_title_attributes()).thenReturn(DefaultIngredionSharePointService.DEFAULT_ATTRIBUTES_TITLE);
+        when(config.sharepoint_title_products()).thenReturn(DefaultIngredionSharePointService.DEFAULT_PRODUCTS_TITLE);
+        when(config.sharepoint_title_technical_documents()).thenReturn(DefaultIngredionSharePointService.DEFAULT_TECHNICAL_DOCUMENTS_TITLE);
+        when(config.sharepoint_title_document_types()).thenReturn(DefaultIngredionSharePointService.DEFAULT_DOCUMENT_TYPES_TITLE);
+        when(config.connectTimeout()).thenReturn(DefaultIngredionSharePointService.DEFAULT_TIMEOUT);
+        // socket timeout constant in service is private so use same literal value
+        when(config.socketTimeout()).thenReturn(180000);
+        // initialize fields inside service
+        service.modified(config);
+        // clear cache to start fresh
+        service.invalidateCache();
+    }
+
+    // helper that injects a list of maps into the private cache
+    private void putCache(String title, List<Map<String, Object>> data) throws Exception {
         Field cacheField = DefaultIngredionSharePointService.class.getDeclaredField("cache");
         cacheField.setAccessible(true);
-        cacheField.set(service, cache);
-
-        // Use lenient stubbing to avoid unnecessary stubbing exceptions
-        lenient().doReturn(new ArrayList<Application>()).when(service).getApplications();
-        lenient().doReturn(new ArrayList<SubApplication>()).when(service).getSubApplications();
-        lenient().doReturn(new ArrayList<Attribute>()).when(service).getAttributes();
-        lenient().doReturn(new ArrayList<DocumentType>()).when(service).getDocumentTypes();
-        lenient().doReturn(new ArrayList<Product>()).when(service).getProducts();
-
-        // Activate the service with the configuration
-        service.activate(config);
-
-        // Reset the mocks after activation to allow normal testing
-        reset(service);
-
-        // Use lenient for doNothing
-        lenient().doNothing().when(service).invalidateCache();
+        @SuppressWarnings("unchecked")
+        Map<String, Object> cache = (Map<String, Object>) cacheField.get(service);
+        Class<?> entryClass = Class.forName("com.ingredion.core.services.sharepoint.impl.DefaultIngredionSharePointService$CacheEntry");
+        Constructor<?> ctor = entryClass.getDeclaredConstructor(List.class);
+        ctor.setAccessible(true);
+        Object entry = ctor.newInstance(data);
+        cache.put(title, entry);
     }
 
-    /**
-     * Test for the getListItemsAsJson method
-     */
-    @Test
-    void testGetListItemsAsJson() throws Exception {
-        // We need to use reflection to access the private method
-        Method getListItemsAsJsonMethod = DefaultIngredionSharePointService.class.getDeclaredMethod(
-                "getListItemsAsJson", String.class);
-        getListItemsAsJsonMethod.setAccessible(true);
-
-        // Setup mock HTTP client and response with lenient()
-        CloseableHttpClient httpClient = mock(CloseableHttpClient.class);
-        CloseableHttpResponse httpResponse = mock(CloseableHttpResponse.class);
-        HttpEntity httpEntity = mock(HttpEntity.class);
-
-        // Setup mock response content
-        String jsonResponse = "{\"value\": [{\"ID\": 1, \"Title\": \"Test Item\"}]}";
-        lenient().when(httpEntity.getContent()).thenReturn(new ByteArrayInputStream(jsonResponse.getBytes()));
-        lenient().when(httpResponse.getEntity()).thenReturn(httpEntity);
-        lenient().when(httpClient.execute(any(HttpGet.class))).thenReturn(httpResponse);
-
-        // Setup service to use mock HTTP client
-        doReturn(httpClient).when(service).buildHttpClient(any(SharePointConfig.class));
-
-        // Setup configuration with lenient() to avoid UnnecessaryStubbingException
-        lenient().when(config.sharepoint_url()).thenReturn("https://example.com");
-        lenient().when(config.sharepoint_max_results()).thenReturn(1000);
-
-        // Call the method under test
-        Object result = getListItemsAsJsonMethod.invoke(service, "Test List");
-
-        // Verify the result
-        /*assertNotNull(result);
-        assertTrue(result instanceof List);
-        List<Map<String, Object>> resultList = (List<Map<String, Object>>) result;
-        assertEquals(1, resultList.size());
-        assertEquals(1, resultList.get(0).get("ID"));
-        assertEquals("Test Item", resultList.get(0).get("Title"));*/
+    private Map<String, Object> makeItem(Object... keyValues) {
+        Map<String, Object> map = new HashMap<>();
+        for (int i = 0; i < keyValues.length; i += 2) {
+            map.put((String) keyValues[i], keyValues[i + 1]);
+        }
+        return map;
     }
 
-    /**
-     * Test for the prettyPrintJson method
-     */
     @Test
-    void testPrettyPrintJson() throws Exception {
-        // We need to use reflection to access the private method
-        Method prettyPrintJsonMethod = DefaultIngredionSharePointService.class.getDeclaredMethod(
-                "prettyPrintJson", String.class);
-        prettyPrintJsonMethod.setAccessible(true);
-
-        // Test with valid JSON
-        String jsonInput = "{\"key\":\"value\"}";
-        String result1 = (String) prettyPrintJsonMethod.invoke(service, jsonInput);
-        assertTrue(result1.contains("key"));
-        assertTrue(result1.contains("value"));
-
-        // Test with invalid JSON
-        String invalidJson = "not json";
-        String result2 = (String) prettyPrintJsonMethod.invoke(service, invalidJson);
-        assertEquals(invalidJson, result2);
+    void testGetRegion() {
+        Region r = service.getRegion();
+        assertEquals("test-region", r.getName());
+        assertEquals("Test Region", r.getTitle());
     }
 
-    /**
-     * Test for the getStringArray method
-     */
     @Test
-    void testGetStringArray() throws Exception {
-        // We need to use reflection to access the private static method
-        Method getStringArrayMethod = DefaultIngredionSharePointService.class.getDeclaredMethod(
-                "getStringArray", Map.class, String.class);
-        getStringArrayMethod.setAccessible(true);
+    void testGetApplications() throws Exception {
+        Map<String, Object> app = makeItem("ID", 1, "Title", "App A", "Modified", "2020-01-01T00:00:00");
+        putCache(DefaultIngredionSharePointService.DEFAULT_APPLICATIONS_TITLE, Collections.singletonList(app));
 
-        // Test with List of Strings
-        Map<String, Object> map1 = new HashMap<>();
-        List<String> strList = Arrays.asList("value1", "value2");
-        map1.put("key", strList);
-        String[] result1 = (String[]) getStringArrayMethod.invoke(null, map1, "key");
-        assertArrayEquals(new String[]{"value1", "value2"}, result1);
-
-        // Test with String array
-        Map<String, Object> map2 = new HashMap<>();
-        String[] strArray = new String[]{"value3", "value4"};
-        map2.put("key", strArray);
-        String[] result2 = (String[]) getStringArrayMethod.invoke(null, map2, "key");
-        assertArrayEquals(new String[]{"value3", "value4"}, result2);
-
-        // Test with single String
-        Map<String, Object> map3 = new HashMap<>();
-        map3.put("key", "value5");
-        String[] result3 = (String[]) getStringArrayMethod.invoke(null, map3, "key");
-        assertArrayEquals(new String[]{"value5"}, result3);
-
-        // Test with null value
-        Map<String, Object> map4 = new HashMap<>();
-        map4.put("key", null);
-        String[] result4 = (String[]) getStringArrayMethod.invoke(null, map4, "key");
-        assertEquals(0, result4.length);
-
-        // Test with missing key
-        Map<String, Object> map5 = new HashMap<>();
-        String[] result5 = (String[]) getStringArrayMethod.invoke(null, map5, "key");
-        assertEquals(0, result5.length);
+        List<Application> apps = service.getApplications();
+        assertEquals(1, apps.size());
+        assertEquals(1, apps.get(0).getId());
+        assertEquals("App A", apps.get(0).getTitle());
     }
 
-    /**
-     * Test for the buildListItemMap method
-     */
     @Test
-    void testBuildListItemMap() throws Exception {
-        // We need to use reflection to access the private static method
-        Method buildListItemMapMethod = DefaultIngredionSharePointService.class.getDeclaredMethod(
-                "buildListItemMap", List.class);
-        buildListItemMapMethod.setAccessible(true);
+    void testGetSubApplications() throws Exception {
+        // prepare applications cache
+        Map<String, Object> app = makeItem("ID", 1, "Title", "App A", "Modified", "2020-01-01T00:00:00");
+        putCache(DefaultIngredionSharePointService.DEFAULT_APPLICATIONS_TITLE, Collections.singletonList(app));
+        // prepare subapplications cache referencing application id 1
+        putCache(DefaultIngredionSharePointService.DEFAULT_SUBAPPLICATIONS_TITLE,
+                Collections.singletonList(makeItem("ID", 2, "Title", "Sub A", "Modified", "2020-01-02T00:00:00", "ApplicationId", Collections.singletonList(1))));
 
-        // Create test data
-        List<ListItem> items = new ArrayList<>();
-        Calendar cal = Calendar.getInstance();
-        items.add(new Application(1, "App 1", cal));
-        items.add(new Application(2, "App 2", cal));
-
-        // Call the method under test
-        Map<Integer, ListItem> result = (Map<Integer, ListItem>) buildListItemMapMethod.invoke(null, items);
-
-        // Verify the result
-        assertNotNull(result);
-        assertEquals(2, result.size());
-        assertEquals("App 1", result.get(1).getTitle());
-        assertEquals("App 2", result.get(2).getTitle());
+        List<SubApplication> subs = service.getSubApplications();
+        assertEquals(1, subs.size());
+        assertEquals(2, subs.get(0).getId());
+        assertEquals(1, subs.get(0).getApplications().get(0).getId());
     }
 
-    /**
-     * Test for the buildDocumentTypeItemMap method
-     */
     @Test
-    void testBuildDocumentTypeItemMap() throws Exception {
-        // We need to use reflection to access the private static method
-        Method buildDocumentTypeItemMapMethod = DefaultIngredionSharePointService.class.getDeclaredMethod(
-                "buildDocumentTypeItemMap", List.class);
-        buildDocumentTypeItemMapMethod.setAccessible(true);
+    void testGetAttributes() throws Exception {
+        // reuse previous helper to load subapplications
+        testGetSubApplications();
+        // prepare attributes referencing subapplication id 2
+        putCache(DefaultIngredionSharePointService.DEFAULT_ATTRIBUTES_TITLE,
+                Collections.singletonList(makeItem("ID", 3, "Title", "Attr A", "Modified", "2020-01-03T00:00:00", "SubApplicationsId", Collections.singletonList(2))));
 
-        // Create test data
-        List<DocumentType> items = new ArrayList<>();
-        Calendar cal = Calendar.getInstance();
-        items.add(new DocumentType(1, "Doc Type 1", cal, 101, "Display 1", true, true));
-        items.add(new DocumentType(2, "Doc Type 2", cal, 102, "Display 2", false, false));
-
-        // Call the method under test
-        Map<Integer, DocumentType> result = (Map<Integer, DocumentType>) buildDocumentTypeItemMapMethod.invoke(null, items);
-
-        // Verify the result
-        assertNotNull(result);
-        assertEquals(2, result.size());
-        assertEquals("Doc Type 1", result.get(101).getTitle());
-        assertEquals("Doc Type 2", result.get(102).getTitle());
+        List<Attribute> attrs = service.getAttributes();
+        assertEquals(1, attrs.size());
+        assertEquals(3, attrs.get(0).getId());
+        assertEquals(2, attrs.get(0).getSubApplications().get(0).getId());
     }
 
-    /**
-     * Test for the buildProductItemMap method
-     */
     @Test
-    void testBuildProductItemMap() throws Exception {
-        // We need to use reflection to access the private static method
-        Method buildProductItemMapMethod = DefaultIngredionSharePointService.class.getDeclaredMethod(
-                "buildProductItemMap", List.class);
-        buildProductItemMapMethod.setAccessible(true);
+    void testGetProducts() throws Exception {
+        // set up dependencies: applications, subapplications, attributes
+        testGetAttributes();
+        // prepare product map with multiple complex fields
+        Map<String, Object> prod = new HashMap<>();
+        prod.put("ID", 4);
+        prod.put("Product_x0020_Name", "123;#MyProd|something");
+        prod.put("ApplicationId", Collections.singletonList(1));
+        prod.put("SubApplicationId", Collections.singletonList(2));
+        prod.put("Attributes0Id", Collections.singletonList(3));
+        prod.put("BrandName", "BrandX");
+        prod.put("ExternalURL", "http://ext");
+        prod.put("Description", "Desc");
+        prod.put("Country", Arrays.asList("US"));
+        prod.put("ProductFamily", Arrays.asList("Fam"));
+        prod.put("ProductType", Arrays.asList("Type"));
+        prod.put("GrowthPlatform", Arrays.asList("Grow"));
+        prod.put("Public", "Yes");
+        prod.put("Extranet", "No");
+        prod.put("Product", makeItem("WssId", 99));
+        prod.put("Modified", "2020-01-04T00:00:00");
 
-        // Create test data
-        List<Product> items = new ArrayList<>();
-        Calendar cal = Calendar.getInstance();
-        items.add(new Product(1, "Product 1", cal, 101, true, true,
-                new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
-                "Brand 1", "URL 1", "Desc 1", new String[]{}, new String[]{}, new String[]{}, new String[]{}));
-        items.add(new Product(2, "Product 2", cal, 102, false, false,
-                new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
-                "Brand 2", "URL 2", "Desc 2", new String[]{}, new String[]{}, new String[]{}, new String[]{}));
+        putCache(DefaultIngredionSharePointService.DEFAULT_PRODUCTS_TITLE, Collections.singletonList(prod));
 
-        // Call the method under test
-        Map<Integer, Product> result = (Map<Integer, Product>) buildProductItemMapMethod.invoke(null, items);
+        List<Product> products = service.getProducts();
+        assertEquals(1, products.size());
+        Product p = products.get(0);
+        assertEquals(4, p.getId());
+        assertEquals("MyProd", p.getTitle());
+        assertTrue(p.isPublick());
+        assertEquals("BrandX", p.getBrand());
+        assertEquals(1, p.getApplications().size());
+        assertEquals(1, p.getSubApplications().size());
+        assertEquals(1, p.getAttributes().size());
+    }
 
-        // Verify the result
-        assertNotNull(result);
-        assertEquals(2, result.size());
-        assertEquals("Product 1", result.get(101).getTitle());
-        assertEquals("Product 2", result.get(102).getTitle());
+    @Test
+    void testGetDocumentTypes() throws Exception {
+        Map<String, Object> dt = makeItem("ID", 5, "Title", "DocTypeA", "Modified", "2020-01-05T00:00:00",
+                "Document_x0020_Type", makeItem("WssId", 42),
+                "DocTypeDisplayName", "Display", "Public", "Yes", "Extranet", "No");
+        putCache(DefaultIngredionSharePointService.DEFAULT_DOCUMENT_TYPES_TITLE, Collections.singletonList(dt));
+
+        List<DocumentType> dts = service.getDocumentTypes();
+        assertEquals(1, dts.size());
+        DocumentType d = dts.get(0);
+        assertEquals(5, d.getId());
+        assertEquals(Integer.valueOf(42), d.getTaxonomyId());
+        assertTrue(d.isPublick());
+        assertFalse(d.isExtranet());
+    }
+
+    @Test
+    void testGetTechnicalDocuments_happyPath() throws Exception {
+        // prepare document types and products in cache so mapping works
+        testGetDocumentTypes();
+        testGetProducts();
+        Map<String, Object> doc = new HashMap<>();
+        doc.put("ID", 6);
+        doc.put("LinkFilename", "file.pdf");
+        doc.put("Modified", "2020-01-06T00:00:00");
+        doc.put("DocumentType", makeItem("WssId", 42));
+        doc.put("Product", Collections.singletonList(makeItem("WssId", 4, "Label", "prod - 123]")));
+        doc.put("EncodedAbsUrl", "https://ingredion.sharepoint.com/sites/Product_quality/Some/file.pdf");
+        doc.put("Public", "Yes");
+        doc.put("Extranet", "No");
+        doc.put("LanguageCode", "EN");
+        putCache(DefaultIngredionSharePointService.DEFAULT_TECHNICAL_DOCUMENTS_TITLE, Collections.singletonList(doc));
+
+        List<TechnicalDocument> tds = service.getTechnicalDocuments();
+        assertEquals(1, tds.size());
+        TechnicalDocument td = tds.get(0);
+        assertEquals(6, td.getId());
+        assertEquals("file.pdf", td.getTitle());
+        assertEquals("EN", td.getLanguageCode());
+        assertTrue(td.isPublick());
+        assertEquals("123", td.getProductNumber());
+        assertTrue(td.getUrl().contains("Some/file.pdf"));
+    }
+
+    @Test
+    void testGetTechnicalDocument() throws Exception {
+        // mock client with sample bytes
+        CloseableHttpClient client = mock(CloseableHttpClient.class);
+        CloseableHttpResponse response = mock(CloseableHttpResponse.class);
+        when(client.execute(any(HttpGet.class))).thenReturn(response);
+        when(response.getStatusLine()).thenReturn(new BasicStatusLine(new ProtocolVersion("HTTP",1,1),200,"OK"));
+        HttpEntity entity = new ByteArrayEntity("hello".getBytes());
+        when(response.getEntity()).thenReturn(entity);
+
+      
+        DefaultIngredionSharePointService spyService = new DefaultIngredionSharePointService() {
+            @Override
+            protected CloseableHttpClient buildHttpClient(SharePointConfig configuration) {
+                return client;
+            }
+        };
+        spyService.modified(config);
+
+        InputStream stream = spyService.getTechnicalDocument("https://ingredion.sharepoint.com/sites/Product_quality/foo.pdf");
+        assertNotNull(stream);
+        byte[] buf = new byte[5];
+        int len = stream.read(buf);
+        assertEquals(5, len);
+        assertArrayEquals("hello".getBytes(), buf);
+    }
+
+    @Test
+    void testGetTechnicalDocument_invalidUrl() throws Exception {
+        InputStream stream = service.getTechnicalDocument(null);
+        assertNull(stream);
+        stream = service.getTechnicalDocument("");
+        assertNull(stream);
+        stream = service.getTechnicalDocument("already_encoded");
+        assertNull(stream);
     }
 }

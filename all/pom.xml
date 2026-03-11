@@ -115,12 +115,12 @@
                             <target>/apps/ingredion-packages/application/install</target>
                         </embedded>
 
-                        <embedded>
+                        <!--<embedded>
                             <groupId>org.cid15.aem.groovy.console</groupId>
                             <artifactId>aem-groovy-console-all</artifactId>
                             <type>zip</type>
                             <target>/apps/ingredion-packages/application/install.author</target>
-                        </embedded>
+                        </embedded>-->
                     </embeddeds>
                 </configuration>
             </plugin>
@@ -252,11 +252,11 @@
             <groupId>com.microsoft.sqlserver</groupId>
             <artifactId>mssql-jdbc</artifactId>
         </dependency>
-        <dependency>
+        <!--<dependency>
             <groupId>org.cid15.aem.groovy.console</groupId>
             <artifactId>aem-groovy-console-all</artifactId>
             <version>18.0.2</version>
             <type>zip</type>
-        </dependency>
+        </dependency>-->
     </dependencies>
 </project>

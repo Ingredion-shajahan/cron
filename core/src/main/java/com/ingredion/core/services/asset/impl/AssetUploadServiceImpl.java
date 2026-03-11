@@ -148,6 +148,7 @@ public class AssetUploadServiceImpl implements AssetUploadService {
 
             log.info("Uploading file @ {}/{} of size {} {}", assetFolderPath, fileName, fileBytes.length, fileBytes.length);
             // Initiate upload
+            log.info("fileName in upload asset to cloud : {}", fileName);
             String initiateUploadResponse = initiateUpload(initiateUploadUrl, fileName, fileBytes.length);
             ObjectMapper mapper = new ObjectMapper();
             JsonNode uploadResponse = mapper.readTree(initiateUploadResponse);

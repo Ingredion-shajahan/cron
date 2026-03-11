@@ -1,13 +1,20 @@
 package com.ingredion.core.services.audit;
 
 import com.day.cq.commons.jcr.JcrConstants;
-import com.google.common.base.Objects;
-import com.google.common.base.Splitter;
 import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.result.ImporterResult;
+import com.ingredion.core.services.sharepoint.impl.DefaultIngredionSharePointService;
 
 import javax.jcr.*;
+
+
+import org.apache.commons.lang3.builder.ToStringBuilder;
+import org.apache.commons.lang3.builder.ToStringStyle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
@@ -21,8 +28,8 @@ import static com.ingredion.core.services.constants.IngredionImporterConstants.P
  * Represents an audit record for importer operations.
  */
 public class ImporterAuditRecord {
-
-    private static final Splitter MAP_SPLITTER = Splitter.on("|");
+    
+    private static final Logger LOG = LoggerFactory.getLogger(ImporterAuditRecord.class);
 
     /**
      * Creates an ImporterAuditRecord from a JCR node with option to load results.
@@ -69,8 +76,20 @@ public class ImporterAuditRecord {
 
             List<ImporterResult> results = new ArrayList<>();
             if (loadResults) {
+            	LOG.info("resultsValue in AuditRecord: {}", Arrays.toString(resultsValue));
                 for (String value : resultsValue) {
-                    results.add(ImporterResult.fromMap((Map<String, String>) MAP_SPLITTER.split(value)));
+                	LOG.info("Value: {}", value);
+                	//Map<String, String> map = (Map<String, String>) MAP_SPLITTER.split(value);
+					Map<String, String> map = new HashMap<>();
+					String[] parts = value.split("\\|");
+					for (String part : parts) {
+						String[] keyValue = part.split(":", 2);
+						if (keyValue.length == 2) {
+							map.put(keyValue[0], keyValue[1]);
+						}
+					}
+                    results.add(ImporterResult.fromMap(map));
+                    LOG.info("result in AuditRecord: {}", results.toString());
                 }
             }
 
@@ -246,11 +265,27 @@ public class ImporterAuditRecord {
         this.exceptionStackTrace = exceptionStackTrace;
     }
 
+	/*
+	 * @Override public String toString() { return Objects.toStringHelper(this)
+	 * .add("path", path) .add("results", results.size()) .toString(); }
+	 */
+    
+    /*
     @Override
     public String toString() {
-        return Objects.toStringHelper(this)
-                .add("path", path)
-                .add("results", results.size())
+        return "AuditRecord{" +
+                "path=" + path +
+                ", results=" + results.size() +
+                '}';
+    }   */
+    
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this, ToStringStyle.SHORT_PREFIX_STYLE)
+                .append("path", path)
+                .append("results", results.size())
                 .toString();
     }
+    
+	    
 }
