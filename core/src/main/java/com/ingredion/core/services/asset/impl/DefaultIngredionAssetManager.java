@@ -668,6 +668,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         List<Product> productsForTechnicalDocument = new ArrayList<>();
         for (Product product : products) {
             if (productIds.contains(product.getId())) {
+            	LOG.info("Products mapped for TDS :{}",productsForTechnicalDocument.toString());
                 productsForTechnicalDocument.add(product);
             }
         }
