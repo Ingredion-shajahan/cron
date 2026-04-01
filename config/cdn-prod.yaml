@@ -20,7 +20,17 @@ data:
         action:
           type: authenticate
           authenticator: purge-auth
-
+# blocks requests missing a User-Agent
+  trafficFilters:
+    rules:
+      - name: block-missing-user-agent
+        when:
+          anyOf:
+            - reqHeader: user-agent
+              exists: false
+            - reqHeader: user-agent
+              equals: ""
+        action: block
   originSelectors:
     rules:
       - name: eds-sites
