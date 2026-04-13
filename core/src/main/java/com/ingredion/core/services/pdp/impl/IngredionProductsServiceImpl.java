@@ -70,7 +70,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
     public List<ImporterResult> importProductData(ImporterOptions options) {
     this.options = options;
     List<ImporterResult> results = new ArrayList<>();
-        LOG.info("inside importProductData");
+        LOG.info("my inside importProductData");
         List<Application> applications = null;
         List<SubApplication> subApplications = null;
         List<Attribute> attributes = null;
@@ -93,12 +93,12 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                 documentType = sharePointService.getDocumentTypes();
                 products = sharePointService.getProducts();
                 String cfNodeName = "id";
-                LOG.info("inside for loop before listing cfs");
+                LOG.info("my region is {}",region);
                 List<String> applicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "applications");
                 List<String> subApplicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications");
                 List<String> attributeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "attributes");
                 List<String> documentTypeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "document-type");
-                
+                LOG.info("my document type CF is {}",documentTypeCfList);
                 List<String> applicationSharepointIds = applications.stream()
                         .map(Application::getId)
                         .map(String::valueOf)
@@ -120,7 +120,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                         .map(Product::getId)
                         .map(String::valueOf)
                         .collect(Collectors.toList());
-                LOG.info("productspids are {}",productSpIds);
+                LOG.info("my documenttypes are {}",documentTypeSharepointIds);
                 
                 List<String> productsCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "products");
 
