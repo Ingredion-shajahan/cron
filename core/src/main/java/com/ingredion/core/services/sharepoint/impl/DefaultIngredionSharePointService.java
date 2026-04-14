@@ -432,6 +432,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             }
 
             String url = urlBuilder.toString();
+            LOG.info("url to hit the sharepoint {}",url);
             HttpGet request = new HttpGet(url);
             request.setHeader("Accept", "application/json");
 
@@ -554,7 +555,7 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
 
 	@SuppressWarnings("unchecked")
     private List<Map<String, Object>> getListFromCache(String title) {
-		LOG.info("Inside new upgraded cache method");
+		LOG.info("Inside new upgraded cache method, title is {}",title);
         try {
             CacheEntry entry = cache.get(title);
             if (entry == null || entry.isExpired()) {
