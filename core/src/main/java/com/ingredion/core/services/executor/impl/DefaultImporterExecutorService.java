@@ -3,6 +3,7 @@ package com.ingredion.core.services.executor.impl;
 import com.adobe.cq.dam.cfm.ContentFragmentException;
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.audit.ImporterAuditService;
+import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.executor.ImporterExecutorService;
 import com.ingredion.core.services.notifications.ImporterNotificationService;
 import com.ingredion.core.services.options.ImporterOptions;
@@ -149,7 +150,16 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
         }
         if (options.getTechnicalDocuments()) {
             LOG.info("Importer started for td " );
-            results.addAll(technicalDocumentsImporter.importTechnicalDocuments(options));
+            List<ImporterResult> importTd = technicalDocumentsImporter.importTechnicalDocuments(options);
+            LOG.info("The size of td for all status {} ", importTd.size());
+             int countTechDocs=0;
+            for(ImporterResult imp : importTd) {
+            	if(imp.getStatus().equals(ImportStatus.CREATED))
+            		countTechDocs++;
+            			
+            }
+            LOG.info("The size of td for CREATED status {} ",countTechDocs);
+            results.addAll(importTd);
         }
         if (options.isProducts()) {
             results.addAll(productService.importProductData(options));
