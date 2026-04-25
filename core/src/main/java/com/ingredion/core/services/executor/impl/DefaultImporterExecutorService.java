@@ -152,13 +152,13 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             LOG.info("Importer started for td " );
             List<ImporterResult> importTd = technicalDocumentsImporter.importTechnicalDocuments(options);
             LOG.info("The size of td for all status {} ", importTd.size());
-             int countTechDocs=0;
-            for(ImporterResult imp : importTd) {
-            	if(imp.getStatus().equals(ImportStatus.CREATED))
-            		countTechDocs++;
-            			
+            int countTechDocs = 0;
+            for (ImporterResult imp : importTd) {
+                if (ImportStatus.CREATED.equals(imp.getStatus())) {
+                    countTechDocs++;
+                }
             }
-            LOG.info("The size of td for CREATED status {} ",countTechDocs);
+            LOG.info("The size of td for CREATED status {} ", countTechDocs);
             results.addAll(importTd);
         }
         if (options.isProducts()) {

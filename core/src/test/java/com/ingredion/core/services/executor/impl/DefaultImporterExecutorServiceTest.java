@@ -2,6 +2,7 @@ package com.ingredion.core.services.executor.impl;
 
 import com.ingredion.core.services.asset.IngredionAssetManager;
 import com.ingredion.core.services.audit.ImporterAuditService;
+import com.ingredion.core.services.enums.ImportStatus;
 import com.ingredion.core.services.notifications.ImporterNotificationService;
 import com.ingredion.core.services.options.ImporterOptions;
 import com.ingredion.core.services.result.ImporterExecutionResult;
@@ -61,8 +62,8 @@ class DefaultImporterExecutorServiceTest {
         sdsResults.add(new ImporterResult("/path/to/sds2", "SDS Document 2", null));
         
         technicalDocumentsResults = new ArrayList<>();
-        technicalDocumentsResults.add(new ImporterResult("/path/to/tech1", "Technical Document 1", null));
-        technicalDocumentsResults.add(new ImporterResult("/path/to/tech2", "Technical Document 2", null));
+        technicalDocumentsResults.add(new ImporterResult("/path/to/tech1", "Technical Document 1", ImportStatus.CREATED));
+        technicalDocumentsResults.add(new ImporterResult("/path/to/tech2", "Technical Document 2", ImportStatus.CREATED));
         
         // Set the executor service field using reflection
         try {
