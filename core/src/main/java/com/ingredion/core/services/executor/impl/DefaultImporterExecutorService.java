@@ -152,18 +152,37 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             LOG.info("Importer started for td " );
             List<ImporterResult> importTd = technicalDocumentsImporter.importTechnicalDocuments(options);
             LOG.info("The size of td for all status {} ", importTd.size());
-            int countTechDocs = 0;
+            int countTechDocsCreated = 0;
+            int countTechDocsUpdated = 0;
             for (ImporterResult imp : importTd) {
                 if (ImportStatus.CREATED.equals(imp.getStatus())) {
-                    countTechDocs++;
+                	countTechDocsCreated++;
+                }
+                if (ImportStatus.UPDATED.equals(imp.getStatus())) {
+                	countTechDocsUpdated++;
                 }
             }
-            LOG.info("The size of td for CREATED status {} ", countTechDocs);
+            LOG.info("The size of td for CREATED status {} ", countTechDocsCreated);
+            LOG.info("The size of td for UPDATED status {} ", countTechDocsUpdated);
             results.addAll(importTd);
         }
         if (options.isProducts()) {
-            results.addAll(productService.importProductData(options));
-        }
+        	List<ImporterResult> importProduct = productService.importProductData(options);
+        	LOG.info("The size of td for all status {} ", importProduct.size());
+            int countProdCreated = 0;
+            int countProdUpdated = 0;
+            for (ImporterResult imp : importProduct) {
+                if (ImportStatus.CREATED.equals(imp.getStatus())) {
+                	countProdCreated++;
+                }
+                if (ImportStatus.UPDATED.equals(imp.getStatus())) {
+                	countProdUpdated++;
+                }
+            }
+            LOG.info("The size of td for CREATED status {} ", countProdCreated);
+            LOG.info("The size of td for UPDATED status {} ", countProdUpdated);
+            results.addAll(importProduct);
+         }
 
         if (options.isReplicate()) {
             LOG.info("Importer started for replicate " );
