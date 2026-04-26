@@ -156,7 +156,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             int countTechDocsUpdated = 0;
             for (ImporterResult imp : importTd) {
                 if (ImportStatus.CREATED.equals(imp.getStatus())) {
-                	LOG.info("td {} is {} ", countTechDocsCreated,imp.getTitle());
+                	LOG.info("the technical document td {} is {} ", countTechDocsCreated,imp.getTitle());
                 	countTechDocsCreated++;
                 }
                 if (ImportStatus.UPDATED.equals(imp.getStatus())) {
