@@ -156,14 +156,15 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             int countTechDocsUpdated = 0;
             for (ImporterResult imp : importTd) {
                 if (ImportStatus.CREATED.equals(imp.getStatus())) {
+                	LOG.info("td {} is {} ", countTechDocsCreated,imp.getTitle());
                 	countTechDocsCreated++;
                 }
                 if (ImportStatus.UPDATED.equals(imp.getStatus())) {
                 	countTechDocsUpdated++;
                 }
             }
-            LOG.info("The size of td for CREATED status {} ", countTechDocsCreated);
-            LOG.info("The size of td for UPDATED status {} ", countTechDocsUpdated);
+            LOG.info("The count of td for CREATED status {} ", countTechDocsCreated);
+            LOG.info("The count of td for UPDATED status {} ", countTechDocsUpdated);
             results.addAll(importTd);
         }
         if (options.isProducts()) {
@@ -179,8 +180,8 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
                 	countProdUpdated++;
                 }
             }
-            LOG.info("The size of td for CREATED status {} ", countProdCreated);
-            LOG.info("The size of td for UPDATED status {} ", countProdUpdated);
+            LOG.info("The count of product for CREATED status {} ", countProdCreated);
+            LOG.info("The count of product for UPDATED status {} ", countProdUpdated);
             results.addAll(importProduct);
          }
 
