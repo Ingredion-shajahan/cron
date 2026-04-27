@@ -158,7 +158,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         try {
             String assetPath = assetFolder.getPath() + "/" + fileName;
             Map<String, Object> jobProps = new HashMap<>();
-            LOG.info(" Creating or Updating assets checking path {} and the name is {}",assetPath,fileName);
+            LOG.info(" Creating or Updating assets checking url is {} and the path  is {}",url,assetPath);
             url = url.replace("'", "%27");
             jobProps.put("assetPath", assetPath);
             jobProps.put("fileName", fileName);
