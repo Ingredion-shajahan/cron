@@ -174,7 +174,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
             int countProdUpdated = 0;
             for (ImporterResult imp : importProduct) {
                 if (ImportStatus.CREATED.equals(imp.getStatus())) {
-                	LOG.info("the technical document producr {} is {} ", countProdCreated,imp.getPath());
+                	LOG.info("the product which is getting created {} is {} ", countProdCreated,imp.getPath());
                 	countProdCreated++;
                 }
                 if (ImportStatus.UPDATED.equals(imp.getStatus())) {
