@@ -169,7 +169,7 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
         }
         if (options.isProducts()) {
         	List<ImporterResult> importProduct = productService.importProductData(options);
-        	LOG.info("The size of td for all status {} ", importProduct.size());
+        	LOG.info("The size of product for all status {} ", importProduct.size());
             int countProdCreated = 0;
             int countProdUpdated = 0;
             for (ImporterResult imp : importProduct) {
