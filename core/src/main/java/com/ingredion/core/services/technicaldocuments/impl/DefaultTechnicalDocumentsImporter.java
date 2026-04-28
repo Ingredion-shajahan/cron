@@ -58,6 +58,13 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                 for (TechnicalDocument technicalDocument : technicalDocuments) {
                     try {
                     	LOG.info("Iterating Technical Document:{}",technicalDocument);
+                    	if(technicalDocument.getTitle().contains("+")) {
+                    		String sharepointURL = technicalDocument.getUrl();
+                    		sharepointURL = sharepointURL.substring(0, sharepointURL.lastIndexOf("/"));
+                    		sharepointURL = sharepointURL + technicalDocument.getTitle();
+                    		technicalDocument.setUrl(sharepointURL);
+                    		LOG.info("Sharepoint url is {} and the title is {}",technicalDocument.getUrl(),technicalDocument.getTitle());
+                    	}
                         if (options.getAssetLimit() == -1 || count < options.getAssetLimit()) {
                             if (count % BATCH_SIZE == 0) {
                                 try {
