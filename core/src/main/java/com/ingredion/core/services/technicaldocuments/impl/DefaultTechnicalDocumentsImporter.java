@@ -61,9 +61,10 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     	if(technicalDocument.getTitle().contains("+")) {
                     		String sharepointURL = technicalDocument.getUrl();
                     		sharepointURL = sharepointURL.substring(0, sharepointURL.lastIndexOf("/"));
-                    		sharepointURL = sharepointURL + technicalDocument.getTitle();
+                    		String title =technicalDocument.getTitle().replace("+", "%2B");
+                    		sharepointURL = sharepointURL + title;
                     		technicalDocument.setUrl(sharepointURL);
-                    		LOG.info("Sharepoint url is {} and the title is {}",technicalDocument.getUrl(),technicalDocument.getTitle());
+                    		LOG.info("Sharepoint url is {} and the title is {} and actual title is {}",technicalDocument.getUrl(),title,technicalDocument.getTitle());
                     	}
                         if (options.getAssetLimit() == -1 || count < options.getAssetLimit()) {
                             if (count % BATCH_SIZE == 0) {
