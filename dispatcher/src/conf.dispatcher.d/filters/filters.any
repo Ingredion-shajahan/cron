@@ -17,3 +17,5 @@ $include "./default_filters.any"
 /0104 { /type "allow" /method "GET" /url "/bin/importer/technical-documents" }
 
 /0105 { /type "allow" /method "GET" /url "/bin/importer/technical-documents/*" }
+
+/0106 { /type "allow" /method "GET" /path "/content/dam/ingredion/technical-documents/es-co/*" /extension "pdf" }

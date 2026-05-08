@@ -70,7 +70,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
     public List<ImporterResult> importProductData(ImporterOptions options) {
     this.options = options;
     List<ImporterResult> results = new ArrayList<>();
-        LOG.info("inside importProductData");
+        
         List<Application> applications = null;
         List<SubApplication> subApplications = null;
         List<Attribute> attributes = null;
@@ -85,20 +85,18 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
         List<Map<String, Object>> productMaps = null;
         try {
             for (IngredionSharePointService sharePointService : sharePointServices) {
-            	LOG.info("my inside for loop");
-                region = sharePointService.getRegion().getName();
+            	region = sharePointService.getRegion().getName();
                 applications = sharePointService.getApplications();
                 subApplications = sharePointService.getSubApplications();
                 attributes = sharePointService.getAttributes();
                 documentType = sharePointService.getDocumentTypes();
                 products = sharePointService.getProducts();
                 String cfNodeName = "id";
-                LOG.info("my region {}",region);
+                
                 List<String> applicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "applications");
                 List<String> subApplicationCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "sub-applications");
                 List<String> attributeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "attributes");
                 List<String> documentTypeCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "document-type");
-                LOG.info("my documentTypeCfList {}",documentTypeCfList);
                 List<String> applicationSharepointIds = applications.stream()
                         .map(Application::getId)
                         .map(String::valueOf)
@@ -120,10 +118,9 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                         .map(Product::getId)
                         .map(String::valueOf)
                         .collect(Collectors.toList());
-                LOG.info("my document type are {}",documentTypeSharepointIds);
-                
+                                
                 List<String> productsCfList = productManager.getCfIds(sharePointService.getRegion(),IngredionImporterConstants.CF_PARENT_FOLDER + "products");
-
+                                
                 applicationsMaps = getApplicationsAsMap(applications);
                 results.addAll(doCreateContentFragments(resourceResolver, cfNodeName, applicationsMaps, IngredionImporterConstants.APPLICATIONS_CFM_PATH, region, IngredionImporterConstants.CF_PARENT_FOLDER + "applications"));
 
@@ -178,14 +175,14 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
 	            String cfId= data.getValueMap().get("id", String.class);
 	            LOG.info("To delete the no marked content fragment {} the id is {}", !sharepointIds.contains(cfId),cfId);
 	            // If SharePoint does NOT have this ID OR the cqModel does not match, delete the content fragment
-	            LOG.info("i am inside delete ");
+	            
 	            if ((!sharepointIds.isEmpty() && (!sharepointIds.contains(cfId)) || (cqModel != null && !cqModel.equals(modelPath)))) {
 	                results.add(new ImporterResult(cfpath, path, ImportStatus.DELETED));
 	                LOG.info("CF NOT found in SharePoint IDs (marked for deletion) and the cfpath is {}.", cfId);
 	                if(assetManager.deleteAssetPublish(cfResource)) {
-	                	LOG.info("pre-product deleteAsset author: {} ", cfId);
+	                	LOG.info("pre-product deleteAsset delete method author: {} ", cfId);
 	                	assetManager.deleteAsset(cfResource);
-	                	LOG.info("post-product deleteAsset author: {}", cfId);
+	                	LOG.info("post-product deleteAsset delete method author: {}", cfId);
 	                }else {
 	                	LOG.info("no deleteAsset", cfId);
 	                }
@@ -375,7 +372,7 @@ public class IngredionProductsServiceImpl implements IngredionProductsService {
                         cfMap.put(cfId, resource);
                     }
 	            }
-				LOG.info("the content fragments are populated to map ");
+				
 			} catch (PersistenceException e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
