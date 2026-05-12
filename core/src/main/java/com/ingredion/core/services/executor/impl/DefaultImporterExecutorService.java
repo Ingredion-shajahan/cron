@@ -145,8 +145,29 @@ private static final Logger LOG = LoggerFactory.getLogger(DefaultImporterExecuto
 
         if (options.getSds()) {
             LOG.info("Importer started for sds " );
-            results.addAll(sdsImporter.importSdsLocales());
-            results.addAll(sdsImporter.importSdsDocuments(options));
+            List<ImporterResult> importsdsLocales = sdsImporter.importSdsLocales();
+            List<ImporterResult> importsds = sdsImporter.importSdsDocuments(options);
+            
+            LOG.info("The size of sds locale for all status {} ", importsdsLocales.size());
+            LOG.info("The size of sds doc for all status {} ", importsds.size());
+            int countSDSLocale = 0;
+            int countSDSDoc = 0;
+            
+            for (ImporterResult imp : importsdsLocales) {
+                if (ImportStatus.UPDATED.equals(imp.getStatus())) {
+                	countSDSLocale++;
+                }
+            }
+            for (ImporterResult imp : importsds) {
+                if (ImportStatus.UPDATED.equals(imp.getStatus())) {
+                	countSDSDoc++;
+                }
+            }
+            LOG.info("The count of sds locale for UPDATED status {} ", countSDSLocale);
+            LOG.info("The count of sds doc for UPDATED status {} ", countSDSDoc);
+            
+            results.addAll(importsdsLocales);
+            results.addAll(importsds);
         }
         if (options.getTechnicalDocuments()) {
             LOG.info("Importer started for td " );
