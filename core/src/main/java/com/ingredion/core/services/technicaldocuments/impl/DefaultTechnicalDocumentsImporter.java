@@ -64,7 +64,8 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
                     		String title =technicalDocument.getTitle().replace("+", "%2B");
                     		sharepointURL = sharepointURL + title;
                     		technicalDocument.setUrl(sharepointURL);
-                    		LOG.info("Sharepoint url is {} and the title is {} and actual title is {}",technicalDocument.getUrl(),title,technicalDocument.getTitle());
+                    		LOG.info("Sharepoint url is {} and the title is {} and actual title is {} and the products are {}",technicalDocument.getUrl(),title,technicalDocument.getTitle(),technicalDocument.getProducts().stream()
+                                    .map(p -> p.getId().toString()).toArray(String[]::new));
                     	}
                         if (options.getAssetLimit() == -1 || count < options.getAssetLimit()) {
                             if (count % BATCH_SIZE == 0) {
@@ -232,8 +233,9 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
             if (status != ImportStatus.IGNORED && Boolean.TRUE.equals(isPublic)) {
                 url = technicalDocument.getUrl();
                 LOG.debug("Import status: {} | Document: {}", status, docName);
-
-                LOG.info("the title of the document is 2 {}",technicalDocument.getTitle());
+                String [] s = technicalDocument.getProducts().stream().map(p -> p.getId().toString()).toArray(String[]::new);
+                LOG.info("the products are {} for title {} ", s, technicalDocument.getTitle());
+                
                 Map<String, Object> properties = new HashMap<>();
                 properties.put(PROPERTY_ID, technicalDocument.getId());
                 properties.put(PROPERTY_DOCUMENT_TYPE_ID, technicalDocument.getDocumentType() != null ? technicalDocument.getDocumentType().getTitle() : null);
