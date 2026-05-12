@@ -191,10 +191,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
 			LOG.info("The sharepoint id and aem ids are {} and {}",technicalDocument.getId(),aemtdasset.getId());
 			if (!aemname.equals(name) && aemtdasset != null) {
 				LOG.info("INSIDE UPDATE ASSET METHOD name is {} aem path is {} spPath is {} ", aemname,
-						aemtdasset.getPath(), technicalDocument.getUrl());
-				LOG.info("this is aem name and aem name from path {} and {}", aemtdasset.getName(), aemname);
-				LOG.info("INSIDE UPDATE ASSETUrl()");
-				
+						aemtdasset.getPath(), technicalDocument.getUrl());		
 				if(assetManager.deleteAssetPublish(aemtdasset.adaptTo(Resource.class))) {
                 	LOG.info("pre-technical deleteAsset: {} ", aemtdasset.adaptTo(Resource.class).getPath());
                 	assetManager.deleteAsset(aemtdasset.adaptTo(Resource.class));

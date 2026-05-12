@@ -253,8 +253,9 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                     Map<String, Object> dtMap = (Map<String, Object>) it.get("DocumentType");
                     Integer documentTypeId = dtMap != null ? getInteger(dtMap, "WssId") : null;
                     List<Map<String, Object>> prodList = (List<Map<String, Object>>) it.get("Product");
+                    LOG.info(" what is the value of id {}",prodList);
                     List<Integer> productIds = prodList != null ? prodList.stream().map(prod -> getInteger(prod, "WssId")).collect(Collectors.toList()) : Collections.emptyList();
-
+                    LOG.info(" the ids are {}",productIds);
                     DocumentType documentType = documentTypesMap.get(documentTypeId);
                     List<Product> productsForDoc = productIds.stream().map(productsMap::get).filter(Objects::nonNull).collect(Collectors.toList());
 
