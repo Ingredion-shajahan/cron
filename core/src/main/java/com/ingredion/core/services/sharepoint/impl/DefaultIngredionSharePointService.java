@@ -467,6 +467,11 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
             	for (Map<String, Object> r :resultList) {
                 	LOG.info("values of key set are {}",r.keySet());
                 	
+                	for(String s:r.keySet()) {
+                		LOG.info("values are {}",r.get(s).toString());
+                		
+                	}
+                	
                 }
             }
             
