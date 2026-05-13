@@ -158,6 +158,7 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
         try {
         	if(fileName.endsWith(".PDF")) {
         		fileName = fileName.replace(".PDF", ".pdf");
+        		LOG.info(" File name replaced is {}",fileName);
         	}
             String assetPath = assetFolder.getPath() + "/" + fileName;
             Map<String, Object> jobProps = new HashMap<>();
