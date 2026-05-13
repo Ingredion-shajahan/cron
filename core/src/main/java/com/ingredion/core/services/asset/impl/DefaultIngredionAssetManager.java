@@ -156,6 +156,9 @@ public class DefaultIngredionAssetManager  implements IngredionAssetManager {
        Asset asset = null;
         LOG.info(" Creating or Updating assets ");
         try {
+        	if(fileName.endsWith(".PDF")) {
+        		fileName = fileName.replace(".PDF", ".pdf");
+        	}
             String assetPath = assetFolder.getPath() + "/" + fileName;
             Map<String, Object> jobProps = new HashMap<>();
             LOG.info(" Creating or Updating assets checking url is {} and the path  is {}",url,assetPath);

@@ -462,19 +462,6 @@ public class DefaultIngredionSharePointService implements IngredionSharePointSer
                 fetchTechnicalDocuments(root.get("odata.nextLink").asText(),resultList);
             }
             
-            if(url.contains("SA_Andean")){
-            	LOG.info("url to hit the sharepoint {} total product  {} ",url, resultList.size());
-            	for (Map<String, Object> r :resultList) {
-                	LOG.info("values of key set are {}",r.keySet());
-                	
-                	for(String s:r.keySet()) {
-                		LOG.info("values are {}",r.get(s).toString());
-                		
-                	}
-                	
-                }
-            }
-            
             return resultList;
 
         } catch (Exception e) {
