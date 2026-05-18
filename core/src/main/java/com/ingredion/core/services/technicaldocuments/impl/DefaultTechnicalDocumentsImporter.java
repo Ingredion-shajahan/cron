@@ -48,7 +48,7 @@ public class DefaultTechnicalDocumentsImporter implements TechnicalDocumentsImpo
         int count = 0;
 
         for (IngredionSharePointService sharePointService : sharePointServices) {
-            LOG.info("Region name {}",sharePointService.getRegion().getName());
+            LOG.info("Region name in defaultTechnicalDocuments Importer : {}",sharePointService.getRegion().getName());
             try {
                 List<TechnicalDocument> technicalDocuments = sharePointService.getTechnicalDocuments();
                 LOG.info("Technical Documents List: {}",technicalDocuments.toArray());
